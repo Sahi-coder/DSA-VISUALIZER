@@ -441,6 +441,40 @@ export const ALGORITHM_CATEGORIES = [
       },
     ],
   },
+  {
+    id: 'recursion-backtracking',
+    label: 'Recursion & Backtracking',
+    items: [
+      {
+        id: 'tower-of-hanoi',
+        name: 'Tower of Hanoi',
+        description:
+          'Moves n stacked disks from peg A to peg C via auxiliary peg B in 2^n - 1 moves without placing a larger disk atop a smaller one.',
+        complexity: {
+          best: 'O(2^n)',
+          average: 'O(2^n)',
+          worst: 'O(2^n)',
+          space: 'O(n) call stack',
+          requirementLabel: 'Exact Moves',
+          requirement: '2^n - 1',
+        },
+      },
+      {
+        id: 'n-queens',
+        name: 'N-Queens',
+        description:
+          'Places N chess queens on an N x N board row-by-row, backtracking whenever column or diagonal attacks occur.',
+        complexity: {
+          best: 'O(N!)',
+          average: 'O(N!)',
+          worst: 'O(N!)',
+          space: 'O(N^2) board / O(N) stack',
+          requirementLabel: 'Attack Axes',
+          requirement: 'Column + 2 Diagonals',
+        },
+      },
+    ],
+  },
 ]
 
 export const TOTAL_ALGORITHM_COUNT = ALGORITHM_CATEGORIES.reduce(

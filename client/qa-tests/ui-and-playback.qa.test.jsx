@@ -795,4 +795,48 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
     expect(interpCode.getByText('Active line: 5, 6')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Tower of Hanoi & N-Queens): validates bounds, solves moves/boards, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Tower of Hanoi
+    fireEvent.click(sidebar.getByRole('button', { name: 'Tower of Hanoi' }))
+    expect(screen.getByRole('heading', { name: 'Tower of Hanoi' })).toBeInTheDocument()
+    const hanoiCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(hanoiCode.getByRole('tabpanel')).toHaveTextContent('void hanoi')
+
+    const diskInput = screen.getByLabelText('Hanoi disk count')
+    fireEvent.change(diskInput, { target: { value: '9' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Moves' }))
+    expect(screen.getByText(/Enter an integer disk count between 1 and 6/i)).toBeInTheDocument()
+
+    fireEvent.change(diskInput, { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Moves' }))
+    const hanoiNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 10 && !hanoiNext.disabled; i += 1) {
+      fireEvent.click(hanoiNext)
+    }
+    expect(screen.getByText('Tower of Hanoi complete! Moved 2 disks to peg C in 3 moves.')).toBeInTheDocument()
+    expect(hanoiCode.getByText('Active line: 10')).toBeInTheDocument()
+
+    // N-Queens
+    fireEvent.click(sidebar.getByRole('button', { name: 'N-Queens' }))
+    expect(screen.getByRole('heading', { name: 'N-Queens' })).toBeInTheDocument()
+    const nqCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(nqCode.getByRole('tabpanel')).toHaveTextContent('bool solveNQueens')
+
+    const sizeInput = screen.getByLabelText('N-Queens board size')
+    fireEvent.change(sizeInput, { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Solve N-Queens' }))
+    expect(screen.getByText(/Enter an integer N between 1 and 6/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'N=4' }))
+    const nqNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 80 && !nqNext.disabled; i += 1) {
+      fireEvent.click(nqNext)
+    }
+    expect(screen.getByText(/Solved 4-Queens! Placed 4 non-attacking queens/i)).toBeInTheDocument()
+    expect(nqCode.getByText('Active line: 8')).toBeInTheDocument()
+  })
 })

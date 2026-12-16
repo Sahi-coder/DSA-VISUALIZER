@@ -18,10 +18,12 @@ import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
 import KnapsackVisualizer from './KnapsackVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
+import NQueensVisualizer from './NQueensVisualizer'
 import PriorityQueueVisualizer from './PriorityQueueVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
+import TowerOfHanoiVisualizer from './TowerOfHanoiVisualizer'
 import TreeTraversalsVisualizer from './TreeTraversalsVisualizer'
 
 function MainStage({
@@ -72,6 +74,8 @@ function MainStage({
   const isDijkstra = algorithm.id === 'dijkstra'
   const isFibonacci = algorithm.id === 'fibonacci'
   const isKnapsack = algorithm.id === 'knapsack-01'
+  const isTowerOfHanoi = algorithm.id === 'tower-of-hanoi'
+  const isNQueens = algorithm.id === 'n-queens'
 
   return (
     <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
@@ -390,6 +394,36 @@ function MainStage({
         {isTreeTraversals && (
           <>
             <TreeTraversalsVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isTowerOfHanoi && (
+          <>
+            <TowerOfHanoiVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isNQueens && (
+          <>
+            <NQueensVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />
