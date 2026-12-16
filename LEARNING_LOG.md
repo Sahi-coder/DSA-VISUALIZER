@@ -128,3 +128,25 @@
 
 ### Next Step
 - **Day 7:** Implement `linearSearchSteps` and `binarySearchSteps` as pure functions and build the Searching visualizer view (with target value input and sorted-array check for Binary Search).
+
+---
+
+## Day 7: Linear Search & Binary Search
+
+### Work Done
+- Created `client/src/algorithms/searching/stepHelpers.js` (`createSearchStep`, `isSortedAscending`) and `client/src/algorithms/searching/index.js` (`SEARCHING_ALGORITHMS` registry).
+- Implemented `linearSearchSteps` (`client/src/algorithms/searching/linearSearch.js`) and `binarySearchSteps` (`client/src/algorithms/searching/binarySearch.js`) as pure functions tracking `low`, `mid`, `high`, `checked`, `foundIndex`, and `comparisons`.
+- Added unit tests in `client/src/algorithms/searching/linearSearch.test.js` and `client/src/algorithms/searching/binarySearch.test.js` (29/29 total tests passing across 7 suites).
+- Built `client/src/components/SearchingArrayView.jsx` (array cells with index labels, `low`/`mid`/`high` tags, and found/not-found badge) and `client/src/components/SearchingVisualizer.jsx` (algorithm switcher, target input, randomize, and a one-click "Sort Array Ascending" guard when Binary Search receives unsorted input).
+- Updated `client/src/components/ComplexityCard.jsx`, `client/src/data/algorithms.js`, and `client/src/components/MainStage.jsx` to support Searching algorithms.
+
+### Concepts Learned
+- **Preconditions in algorithms:** Binary Search relies on monotonicity (`arr[mid] < target` eliminates the left half). Validating `isSortedAscending(array)` both in the pure function and in the UI prevents silent wrong answers.
+- **Pointer visualization:** Showing `low`, `mid`, and `high` badges directly beneath array cells clarifies how Binary Search shrinks the active window by half every step (`O(log n)`).
+- **Flexible UI components:** Generalizing `ComplexityCard` with an optional `requirementLabel`/`requirement` field kept one card component working for both Sorting and Searching.
+
+### Problems & Solutions
+- None; all 29 tests, `oxlint` (33 files, 0 warnings/errors), production build, and dev server check passed.
+
+### Next Step
+- **Day 8 (Phase 4):** Implement pure step generators for Stack (`push`, `pop`, `peek`) and Queue (`enqueue`, `dequeue`, `front`) and build their visualizers.

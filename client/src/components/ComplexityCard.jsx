@@ -3,12 +3,16 @@ function ComplexityCard({ complexity }) {
     return null
   }
 
+  const fifthMetric = complexity.requirement
+    ? { label: complexity.requirementLabel ?? 'Input', value: complexity.requirement }
+    : { label: 'Stable', value: complexity.stable }
+
   const metrics = [
     { label: 'Best Time', value: complexity.best },
     { label: 'Average Time', value: complexity.average },
     { label: 'Worst Time', value: complexity.worst },
     { label: 'Space', value: complexity.space },
-    { label: 'Stable', value: complexity.stable },
+    fifthMetric,
   ]
 
   return (
