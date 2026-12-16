@@ -296,3 +296,180 @@ def heap_sort(arr):
         sift_down(arr, end, 0)
     return arr`,
 }
+
+
+export const SHELL_SORT_SNIPPETS = {
+  cpp: `void shellSort(vector<int>& arr) {
+    int n = arr.size();
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; i++) {
+            int temp = arr[i], j = i;
+            while (j >= gap && arr[j - gap] > temp) {
+                arr[j] = arr[j - gap];
+                j -= gap;
+            }
+            arr[j] = temp;
+        }
+    }
+}`,
+  java: `static void shellSort(int[] arr) {
+    int n = arr.length;
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; i++) {
+            int temp = arr[i], j = i;
+            while (j >= gap && arr[j - gap] > temp) {
+                arr[j] = arr[j - gap];
+                j -= gap;
+            }
+            arr[j] = temp;
+        }
+    }
+}`,
+  python: `def shell_sort(arr):
+    n, gap = len(arr), len(arr) // 2
+    while gap > 0:
+        for i in range(gap, n):
+            temp, j = arr[i], i
+            while j >= gap and arr[j - gap] > temp:
+                arr[j] = arr[j - gap]
+                j -= gap
+            arr[j] = temp
+        gap //= 2
+    return arr`,
+}
+
+export const COUNTING_SORT_SNIPPETS = {
+  cpp: `void countingSort(vector<int>& arr) {
+    if (arr.empty()) return;
+    int mn = *min_element(arr.begin(), arr.end());
+    int mx = *max_element(arr.begin(), arr.end());
+    vector<int> count(mx - mn + 1, 0), out(arr.size());
+    for (int x : arr) count[x - mn]++;
+    for (size_t i = 1; i < count.size(); i++) count[i] += count[i - 1];
+    for (int i = (int)arr.size() - 1; i >= 0; i--) {
+        out[--count[arr[i] - mn]] = arr[i];
+    }
+    arr = out;
+}`,
+  java: `static void countingSort(int[] arr) {
+    if (arr.length == 0) return;
+    int mn = Arrays.stream(arr).min().getAsInt();
+    int mx = Arrays.stream(arr).max().getAsInt();
+    int[] count = new int[mx - mn + 1], out = new int[arr.length];
+    for (int x : arr) count[x - mn]++;
+    for (int i = 1; i < count.length; i++) count[i] += count[i - 1];
+    for (int i = arr.length - 1; i >= 0; i--) {
+        out[--count[arr[i] - mn]] = arr[i];
+    }
+    System.arraycopy(out, 0, arr, 0, arr.length);
+}`,
+  python: `def counting_sort(arr):
+    if not arr: return arr
+    mn, mx = min(arr), max(arr)
+    count, out = [0] * (mx - mn + 1), [0] * len(arr)
+    for x in arr: count[x - mn] += 1
+    for i in range(1, len(count)): count[i] += count[i - 1]
+    for x in reversed(arr):
+        count[x - mn] -= 1
+        out[count[x - mn]] = x
+    arr[:] = out
+    return arr`,
+}
+
+export const RADIX_SORT_SNIPPETS = {
+  cpp: `void radixSort(vector<int>& arr) {
+    if (arr.empty()) return;
+    long long mn = *min_element(arr.begin(), arr.end());
+    long long mx = *max_element(arr.begin(), arr.end()) - mn;
+    vector<int> out(arr.size());
+    for (long long exp = 1; mx / exp > 0; exp *= 10) {
+        int cnt[10] = {0};
+        for (int x : arr) cnt[((x - mn) / exp) % 10]++;
+        for (int i = 1; i < 10; i++) cnt[i] += cnt[i - 1];
+        for (int i = (int)arr.size() - 1; i >= 0; i--) {
+            int d = ((arr[i] - mn) / exp) % 10;
+            out[--cnt[d]] = arr[i];
+        }
+        arr = out;
+    }
+}`,
+  java: `static void radixSort(int[] arr) {
+    if (arr.length == 0) return;
+    long mn = Arrays.stream(arr).min().getAsInt();
+    long mx = Arrays.stream(arr).max().getAsInt() - mn;
+    int[] out = new int[arr.length];
+    for (long exp = 1; mx / exp > 0; exp *= 10) {
+        int[] cnt = new int[10];
+        for (int x : arr) cnt[(int)(((x - mn) / exp) % 10)]++;
+        for (int i = 1; i < 10; i++) cnt[i] += cnt[i - 1];
+        for (int i = arr.length - 1; i >= 0; i--) {
+            int d = (int)(((arr[i] - mn) / exp) % 10);
+            out[--cnt[d]] = arr[i];
+        }
+        System.arraycopy(out, 0, arr, 0, arr.length);
+    }
+}`,
+  python: `def radix_sort(arr):
+    if not arr: return arr
+    mn = min(arr)
+    mx, exp = max(arr) - mn, 1
+    while mx // exp > 0:
+        cnt, out = [0] * 10, [0] * len(arr)
+        for x in arr: cnt[((x - mn) // exp) % 10] += 1
+        for i in range(1, 10): cnt[i] += cnt[i - 1]
+        for x in reversed(arr):
+            d = ((x - mn) // exp) % 10
+            cnt[d] -= 1; out[cnt[d]] = x
+        arr[:], exp = out, exp * 10
+    return arr`,
+}
+
+export const BUCKET_SORT_SNIPPETS = {
+  cpp: `void bucketSort(vector<double>& arr) {
+    int n = arr.size(); if (n <= 1) return;
+    auto [mnIt, mxIt] = minmax_element(arr.begin(), arr.end());
+    double mn = *mnIt, span = *mxIt - mn;
+    if (span == 0) return;
+    vector<vector<double>> buckets(n);
+    for (double x : arr) {
+        int idx = min(n - 1, (int)(((x - mn) / span) * (n - 1)));
+        buckets[idx].push_back(x);
+    }
+    int k = 0;
+    for (auto& b : buckets) {
+        sort(b.begin(), b.end());
+        for (double x : b) arr[k++] = x;
+    }
+}`,
+  java: `static void bucketSort(double[] arr) {
+    int n = arr.length; if (n <= 1) return;
+    double mn = Arrays.stream(arr).min().getAsDouble();
+    double span = Arrays.stream(arr).max().getAsDouble() - mn;
+    if (span == 0) return;
+    List<List<Double>> buckets = new ArrayList<>();
+    for (int i = 0; i < n; i++) buckets.add(new ArrayList<>());
+    for (double x : arr) {
+        int idx = Math.min(n - 1, (int)(((x - mn) / span) * (n - 1)));
+        buckets.get(idx).add(x);
+    }
+    int k = 0;
+    for (List<Double> b : buckets) {
+        Collections.sort(b);
+        for (double x : b) arr[k++] = x;
+    }
+}`,
+  python: `def bucket_sort(arr):
+    n = len(arr)
+    if n <= 1: return arr
+    mn, span = min(arr), max(arr) - min(arr)
+    if span == 0: return arr
+    buckets = [[] for _ in range(n)]
+    for x in arr:
+        idx = min(n - 1, int(((x - mn) / span) * (n - 1)))
+        buckets[idx].append(x)
+    k = 0
+    for b in buckets:
+        b.sort()
+        for x in b: arr[k] = x; k += 1
+    return arr`,
+}

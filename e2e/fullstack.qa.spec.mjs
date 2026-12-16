@@ -256,6 +256,18 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Preorder visit Root \(10\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 5')).toBeVisible()
 
+    // Priority 2 Day 4: Shell, Counting, Radix, Bucket Sort
+    for (const [sortName, activeLineText] of [
+      ['Shell Sort', 'Active line: 3'],
+      ['Counting Sort', 'Active line: 5'],
+      ['Radix Sort', 'Active line: 6'],
+      ['Bucket Sort', 'Active line: 8, 9'],
+    ]) {
+      await page.getByRole('button', { name: sortName }).first().click()
+      await expect(page.getByRole('heading', { name: sortName })).toBeVisible()
+      await expect(page.getByText(activeLineText)).toBeVisible()
+    }
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

@@ -752,4 +752,24 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText('Traversal complete (levelorder): [1, 2, 3, 5, 6].')).toBeInTheDocument()
     expect(treeCode.getByText('Active line: 29')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Shell, Counting, Radix, Bucket Sort): render bars, step sorting, and sync CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    const cases = [
+      { name: 'Shell Sort', snippetMarker: 'void shellSort', activeLine: 'Active line: 3' },
+      { name: 'Counting Sort', snippetMarker: 'void countingSort', activeLine: 'Active line: 5' },
+      { name: 'Radix Sort', snippetMarker: 'void radixSort', activeLine: 'Active line: 6' },
+      { name: 'Bucket Sort', snippetMarker: 'void bucketSort', activeLine: 'Active line: 8, 9' },
+    ]
+
+    for (const item of cases) {
+      fireEvent.click(sidebar.getByRole('button', { name: item.name }))
+      expect(screen.getByRole('heading', { name: item.name })).toBeInTheDocument()
+      const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+      expect(codeSection.getByRole('tabpanel')).toHaveTextContent(item.snippetMarker)
+      expect(codeSection.getByText(item.activeLine)).toBeInTheDocument()
+    }
+  })
 })

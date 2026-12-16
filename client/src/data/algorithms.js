@@ -75,6 +75,58 @@ export const ALGORITHM_CATEGORIES = [
           stable: 'No',
         },
       },
+      {
+        id: 'shell-sort',
+        name: 'Shell Sort',
+        description:
+          'Generalizes Insertion Sort by comparing and shifting elements across shrinking gap intervals before finishing with a 1-gap pass.',
+        complexity: {
+          best: 'O(n log n)',
+          average: 'O(n^(3/2))',
+          worst: 'O(n^2)',
+          space: 'O(1)',
+          stable: 'No',
+        },
+      },
+      {
+        id: 'counting-sort',
+        name: 'Counting Sort',
+        description:
+          'Non-comparison integer sort that counts value frequencies, computes prefix sums, and places items stably in linear O(n + k) time.',
+        complexity: {
+          best: 'O(n + k)',
+          average: 'O(n + k)',
+          worst: 'O(n + k)',
+          space: 'O(n + k)',
+          stable: 'Yes',
+        },
+      },
+      {
+        id: 'radix-sort',
+        name: 'Radix Sort',
+        description:
+          'Sorts integers digit-by-digit from least significant to most significant digit using stable base-10 counting passes.',
+        complexity: {
+          best: 'O(d * (n + k))',
+          average: 'O(d * (n + k))',
+          worst: 'O(d * (n + k))',
+          space: 'O(n + k)',
+          stable: 'Yes',
+        },
+      },
+      {
+        id: 'bucket-sort',
+        name: 'Bucket Sort',
+        description:
+          'Distributes numbers proportionally across ordered buckets, sorts each small bucket individually, and concatenates them back.',
+        complexity: {
+          best: 'O(n + k)',
+          average: 'O(n + k)',
+          worst: 'O(n^2)',
+          space: 'O(n + k)',
+          stable: 'Yes',
+        },
+      },
     ],
   },
   {
