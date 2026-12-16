@@ -41,3 +41,24 @@
 
 ### Next Step
 - **Day 3 (Phase 2):** Define the standard step object contract and write `bubbleSortSteps(arr)` as a pure JavaScript function with edge-case checks.
+
+---
+
+## Day 3: Step-Based Architecture & Bubble Sort Pure Function
+
+### Work Done
+- Created `client/src/algorithms/sorting/stepHelpers.js` defining `createSortStep` and `allIndices` so every sorting algorithm produces uniform, immutable step snapshots (`array`, `comparing`, `swapping`, `sorted`, `pivot`, `range`, `description`, `stats`).
+- Implemented `bubbleSortSteps(inputArray)` in `client/src/algorithms/sorting/bubbleSort.js` as a pure function with early-exit optimization when a pass makes no swaps.
+- Wrote 5 unit tests in `client/src/algorithms/sorting/bubbleSort.test.js` using `node:test` covering empty, single-element, already-sorted, reverse-sorted, and immutability checks.
+- Verified all 5 tests pass (`node --test`), `npm --prefix client run lint` passes, `npm --prefix client run build` succeeds, and the Vite dev server responds cleanly.
+
+### Concepts Learned
+- **Algorithms as pure step generators:** Separating algorithm logic (data -> array of snapshots) from UI rendering makes stepping backward, pausing, and changing speed trivial without fragile nested timers.
+- **Snapshot immutability (`[...array]`):** Cloning arrays inside each step ensures later swaps never overwrite earlier snapshots.
+- **Bubble Sort early exit:** Tracking a `swappedInPass` boolean lets an already-sorted array finish in `O(n)` instead of `O(n^2)`.
+
+### Problems & Solutions
+- None; kept `createSortStep` generic (`pivot`, `range`) so Selection, Insertion, Merge, and Quick Sort can reuse the exact same contract on Days 5–6.
+
+### Next Step
+- **Day 4:** Build the array bar visualizer and playback controls (Play, Pause, Step Forward, Step Backward, Reset, Speed slider, Randomize, and custom array input) wired to `bubbleSortSteps`.
