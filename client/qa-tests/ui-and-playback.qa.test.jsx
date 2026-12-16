@@ -554,4 +554,30 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(screen.getByRole('button', { name: 'Max Heap' }))
     expect(screen.getByRole('button', { name: 'Extract Max' })).toBeInTheDocument()
   })
+
+  it('Day 35: Hash Table validates key, switches Chaining/Probing, handles collisions, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    fireEvent.click(sidebar.getByRole('button', { name: 'Hash Table' }))
+
+    expect(screen.getByRole('heading', { name: 'Hash Table' })).toBeInTheDocument()
+    const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(codeSection.getByRole('tabpanel')).toHaveTextContent('struct HashTableChaining')
+
+    // Validation
+    const keyInput = screen.getByLabelText('Integer Key')
+    fireEvent.change(keyInput, { target: { value: '3.14' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(screen.getByText(/Enter a valid integer key/i)).toBeInTheDocument()
+
+    // Insert colliding key in Chaining (28 % 7 = 0 alongside 14 & 21)
+    fireEvent.change(keyInput, { target: { value: '28' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(screen.getByText(/Computed hash\(28\) = 0/i)).toBeInTheDocument()
+    expect(codeSection.getByText('Active line: 7')).toBeInTheDocument()
+
+    // Switch to Linear Probing
+    fireEvent.click(screen.getByRole('button', { name: 'Linear Probing' }))
+    expect(screen.getByText(/tombstones mark deleted slots/i)).toBeInTheDocument()
+  })
 })

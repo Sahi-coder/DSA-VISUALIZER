@@ -1,5 +1,6 @@
 import { ARRAY_OPS_SNIPPETS } from './arrayOps.js'
 import { CIRCULAR_QUEUE_SNIPPETS } from './circularQueue.js'
+import { HASH_TABLE_SNIPPETS } from './hashing.js'
 import {
   LINKED_LIST_SNIPPETS,
   QUEUE_SNIPPETS,
@@ -31,6 +32,7 @@ export {
   BUBBLE_SORT_SNIPPETS,
   CIRCULAR_QUEUE_SNIPPETS,
   GRAPH_TRAVERSAL_SNIPPETS,
+  HASH_TABLE_SNIPPETS,
   HEAP_SORT_SNIPPETS,
   INSERTION_SORT_SNIPPETS,
   LINEAR_SEARCH_SNIPPETS,
@@ -55,6 +57,7 @@ const SNIPPETS_BY_ALGORITHM = {
   queue: QUEUE_SNIPPETS,
   'circular-queue': CIRCULAR_QUEUE_SNIPPETS,
   'linked-list': LINKED_LIST_SNIPPETS,
+  'hash-table': HASH_TABLE_SNIPPETS,
   bst: BST_SNIPPETS,
   'graph-traversal': GRAPH_TRAVERSAL_SNIPPETS,
   'heap-sort': HEAP_SORT_SNIPPETS,

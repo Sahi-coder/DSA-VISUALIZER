@@ -738,3 +738,24 @@
 
 ### Next Step
 - **Day 35 (Phase 12 — Priority 1):** Build **Hash Table** (`key % size`, chaining & linear probing collision handling, `insert`, `search`, `delete`) with pure steps, UI, verified C++/Java/Python snippets, and tests.
+
+---
+
+## Day 35: Priority 1 — Hash Table (Separate Chaining & Linear Probing)
+
+### Work Done
+- Added `Hash Table` (`hash-table`) under **Data Structures** in `client/src/data/algorithms.js` (`TOTAL_ALGORITHM_COUNT` = `17`).
+- Built `client/src/algorithms/hashing/hashTable.js` (`hashKey`, `createHashTableState`, `hashTableOperationSteps`, `hashTableSequenceSteps`, `TOMBSTONE`) and `client/src/algorithms/hashing/hashTable.test.js` (`3` tests) supporting Separate Chaining (`buckets`), Linear Probing (`slots` with `DEL` tombstones), negative modulo hashing (`((key % size) + size) % size`), duplicate guards, and full-table guards.
+- Created `client/src/data/codeSnippets/hashing.js` (`HASH_TABLE_SNIPPETS` for C++, Java, Python covering both `HashTableChaining` and `HashTableProbing`), registered `'hash-table'` in `codeSnippets/index.js`, and compiled/executed Java (`javac`/`java` 21.0.11 -> `JAVA_HASH_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_HASH_PASS`).
+- Built `client/src/components/HashTableView.jsx` and `client/src/components/HashTableVisualizer.jsx` (Chaining / Linear Probing switch, Table Size `5/7/11`, validated integer input, `Collision Demo`, `PlaybackControls`, `SavedInputsPanel`, `CodeTabs` sync) and wired them into `MainStage.jsx`.
+- Added Day 35 RTL & Playwright checks in `client/qa-tests/ui-and-playback.qa.test.jsx` and `e2e/fullstack.qa.spec.mjs`.
+
+### Concepts Learned
+- **Why Linear Probing needs `DEL` tombstones on delete:** Setting a deleted slot straight back to `null` breaks probe chains for keys inserted later after a collision; leaving a tombstone lets `search` continue probing past deleted positions while letting `insert` reuse the slot.
+- **Safe negative modulo hashing:** Using `((key % size) + size) % size` (`Math.floorMod` in Java) ensures negative integer keys still map to valid non-negative bucket indices `0..size-1`.
+
+### Problems & Solutions
+- Fixed Python `probeDelete` `codeLine` (`43` vs `42`) and unique matcher in RTL; `105/105` client unit tests, `21/21` Vitest RTL tests, `0` lint issues (`93` files), Vite build (`1.08s`), and `3/3` Playwright suites (`53.7s`) all passed cleanly.
+
+### Next Step
+- **Day 36 (Phase 12 — Priority 1):** Build **Dijkstra's Shortest Path** (weighted graph SVG, distance table, priority frontier, shortest-path reconstruction) + pure steps, UI, verified C++/Java/Python snippets, and tests.

@@ -185,6 +185,13 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Insert Head' }).click()
     await expect(page.getByText(/Inserted 45 at head/i)).toBeVisible()
 
+    // Hash Table (Day 35)
+    await page.getByRole('button', { name: 'Hash Table' }).first().click()
+    await page.getByRole('button', { name: 'Linear Probing' }).click()
+    await page.getByRole('button', { name: 'Collision Demo' }).click()
+    await expect(page.getByText(/Found 16 at slot \[4\]/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
+
     // BST
     await page.getByRole('button', { name: 'Binary Search Tree' }).first().click()
     await page.getByRole('button', { name: 'inorder' }).click()

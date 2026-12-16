@@ -181,6 +181,20 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'O(1)',
         },
       },
+      {
+        id: 'hash-table',
+        name: 'Hash Table',
+        description:
+          'Maps integer keys to bucket indices via key % size, resolving collisions with either Separate Chaining or Linear Probing (with tombstones).',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(1)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Hash Function',
+          requirement: 'key % size',
+        },
+      },
     ],
   },
   {

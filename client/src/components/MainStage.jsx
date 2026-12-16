@@ -9,6 +9,7 @@ import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import GraphVisualizer from './GraphVisualizer'
+import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
@@ -51,6 +52,7 @@ function MainStage({
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
   const isCircularQueue = algorithm.id === 'circular-queue'
   const isLinkedList = algorithm.id === 'linked-list'
+  const isHashTable = algorithm.id === 'hash-table'
   const isBst = algorithm.id === 'bst'
   const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
@@ -192,6 +194,21 @@ function MainStage({
         {isLinkedList && (
           <>
             <LinkedListVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isHashTable && (
+          <>
+            <HashTableVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />
