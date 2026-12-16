@@ -7,16 +7,37 @@ export const ALGORITHM_CATEGORIES = [
         id: 'bubble-sort',
         name: 'Bubble Sort',
         description: 'Repeatedly steps through the list, compares adjacent elements, and swaps them if they are out of order.',
+        complexity: {
+          best: 'O(n)',
+          average: 'O(n^2)',
+          worst: 'O(n^2)',
+          space: 'O(1)',
+          stable: 'Yes',
+        },
       },
       {
         id: 'selection-sort',
         name: 'Selection Sort',
         description: 'Finds the smallest remaining element on each pass and places it at the start of the unsorted region.',
+        complexity: {
+          best: 'O(n^2)',
+          average: 'O(n^2)',
+          worst: 'O(n^2)',
+          space: 'O(1)',
+          stable: 'No',
+        },
       },
       {
         id: 'insertion-sort',
         name: 'Insertion Sort',
         description: 'Builds the sorted portion one element at a time by inserting each item into its correct position.',
+        complexity: {
+          best: 'O(n)',
+          average: 'O(n^2)',
+          worst: 'O(n^2)',
+          space: 'O(1)',
+          stable: 'Yes',
+        },
       },
       {
         id: 'merge-sort',

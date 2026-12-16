@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { bubbleSortSteps } from '../algorithms/sorting/bubbleSort'
+import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
 import SortingBars from './SortingBars'
@@ -31,13 +31,17 @@ function parseArrayInput(rawText) {
   return { values: parsed, error: '' }
 }
 
-function SortingVisualizer() {
+function SortingVisualizer({ algorithmId, onSelectAlgorithm }) {
   const [array, setArray] = useState(DEFAULT_ARRAY)
   const [arraySize, setArraySize] = useState(8)
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '))
   const [inputError, setInputError] = useState('')
 
-  const steps = useMemo(() => bubbleSortSteps(array), [array])
+  const activeAlgorithm = SORTING_ALGORITHMS[algorithmId] ?? SORTING_ALGORITHMS['bubble-sort']
+  const steps = useMemo(
+    () => activeAlgorithm.generateSteps(array),
+    [activeAlgorithm, array]
+  )
   const player = useStepPlayer(steps)
 
   function handleRandomize() {
@@ -61,6 +65,30 @@ function SortingVisualizer() {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <span className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Algorithm
+        </span>
+        {Object.entries(SORTING_ALGORITHMS).map(([id, entry]) => {
+          const isCurrent = id === algorithmId
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectAlgorithm(id)}
+              aria-pressed={isCurrent}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                isCurrent
+                  ? 'bg-teal-700 text-white dark:bg-teal-600'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              {entry.label}
+            </button>
+          )
+        })}
+      </div>
+
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <form
           onSubmit={handleApplyCustomInput}

@@ -84,3 +84,25 @@
 
 ### Next Step
 - **Day 5 (Phase 3):** Implement `selectionSortSteps` and `insertionSortSteps` as pure functions and add an algorithm switcher + complexity info card in the sorting visualizer.
+
+---
+
+## Day 5: Selection Sort & Insertion Sort
+
+### Work Done
+- Implemented pure step generators `selectionSortSteps` (`client/src/algorithms/sorting/selectionSort.js`) and `insertionSortSteps` (`client/src/algorithms/sorting/insertionSort.js`).
+- Added unit tests in `client/src/algorithms/sorting/selectionSort.test.js` and `client/src/algorithms/sorting/insertionSort.test.js` (13/13 sorting tests passing across 3 suites).
+- Created `client/src/algorithms/sorting/index.js` (`SORTING_ALGORITHMS` registry) to map algorithm IDs to labels and step generators without conditional branching.
+- Added complexity metadata (`best`, `average`, `worst`, `space`, `stable`) in `client/src/data/algorithms.js` and built `client/src/components/ComplexityCard.jsx`.
+- Added an algorithm switcher bar inside `client/src/components/SortingVisualizer.jsx` and wired `MainStage.jsx` + `App.jsx` so switching algorithms keeps the current input array.
+
+### Concepts Learned
+- **Registry/map pattern (`SORTING_ALGORITHMS`):** Looking up `{ label, generateSteps }` by key avoids `if/else` chains and makes adding new algorithms a single-entry change.
+- **Algorithm tradeoffs in practice:** Selection Sort always makes `O(n^2)` comparisons but at most `n - 1` swaps (not stable), whereas Insertion Sort finishes in `O(n)` on already-sorted data and preserves equal-element order (stable).
+- **Lifting selection state:** Sharing `selectedId` between `Sidebar` and `SortingVisualizer` keeps both menus synchronized while preserving the user's test array across switches.
+
+### Problems & Solutions
+- None; all 13 tests, `oxlint` (21 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 6:** Implement `mergeSortSteps` and `quickSortSteps` as pure functions (highlighting active sub-ranges and pivots) and register them in the sorting visualizer.

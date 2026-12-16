@@ -28,7 +28,7 @@ function App() {
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-        <MainStage algorithm={selectedAlgorithm} />
+        <MainStage algorithm={selectedAlgorithm} onSelectAlgorithm={setSelectedId} />
       </div>
     </div>
   )

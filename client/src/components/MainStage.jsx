@@ -1,9 +1,13 @@
+import { SORTING_ALGORITHMS } from '../algorithms/sorting'
+import ComplexityCard from './ComplexityCard'
 import SortingVisualizer from './SortingVisualizer'
 
-function MainStage({ algorithm }) {
+function MainStage({ algorithm, onSelectAlgorithm }) {
   if (!algorithm) {
     return null
   }
+
+  const isSortingReady = Object.hasOwn(SORTING_ALGORITHMS, algorithm.id)
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -20,8 +24,14 @@ function MainStage({ algorithm }) {
           </p>
         </section>
 
-        {algorithm.id === 'bubble-sort' ? (
-          <SortingVisualizer />
+        {isSortingReady ? (
+          <>
+            <SortingVisualizer
+              algorithmId={algorithm.id}
+              onSelectAlgorithm={onSelectAlgorithm}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+          </>
         ) : (
           <section className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12 dark:border-slate-700 dark:bg-slate-900">
             <div className="mx-auto max-w-md space-y-3">
@@ -32,7 +42,7 @@ function MainStage({ algorithm }) {
                 Ready for {algorithm.name}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                This visualizer is coming up next in our roadmap. Try Bubble Sort in the meantime!
+                This visualizer is coming up next in our roadmap. Try Bubble, Selection, or Insertion Sort in the meantime!
               </p>
             </div>
           </section>
