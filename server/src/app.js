@@ -1,8 +1,9 @@
 import cors from 'cors'
 import express from 'express'
 import { getDatabaseStatus } from './config/db.js'
+import { createAuthRouter } from './routes/authRoutes.js'
 
-export function createApp() {
+export function createApp({ authRouter } = {}) {
   const app = express()
   const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
 
@@ -22,6 +23,8 @@ export function createApp() {
       timestamp: new Date().toISOString(),
     })
   })
+
+  app.use('/api/auth', authRouter ?? createAuthRouter())
 
   app.use((req, res) => {
     res.status(404).json({

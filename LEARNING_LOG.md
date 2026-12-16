@@ -280,3 +280,25 @@
 
 ### Next Step
 - **Day 14 (Phase 7):** Implement password hashing with `bcryptjs`, JWT signing/verification middleware, and `/api/auth/register`, `/api/auth/login`, and `/api/auth/me` routes.
+
+---
+
+## Day 14: Backend Auth (Register, Login, JWT & bcrypt)
+
+### Work Done
+- Installed `bcryptjs` and `jsonwebtoken` in `/server`.
+- Created `server/src/utils/jwt.js` (`signToken` with 7-day expiry and `verifyToken` reading `JWT_SECRET` from environment variables).
+- Created `server/src/middleware/authMiddleware.js` (`requireAuth`) to validate `Authorization: Bearer <token>` headers and attach `req.userId`.
+- Built `server/src/routes/authRoutes.js` (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`) with input validation, bcrypt password hashing (`SALT_ROUNDS = 10`), and user sanitization (`{ id, name, email }`), and mounted `/api/auth` in `server/src/app.js`.
+- Added HTTP integration tests in `server/src/routes/authRoutes.test.js` (6/6 server tests passing).
+
+### Concepts Learned
+- **Password hashing vs. encryption:** `bcrypt` is one-way hashing with a built-in random salt—during login we re-hash the candidate password with `bcrypt.compare()` rather than decrypting anything.
+- **Stateless JWT auth:** Once signed with `JWT_SECRET`, the token carries the user's `sub` (`_id`) so `requireAuth` can verify requests without hitting a session store.
+- **Same generic login error (`Invalid email or password`):** Returning the same `401` message for unknown emails and wrong passwords prevents leaking which emails have accounts.
+
+### Problems & Solutions
+- None; all 6 server tests (models + HTTP auth endpoints) and client lint checks passed cleanly.
+
+### Next Step
+- **Day 15:** Build the frontend `AuthContext`, API client helper, and clean Login / Sign Up UI in `/client`, keeping all visualizers 100% accessible without logging in.
