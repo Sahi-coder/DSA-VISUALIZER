@@ -726,4 +726,30 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Cycle complete: tail\(30\)\.next wrapped back to head\(10\)/i)).toBeInTheDocument()
     expect(cllCode.getByText('Active line: 21')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Tree Traversals): validates level-order input, runs DFS/BFS traversals, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    fireEvent.click(sidebar.getByRole('button', { name: 'Tree Traversals' }))
+
+    expect(screen.getByRole('heading', { name: 'Tree Traversals' })).toBeInTheDocument()
+    const treeCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(treeCode.getByRole('tabpanel')).toHaveTextContent('struct TreeNode')
+
+    const input = screen.getByLabelText('Level-order tree input')
+    fireEvent.change(input, { target: { value: 'null, 2, 3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Build Tree' }))
+    expect(screen.getByText(/Root node cannot be null/i)).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: '1, 2, 3, null, 5, 6, null' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Build Tree' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Level-Order (BFS)' }))
+
+    const stepForwardBtn = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 20 && !stepForwardBtn.disabled; i += 1) {
+      fireEvent.click(stepForwardBtn)
+    }
+    expect(screen.getByText('Traversal complete (levelorder): [1, 2, 3, 5, 6].')).toBeInTheDocument()
+    expect(treeCode.getByText('Active line: 29')).toBeInTheDocument()
+  })
 })

@@ -271,6 +271,20 @@ export const ALGORITHM_CATEGORIES = [
         },
       },
       {
+        id: 'tree-traversals',
+        name: 'Tree Traversals',
+        description:
+          'Explores general binary trees using Preorder, Inorder, Postorder (DFS call stack), or Level-Order (BFS queue) with live frontier and output tracking.',
+        complexity: {
+          best: 'O(n)',
+          average: 'O(n)',
+          worst: 'O(n)',
+          space: 'O(h) DFS / O(w) BFS',
+          requirementLabel: 'Orders',
+          requirement: 'Pre / In / Post / Level',
+        },
+      },
+      {
         id: 'binary-heap',
         name: 'Binary Heap',
         description:

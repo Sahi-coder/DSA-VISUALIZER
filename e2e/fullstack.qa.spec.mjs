@@ -249,6 +249,13 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Inserted 40 as new tail/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 10, 11')).toBeVisible()
 
+    // Priority 2 Day 3: Tree Traversals
+    await page.getByRole('button', { name: 'Tree Traversals' }).first().click()
+    await page.getByRole('button', { name: 'Preorder (N-L-R)' }).click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Preorder visit Root \(10\)/i)).toBeVisible()
+    await expect(page.getByText('Active line: 5')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

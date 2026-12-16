@@ -22,6 +22,7 @@ import PriorityQueueVisualizer from './PriorityQueueVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
+import TreeTraversalsVisualizer from './TreeTraversalsVisualizer'
 
 function MainStage({
   algorithm,
@@ -65,6 +66,7 @@ function MainStage({
   const isCircularLinkedList = algorithm.id === 'circular-linked-list'
   const isHashTable = algorithm.id === 'hash-table'
   const isBst = algorithm.id === 'bst'
+  const isTreeTraversals = algorithm.id === 'tree-traversals'
   const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
   const isDijkstra = algorithm.id === 'dijkstra'
@@ -373,6 +375,21 @@ function MainStage({
         {isCircularLinkedList && (
           <>
             <CircularLinkedListVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isTreeTraversals && (
+          <>
+            <TreeTraversalsVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

@@ -304,3 +304,108 @@ def dijkstra(adj, src):
                 parent[v] = u; heapq.heappush(pq, (dist[v], v))
     return dist, parent`,
 }
+
+export const TREE_TRAVERSALS_SNIPPETS = {
+  cpp: `struct TreeNode { int val; TreeNode *left = nullptr, *right = nullptr; };
+
+void preorder(TreeNode* root, vector<int>& out) {
+    if (!root) return;
+    out.push_back(root->val);
+    preorder(root->left, out);
+    preorder(root->right, out);
+}
+
+void inorder(TreeNode* root, vector<int>& out) {
+    if (!root) return;
+    inorder(root->left, out);
+    out.push_back(root->val);
+    inorder(root->right, out);
+}
+
+void postorder(TreeNode* root, vector<int>& out) {
+    if (!root) return;
+    postorder(root->left, out);
+    postorder(root->right, out);
+    out.push_back(root->val);
+}
+
+vector<int> levelOrder(TreeNode* root) {
+    vector<int> out; if (!root) return out;
+    queue<TreeNode*> q; q.push(root);
+    while (!q.empty()) {
+        TreeNode* cur = q.front(); q.pop();
+        out.push_back(cur->val);
+        if (cur->left) q.push(cur->left);
+        if (cur->right) q.push(cur->right);
+    }
+    return out;
+}`,
+  java: `static class TreeNode {
+    int val; TreeNode left, right;
+    TreeNode(int v) { val = v; }
+}
+
+static void preorder(TreeNode root, List<Integer> out) {
+    if (root == null) return;
+    out.add(root.val);
+    preorder(root.left, out);
+    preorder(root.right, out);
+}
+
+static void inorder(TreeNode root, List<Integer> out) {
+    if (root == null) return;
+    inorder(root.left, out);
+    out.add(root.val);
+    inorder(root.right, out);
+}
+
+static void postorder(TreeNode root, List<Integer> out) {
+    if (root == null) return;
+    postorder(root.left, out);
+    postorder(root.right, out);
+    out.add(root.val);
+}
+
+static List<Integer> levelOrder(TreeNode root) {
+    List<Integer> out = new ArrayList<>();
+    if (root == null) return out;
+    Queue<TreeNode> q = new ArrayDeque<>(); q.add(root);
+    while (!q.isEmpty()) {
+        TreeNode cur = q.poll();
+        out.add(cur.val);
+        if (cur.left != null) q.add(cur.left);
+        if (cur.right != null) q.add(cur.right);
+    }
+    return out;
+}`,
+  python: `from collections import deque
+
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def preorder(root, out):
+    if not root: return
+    out.append(root.val)
+    preorder(root.left, out); preorder(root.right, out)
+
+def inorder(root, out):
+    if not root: return
+    inorder(root.left, out)
+    out.append(root.val); inorder(root.right, out)
+
+def postorder(root, out):
+    if not root: return
+    postorder(root.left, out); postorder(root.right, out)
+    out.append(root.val)
+
+def level_order(root):
+    if not root: return []
+    out, q = [], deque([root])
+    while q:
+        cur = q.popleft()
+        out.append(cur.val)
+        if cur.left: q.append(cur.left)
+        if cur.right: q.append(cur.right)
+    return out`,
+}
