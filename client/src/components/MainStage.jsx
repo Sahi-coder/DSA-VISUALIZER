@@ -4,6 +4,7 @@ import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import { getCodeSnippets } from '../data/codeSnippets'
 import { useAuth } from '../hooks/useAuth'
 import ArrayVisualizer from './ArrayVisualizer'
+import BellmanFordVisualizer from './BellmanFordVisualizer'
 import BstVisualizer from './BstVisualizer'
 import CircularLinkedListVisualizer from './CircularLinkedListVisualizer'
 import CircularQueueVisualizer from './CircularQueueVisualizer'
@@ -13,6 +14,7 @@ import DequeVisualizer from './DequeVisualizer'
 import DijkstraVisualizer from './DijkstraVisualizer'
 import DoublyLinkedListVisualizer from './DoublyLinkedListVisualizer'
 import FibonacciVisualizer from './FibonacciVisualizer'
+import FloydWarshallVisualizer from './FloydWarshallVisualizer'
 import GraphVisualizer from './GraphVisualizer'
 import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
@@ -74,6 +76,8 @@ function MainStage({
   const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
   const isDijkstra = algorithm.id === 'dijkstra'
+  const isBellmanFord = algorithm.id === 'bellman-ford'
+  const isFloydWarshall = algorithm.id === 'floyd-warshall'
   const isFibonacci = algorithm.id === 'fibonacci'
   const isKnapsack = algorithm.id === 'knapsack-01'
   const isTowerOfHanoi = algorithm.id === 'tower-of-hanoi'
@@ -458,6 +462,36 @@ function MainStage({
         {isRatInMaze && (
           <>
             <RatInMazeVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isBellmanFord && (
+          <>
+            <BellmanFordVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isFloydWarshall && (
+          <>
+            <FloydWarshallVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

@@ -405,6 +405,34 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'Non-negative (>= 0)',
         },
       },
+      {
+        id: 'bellman-ford',
+        name: 'Bellman-Ford Shortest Path',
+        description:
+          'Computes single-source shortest paths with negative edge weights via V - 1 edge-relaxation rounds and detects reachable negative cycles.',
+        complexity: {
+          best: 'O(V * E)',
+          average: 'O(V * E)',
+          worst: 'O(V * E)',
+          space: 'O(V)',
+          requirementLabel: 'Edge Weights',
+          requirement: 'Negative OK + Cycle Check',
+        },
+      },
+      {
+        id: 'floyd-warshall',
+        name: 'Floyd-Warshall All-Pairs',
+        description:
+          'Computes all-pairs shortest path distances via dynamic programming over intermediate vertices k: dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]).',
+        complexity: {
+          best: 'O(V^3)',
+          average: 'O(V^3)',
+          worst: 'O(V^3)',
+          space: 'O(V^2)',
+          requirementLabel: 'Scope',
+          requirement: 'All-Pairs Shortest Paths',
+        },
+      },
     ],
   },
   {

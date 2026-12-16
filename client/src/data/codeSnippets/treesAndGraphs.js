@@ -409,3 +409,80 @@ def level_order(root):
         if cur.right: q.append(cur.right)
     return out`,
 }
+
+
+export const BELLMAN_FORD_SNIPPETS = {
+  cpp: `pair<bool, vector<int>> bellmanFord(int n, const vector<array<int, 3>>& edges, int src) {
+    const int INF = 1e9;
+    vector<int> dist(n, INF); dist[src] = 0;
+    for (int i = 0; i < n - 1; i++) {
+        for (auto [u, v, w] : edges) {
+            if (dist[u] != INF && dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+        }
+    }
+    for (auto [u, v, w] : edges) {
+        if (dist[u] != INF && dist[u] + w < dist[v]) return {false, dist};
+    }
+    return {true, dist};
+}`,
+  java: `static int[] bellmanFord(int n, int[][] edges, int src) {
+    int INF = 1_000_000_000;
+    int[] dist = new int[n]; Arrays.fill(dist, INF); dist[src] = 0;
+    for (int i = 0; i < n - 1; i++) {
+        for (int[] e : edges) {
+            int u = e[0], v = e[1], w = e[2];
+            if (dist[u] != INF && dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+        }
+    }
+    for (int[] e : edges) {
+        if (dist[e[0]] != INF && dist[e[0]] + e[2] < dist[e[1]]) return null;
+    }
+    return dist;
+}`,
+  python: `def bellman_ford(n, edges, src):
+    INF = float('inf')
+    dist = [INF] * n; dist[src] = 0
+    for _ in range(n - 1):
+        for u, v, w in edges:
+            if dist[u] != INF and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+    for u, v, w in edges:
+        if dist[u] != INF and dist[u] + w < dist[v]:
+            return False, dist
+    return True, dist`,
+}
+
+export const FLOYD_WARSHALL_SNIPPETS = {
+  cpp: `void floydWarshall(vector<vector<int>>& dist) {
+    int n = dist.size(), INF = 1e9;
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (dist[i][k] < INF && dist[k][j] < INF) {
+                    dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);
+                }
+            }
+        }
+    }
+}`,
+  java: `static void floydWarshall(int[][] dist) {
+    int n = dist.length, INF = 1_000_000_000;
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (dist[i][k] < INF && dist[k][j] < INF) {
+                    dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+                }
+            }
+        }
+    }
+}`,
+  python: `def floyd_warshall(dist):
+    n, INF = len(dist), float('inf')
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if dist[i][k] < INF and dist[k][j] < INF:
+                    dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+    return dist`,
+}

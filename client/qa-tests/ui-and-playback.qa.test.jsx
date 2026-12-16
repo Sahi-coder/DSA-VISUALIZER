@@ -876,4 +876,39 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Reached goal \(3, 3\)!/i)).toBeInTheDocument()
     expect(mazeCode.getByText('Active line: 6')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Bellman-Ford & Floyd-Warshall): validates edges, computes shortest paths, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Bellman-Ford
+    fireEvent.click(sidebar.getByRole('button', { name: 'Bellman-Ford Shortest Path' }))
+    expect(screen.getByRole('heading', { name: 'Bellman-Ford Shortest Path' })).toBeInTheDocument()
+    const bfCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(bfCode.getByRole('tabpanel')).toHaveTextContent('bellmanFord')
+
+    fireEvent.change(screen.getByLabelText('Directed edge weight'), { target: { value: 'abc' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Update Edge' }))
+    expect(screen.getByText(/Enter an integer edge weight between -99 and 99/i)).toBeInTheDocument()
+
+    const bfNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 25 && !bfNext.disabled; i += 1) {
+      fireEvent.click(bfNext)
+    }
+    expect(screen.getByText(/Bellman-Ford complete! No negative cycle reachable from A/i)).toBeInTheDocument()
+    expect(bfCode.getByText('Active line: 12')).toBeInTheDocument()
+
+    // Floyd-Warshall
+    fireEvent.click(sidebar.getByRole('button', { name: 'Floyd-Warshall All-Pairs' }))
+    expect(screen.getByRole('heading', { name: 'Floyd-Warshall All-Pairs' })).toBeInTheDocument()
+    const fwCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(fwCode.getByRole('tabpanel')).toHaveTextContent('void floydWarshall')
+
+    const fwNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 30 && !fwNext.disabled; i += 1) {
+      fireEvent.click(fwNext)
+    }
+    expect(screen.getByText(/Floyd-Warshall complete! All-pairs shortest path matrix/i)).toBeInTheDocument()
+    expect(fwCode.getByText('Active line: 12')).toBeInTheDocument()
+  })
 })

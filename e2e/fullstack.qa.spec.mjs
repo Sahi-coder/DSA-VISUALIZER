@@ -301,6 +301,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Entered start cell \(0, 0\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 5')).toBeVisible()
 
+    // Priority 2 Day 8: Bellman-Ford & Floyd-Warshall
+    await page.getByRole('button', { name: 'Bellman-Ford Shortest Path' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Starting edge-relaxation round 1/i)).toBeVisible()
+    await expect(page.getByText('Active line: 4')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Floyd-Warshall All-Pairs' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Considering paths via intermediate vertex k = A/i)).toBeVisible()
+    await expect(page.getByText('Active line: 3')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })
