@@ -365,3 +365,24 @@
 
 ### Next Step
 - **Day 18 (Phase 9):** Add npm test scripts across `/client` and `/server`, expand edge-case unit/integration tests (including `/api/health` and 404/error handling), and fix any edge cases found.
+
+---
+
+## Day 18: Unit & API Testing
+
+### Work Done
+- Added `"test"` npm scripts to `client/package.json` (`node --test src/algorithms/**/*.test.js`) and `server/package.json` (`node --test src/**/*.test.js`).
+- Hardened the global error middleware in `server/src/app.js` to map malformed JSON (`entity.parse.failed` -> `400`), Mongoose `CastError` (`400 Invalid resource ID`), and MongoDB duplicate key error `11000` (`409`).
+- Created `server/src/app.test.js` testing `GET /api/health`, `404` responses, malformed JSON handling, and `CastError` mapping.
+- Created `client/src/algorithms/sorting/sortingInvariants.test.js` (testing all 5 sorting algorithms across 6 edge inputs) and `client/src/algorithms/edgeCases.test.js` (Binary Search bounds/duplicates, skewed BST, cyclic Graph BFS/DFS).
+- Verified `npm --prefix client test` (84/84 passed), `npm --prefix server test` (14/14 passed), `npm --prefix client run lint`, `npm --prefix client run build`, and the Vite dev server.
+
+### Concepts Learned
+- **Cross-algorithm invariant testing:** Looping one set of edge cases across every entry in `SORTING_ALGORITHMS` catches inconsistencies in length, immutability, or final order with minimal code.
+- **Mapping database errors to HTTP status codes:** Catching `CastError` (`400`) and `11000` (`409`) in one central Express error middleware prevents raw `500` errors from leaking to clients.
+
+### Problems & Solutions
+- Without explicit `CastError` handling, passing an invalid ID to `DELETE /api/inputs/:id` against MongoDB would return `500`; handled cleanly in `server/src/app.js` and verified with a unit test.
+
+### Next Step
+- **Day 19:** Perform a UI polish, responsiveness, keyboard-focus, and accessibility pass across Light and Dark themes.

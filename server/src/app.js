@@ -37,8 +37,18 @@ export function createApp({ authRouter, inputRouter, progressRouter } = {}) {
   })
 
   app.use((err, _req, res, _next) => {
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'Invalid JSON request body' })
+    }
+    if (err.name === 'CastError') {
+      return res.status(400).json({ error: 'Invalid resource ID' })
+    }
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'Duplicate record conflict' })
+    }
+
     const status = err.status || 500
-    res.status(status).json({
+    return res.status(status).json({
       error: err.message || 'Internal server error',
     })
   })
