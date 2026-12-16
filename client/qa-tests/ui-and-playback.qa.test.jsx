@@ -1,0 +1,291 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../src/App'
+import { AuthProvider } from '../src/context/AuthProvider'
+
+function renderApp() {
+  return render(
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  )
+}
+
+describe('Area 3: Playback controls, rapid clicks, mid-animation switches & timer cleanup', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('supports Play, Pause, Step Forward, Step Back, Reset, Speed, and rapid clicks', () => {
+    renderApp()
+
+    const stepForwardBtn = screen.getByRole('button', { name: 'Step Forward' })
+    const stepBackBtn = screen.getByRole('button', { name: 'Step Back' })
+    const resetBtn = screen.getByRole('button', { name: 'Reset' })
+
+    expect(screen.getByText(/^Step 1 \//)).toBeInTheDocument()
+    expect(stepBackBtn).toBeDisabled()
+
+    // Rapid clicks forward
+    fireEvent.click(stepForwardBtn)
+    fireEvent.click(stepForwardBtn)
+    fireEvent.click(stepForwardBtn)
+    expect(screen.getByText(/^Step 4 \//)).toBeInTheDocument()
+
+    // Step back & reset
+    fireEvent.click(stepBackBtn)
+    expect(screen.getByText(/^Step 3 \//)).toBeInTheDocument()
+    fireEvent.click(resetBtn)
+    expect(screen.getByText(/^Step 1 \//)).toBeInTheDocument()
+
+    // Play and advance timers at 2x speed (300ms per step)
+    const speedSlider = screen.getByLabelText('Playback speed')
+    fireEvent.change(speedSlider, { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(310)
+    })
+    expect(screen.getByText(/^Step 2 \//)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    act(() => {
+      vi.advanceTimersByTime(1200)
+    })
+    expect(screen.getByText(/^Step 2 \//)).toBeInTheDocument()
+  })
+
+  it('stops playback and resets step when switching algorithm or input mid-animation, and cleans timers on unmount', () => {
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+    const { unmount } = renderApp()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    act(() => {
+      vi.advanceTimersByTime(610)
+    })
+    expect(screen.getByText(/^Step 2 \//)).toBeInTheDocument()
+
+    // Switch algorithm mid-animation
+    fireEvent.click(screen.getAllByRole('button', { name: 'Quick Sort' })[0])
+    expect(screen.getByText(/^Step 1 \//)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
+
+    // Play again then apply new custom input mid-animation
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    act(() => {
+      vi.advanceTimersByTime(610)
+    })
+    const input = screen.getByLabelText(/Custom Array/i)
+    fireEvent.change(input, { target: { value: '5, 4, 3, 2, 1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    expect(screen.getByText(/^Step 1 \//)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
+
+    // Play then unmount -> timer cleared
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    const callsBefore = clearTimeoutSpy.mock.calls.length
+    unmount()
+    expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(callsBefore)
+  })
+})
+
+describe('Area 4 & Area 6 (XSS): Input validation across visualizers & auth', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('rejects letters, blanks, huge Infinity values, and too many items in Sorting', () => {
+    renderApp()
+    const input = screen.getByLabelText(/Custom Array/i)
+    const apply = screen.getByRole('button', { name: 'Apply' })
+
+    fireEvent.change(input, { target: { value: 'abc, def' } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/All entries must be valid numbers/i)).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: '   ' } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/Enter at least 2 numbers/i)).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: '1e309, 5' } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/All entries must be valid numbers/i)).toBeInTheDocument()
+
+    const tooMany = Array.from({ length: 26 }, (_, i) => i + 1).join(', ')
+    fireEvent.change(input, { target: { value: tooMany } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/at most 25 numbers/i)).toBeInTheDocument()
+  })
+
+  it('validates Searching target & unsorted Binary Search guard', () => {
+    renderApp()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Binary Search' })[0])
+
+    const arrInput = screen.getByLabelText(/Array \(2–20 numbers\)/i)
+    const targetInput = screen.getByLabelText(/^Target$/i)
+    const apply = screen.getByRole('button', { name: 'Apply' })
+
+    fireEvent.change(targetInput, { target: { value: 'xyz' } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/Enter a valid target number/i)).toBeInTheDocument()
+
+    fireEvent.change(targetInput, { target: { value: '10' } })
+    fireEvent.change(arrInput, { target: { value: '30, 10, 20' } })
+    fireEvent.click(apply)
+    expect(screen.getByText(/requires the array to be sorted/i)).toBeInTheDocument()
+  })
+
+  it('validates Stack/Queue/LinkedList/BST value inputs and AuthModal fields', () => {
+    renderApp()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Stack' })[0])
+    const stackVal = screen.getByLabelText(/^Value$/i)
+    fireEvent.change(stackVal, { target: { value: 'not-a-num' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Push' }))
+    expect(screen.getByText(/Enter a valid number/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up' }))
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'A' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'valid@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: '123' } })
+    fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
+    expect(screen.getByText(/Name must be at least 2 characters/i)).toBeInTheDocument()
+
+    // Also verify invalid email triggers our custom validation (or is blocked by native email input without noValidate)
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Alice' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bad-email' } })
+    fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
+    expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument()
+  })
+
+  it('safely escapes XSS strings in user name and saved input labels', async () => {
+    const xssPayload = '<img src=x onerror="window.__xss=true" />'
+    globalThis.fetch = vi.fn(async (url, opts) => {
+      if (String(url).includes('/auth/me')) {
+        return new Response(
+          JSON.stringify({ user: { id: 'u1', name: xssPayload, email: 'x@test.com' } }),
+          { status: 200 }
+        )
+      }
+      if (String(url).includes('/progress')) {
+        return new Response(JSON.stringify({ progress: [] }), { status: 200 })
+      }
+      if (String(url).includes('/inputs') && opts?.method === 'POST') {
+        return new Response(
+          JSON.stringify({
+            input: { id: 'i1', algorithmId: 'bubble-sort', label: xssPayload, payload: { array: [1, 2] } },
+          }),
+          { status: 201 }
+        )
+      }
+      if (String(url).includes('/inputs')) {
+        return new Response(
+          JSON.stringify({
+            inputs: [{ id: 'i1', algorithmId: 'bubble-sort', label: xssPayload, payload: { array: [1, 2] } }],
+          }),
+          { status: 200 }
+        )
+      }
+      return new Response('{}', { status: 200 })
+    })
+
+    localStorage.setItem('dsa-visualizer-token', 'fake-jwt-token')
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getAllByText(xssPayload).length).toBeGreaterThanOrEqual(1)
+    })
+    expect(window.__xss).toBeUndefined()
+    expect(document.querySelector('img[src="x"]')).toBeNull()
+  })
+})
+
+describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slow network resilience', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    document.documentElement.classList.remove('dark')
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('defaults to light theme, toggles dark mode, persists in localStorage, and keeps Guest Mode working when server is down', async () => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+
+    renderApp()
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: /Switch to dark theme/i }))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(localStorage.getItem('dsa-visualizer-theme')).toBe('dark')
+
+    // Server is down: Guest Mode visualizer still steps forward cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(screen.getByText(/^Step 2 \//)).toBeInTheDocument()
+
+    // Trying to log in when server is down shows friendly message without crashing
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } })
+    fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
+
+    await waitFor(() => {
+      expect(screen.getByText(/Cannot reach server/i)).toBeInTheDocument()
+    })
+  })
+
+  it('disables submit during slow network and ignores Space shortcut when typing in input', async () => {
+    let resolveLogin
+    globalThis.fetch = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveLogin = resolve
+        })
+    )
+
+    renderApp()
+
+    // Typing space in array input must NOT toggle playback
+    const arrayInput = screen.getByLabelText(/Custom Array/i)
+    fireEvent.keyDown(arrayInput, { key: ' ' })
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
+
+    // Open login and submit on slow network
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } })
+    const submitBtn = screen.getByRole('dialog').querySelector('button[type="submit"]')
+    fireEvent.click(submitBtn)
+
+    expect(submitBtn).toBeDisabled()
+    expect(submitBtn).toHaveTextContent('Logging in...')
+
+    resolveLogin(
+      new Response(JSON.stringify({ token: 'tok', user: { id: '1', name: 'Alice', email: 'a@b.com' } }), {
+        status: 200,
+      })
+    )
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+  })
+
+  it('BUG-02 regression: white-text buttons and badges use dark:bg-teal-700 (never dark:bg-teal-600) in Dark Mode', () => {
+    renderApp()
+    const whiteTealEls = Array.from(document.querySelectorAll('.text-white'))
+    expect(whiteTealEls.length).toBeGreaterThan(0)
+    for (const el of whiteTealEls) {
+      expect(el.className).not.toMatch(/dark:bg-teal-600/)
+      expect(el.className).not.toMatch(/dark:hover:bg-teal-500/)
+    }
+  })
+})

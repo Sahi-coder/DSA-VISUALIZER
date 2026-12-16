@@ -93,3 +93,70 @@ A full-stack, interactive Data Structures & Algorithms (DSA) Visualizer built as
   - Audit mobile/tablet layouts, keyboard navigation, contrast in Light/Dark modes, and error/loading states.
 - **Day 20: Deployment prep & final documentation**
   - Add production build/start scripts, complete `README.md` with setup & deployment instructions, and verify a clean production build.
+
+
+---
+
+## Continuation Roadmap (Days 21–70, 1–2 Hours per Day)
+
+### Phase 10: QA Bug Fixes & Re-Verification (From `TEST_REPORT.md`)
+- **Day 21 — Fix `BUG-02` (Dark Mode contrast):** Update `dark:bg-teal-600` to `dark:bg-teal-700 dark:hover:bg-teal-800` across buttons/badges so white text meets WCAG 2 AA (`>= 4.5:1`), add regression test, verify in live browser.
+- **Day 22 — Fix `BUG-01` (`AuthModal` validation):** Add `noValidate` on `<form>` and align email validation with `/^\S+@\S+\.\S+$/`, add regression test, verify in live browser.
+- **Day 23 — Fix `BUG-03` (Mobile toggle accessible name):** Fix WCAG 2.5.3 `label-content-name-mismatch` on the `Topics`/`Close` button in `Navbar.jsx`, add regression test, verify in live browser.
+- **Day 24 — Fix `BUG-05` (Dark theme reload flash):** Add a pre-paint inline script in `client/index.html` to apply `.dark` before React mounts, add regression test, verify in live browser.
+- **Day 25 — Fix `BUG-07` & `BUG-06` (Queue complexity & server `npm audit`):** Make `queue.js` dequeue `O(1)` (head-index / ring pointer) or explicitly state/explain `O(n)` in UI, resolve `nodemon`/`minimatch` audit advisories in `/server`, add regression tests.
+- **Day 26 — Full QA Re-Run & Report Update:** Re-run Vitest, Supertest + `mongodb-memory-server`, and Playwright + `@axe-core/playwright` (including Dark Mobile and Dark AuthModal scans) and update `TEST_REPORT.md`.
+
+### Phase 11: Menu Upgrade & Multi-Language Code Viewer
+- **Day 27 — Searchable, Collapsible Sidebar Menu:** Add live topic search filtering and collapsible/expandable category sections in `Sidebar.jsx` while keeping progress indicators and keyboard accessibility intact.
+- **Day 28 — `CodeTabs` Component (C++, Java, Python):** Build reusable code viewer with C++, Java, and Python tabs, calm solid-color syntax highlighting, Copy button, and active `codeLine` highlighting synced to playback steps.
+
+### Phase 12: Priority 1 Missing Visualizers & Code Snippets
+- **Day 29 — Array Operations:** Pure step generator (`insert`, `delete`, `update`, `traverse`) + UI + C++/Java/Python snippets (compiled & run) + tests.
+- **Day 30 — Circular Queue:** Fixed-capacity ring visualizer (`front`, `rear`, wrap-around, full/empty checks, `O(1)`) + C++/Java/Python snippets + tests.
+- **Day 31 — Code Tabs for Existing Sorting Algorithms:** Add verified C++/Java/Python snippets + `codeLine` highlights to Bubble, Selection, Insertion, Merge, and Quick Sort.
+- **Day 32 — Code Tabs for Searching, Stack, Queue & Linked List:** Add verified C++/Java/Python snippets + `codeLine` highlights to Linear Search, Binary Search, Stack, Queue, and Linked List.
+- **Day 33 — Code Tabs for BST & Graph BFS/DFS:** Add verified C++/Java/Python snippets + `codeLine` highlights to BST and Graph BFS/DFS.
+- **Day 34 — Binary Heap & Heap Sort:** Min/Max Heap (`insert`, `extract`, `heapify`) + Heap Sort visualizer + C++/Java/Python snippets + tests.
+- **Day 35 — Hash Table:** Hash table (`key % size`, chaining and linear probing collision handling, `insert`, `search`, `delete`) + C++/Java/Python snippets + tests.
+- **Day 36 — Dijkstra's Shortest Path:** Weighted graph SVG, distance table, priority frontier, path reconstruction + C++/Java/Python snippets + tests.
+- **Day 37 — Fibonacci & 0/1 Knapsack (DP):** Memoized/tabulated Fibonacci + 2D 0/1 Knapsack DP table visualizer + C++/Java/Python snippets + tests.
+
+### Phase 13: Priority 1 Full Testing & Deployment
+- **Day 38 — Priority 1 Full QA & Snippet Verification:** Compile and execute every Priority 1 C++/Java/Python snippet, run full Vitest, Supertest + `mongodb-memory-server`, Playwright, and `@axe-core/playwright` suites.
+- **Day 39 — Priority 1 Deployment:** Verify production build, update `README.md` / `TEST_REPORT.md`, and complete deployment checks before starting Priority 2.
+
+### Phase 14: Priority 2 Visualizers (1–2 Hours per Day, Each with Pure Steps, Controls, Validation, Complexity & Compiled C++/Java/Python Code)
+- **Day 40:** Deque (`pushFront`, `pushBack`, `popFront`, `popBack`)
+- **Day 41:** Priority Queue (heap-backed enqueue/dequeue/peek)
+- **Day 42:** Doubly Linked List (`prev` and `next` pointers)
+- **Day 43:** Circular Linked List (tail-to-head loop traversal)
+- **Day 44:** Tree Traversals (standalone Binary Tree level-order BFS + DFS orders)
+- **Day 45:** Shell Sort & Counting Sort
+- **Day 46:** Radix Sort & Bucket Sort
+- **Day 47:** Jump Search & Interpolation Search
+- **Day 48:** Tower of Hanoi (recursive disk moves)
+- **Day 49:** N-Queens (backtracking board)
+- **Day 50:** Sudoku Solver (9x9 backtracking grid)
+- **Day 51:** Rat in a Maze (grid path backtracking)
+- **Day 52:** Bellman-Ford & Floyd-Warshall (negative edges & all-pairs shortest paths)
+- **Day 53:** Prim's & Kruskal's Minimum Spanning Tree
+- **Day 54:** Topological Sort (Kahn's & DFS) & Cycle Detection (directed/undirected)
+- **Day 55:** Disjoint Set / Union-Find (union by rank & path compression)
+
+### Phase 15: Priority 3 Visualizers (1–2 Hours per Day, Each with Pure Steps, Controls, Validation, Complexity & Compiled C++/Java/Python Code)
+- **Day 56:** AVL Tree (LL, RR, LR, RL rotations)
+- **Day 57:** Red-Black Tree (recoloring & rotations)
+- **Day 58:** B-Tree (search & node splitting)
+- **Day 59:** Trie (prefix insert, search, prefix check)
+- **Day 60:** Segment Tree (build, range query, point update)
+- **Day 61:** Fenwick Tree / Binary Indexed Tree (prefix sums & point update)
+- **Day 62:** Activity Selection & Fractional Knapsack (Greedy)
+- **Day 63:** Huffman Coding (frequency min-heap, tree, binary codes)
+- **Day 64:** Longest Common Subsequence (LCS) & Longest Increasing Subsequence (LIS)
+- **Day 65:** Coin Change & Matrix Chain Multiplication (DP)
+- **Day 66:** Naive String Matching & KMP (LPS table)
+- **Day 67:** Rabin-Karp String Matching (rolling hash)
+- **Day 68:** Two Pointers & Sliding Window
+- **Day 69:** Prefix Sum & Kadane's Maximum Subarray
+- **Day 70:** Final Priority 2 & 3 QA suite, accessibility audit, and deployment verification.

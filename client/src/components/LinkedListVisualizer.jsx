@@ -149,7 +149,7 @@ function LinkedListVisualizer({ onOpenAuth }) {
           <button
             type="button"
             onClick={handleInsertHead}
-            className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+            className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
           >
             Insert Head
           </button>

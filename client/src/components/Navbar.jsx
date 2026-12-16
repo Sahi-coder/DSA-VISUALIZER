@@ -25,7 +25,7 @@ function Navbar({
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-semibold text-white dark:bg-teal-600">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-semibold text-white dark:bg-teal-700">
               DV
             </span>
             <span className="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
@@ -73,7 +73,7 @@ function Navbar({
               <button
                 type="button"
                 onClick={() => onOpenAuth('register')}
-                className="rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800 sm:px-3 sm:text-sm dark:bg-teal-600 dark:hover:bg-teal-500"
+                className="rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800 sm:px-3 sm:text-sm dark:bg-teal-700 dark:hover:bg-teal-800"
               >
                 Sign up
               </button>

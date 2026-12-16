@@ -133,7 +133,7 @@ function SavedInputsPanel({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-teal-600 dark:hover:bg-teal-500"
+          className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-teal-700 dark:hover:bg-teal-800"
         >
           {saving ? 'Saving...' : 'Save Current Input'}
         </button>

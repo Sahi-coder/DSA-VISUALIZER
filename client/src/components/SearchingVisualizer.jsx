@@ -120,7 +120,7 @@ function SearchingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
               aria-pressed={isCurrent}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                 isCurrent
-                  ? 'bg-teal-700 text-white dark:bg-teal-600'
+                  ? 'bg-teal-700 text-white dark:bg-teal-700'
                   : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >

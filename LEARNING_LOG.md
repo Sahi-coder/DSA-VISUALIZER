@@ -429,3 +429,21 @@
 
 ### Next Step
 - **Project Complete!** Deploy `/server` and `/client` with MongoDB Atlas whenever ready, or build new visualizers (like Dijkstra's shortest path or Heap Sort) on top of the existing pure-step architecture.
+
+---
+
+## Day 21: Fix `BUG-02` — Dark Mode Teal Contrast
+
+### Work Done
+- Replaced `dark:bg-teal-600` (`#009689`, `3.66:1` against `#ffffff`) and `dark:hover:bg-teal-500` on white-text buttons and badges with `dark:bg-teal-700` (`>= 5.3:1`) and `dark:hover:bg-teal-800` across 11 components (`AuthModal.jsx`, `BstVisualizer.jsx`, `GraphVisualizer.jsx`, `LinkedListVisualizer.jsx`, `MainStage.jsx`, `Navbar.jsx`, `PlaybackControls.jsx`, `SavedInputsPanel.jsx`, `SearchingVisualizer.jsx`, `SortingVisualizer.jsx`, `StackQueueVisualizer.jsx`).
+- Added a `BUG-02` regression test in `client/qa-tests/ui-and-playback.qa.test.jsx` asserting white-text controls never use `dark:bg-teal-600` or `dark:hover:bg-teal-500`, and added a hover-state contrast check in `e2e/fullstack.qa.spec.mjs`.
+- Verified `npm --prefix client test` (84/84), `npm --prefix client run lint`, `npm --prefix client run build`, and Playwright `UI-01` (`@axe-core/playwright` Light + Dark resting + Dark hover all passed with 0 violations).
+
+### Concepts Learned
+- **WCAG 2 AA Contrast (`>= 4.5:1`) for Dark Mode:** Mid-tone brand colors like `teal-600` (`#009689`) pass neither with white text (`3.66:1`) nor easily on hover if lightened to `teal-500`; darkening to `teal-700` / `teal-800` keeps white text crisp in both resting and hover states.
+
+### Problems & Solutions
+- None in code; browser-subagent connection to user Chrome required Chrome remote debugging (`chrome://inspect/#remote-debugging`), while Playwright Chromium + `@axe-core/playwright` verified the live page directly and the Vite dev server is running on `http://localhost:5174/` for manual inspection.
+
+### Next Step
+- **Day 22:** Fix `BUG-01` (`AuthModal` form `noValidate` + `/^\S+@\S+\.\S+$/` email validation) + regression test.

@@ -11,5 +11,9 @@
     "test:client": "npm --prefix client test",
     "test:server": "npm --prefix server test",
     "test": "npm --prefix client test && npm --prefix server test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
   }
 }

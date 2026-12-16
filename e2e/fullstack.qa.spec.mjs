@@ -1,0 +1,318 @@
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { MongoMemoryServer } from '../server/node_modules/mongodb-memory-server/index.js'
+import mongoose from '../server/node_modules/mongoose/index.js'
+import { createApp } from '../server/src/app.js'
+import { connectDatabase } from '../server/src/config/db.js'
+import { Progress } from '../server/src/models/Progress.js'
+import { SavedInput } from '../server/src/models/SavedInput.js'
+import { User } from '../server/src/models/User.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const BACKEND_PORT = 5055
+const FRONTEND_PORT = 5175
+
+function readEnvMongoUri() {
+  const envPath = path.resolve(__dirname, '../server/.env')
+  if (!fs.existsSync(envPath)) return ''
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/)
+  const match = lines.find((line) => line.startsWith('MONGODB_URI='))
+  return match ? match.slice('MONGODB_URI='.length).trim() : ''
+}
+
+async function waitForUrl(url, timeoutMs = 20000) {
+  const start = Date.now()
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url)
+      if (res.ok) return
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error(`Timed out waiting for ${url}`)
+}
+
+test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Modes', () => {
+  let mongoServer
+  let httpServer
+  let viteProc
+  let memUri
+
+  test.beforeAll(async () => {
+    const realEnvUri = readEnvMongoUri()
+    mongoServer = await MongoMemoryServer.create()
+    memUri = mongoServer.getUri()
+
+    // Approved Addition 3: Confirm backend uses mongodb-memory-server and NOT server/.env database
+    expect(memUri).toMatch(/^mongodb:\/\/127\.0\.0\.1:\d+\//)
+    expect(memUri).not.toBe(realEnvUri)
+    if (realEnvUri.includes(':27017')) {
+      expect(memUri).not.toContain(':27017/')
+    }
+
+    process.env.MONGODB_URI = memUri
+    process.env.JWT_SECRET = 'playwright-e2e-isolated-secret'
+    process.env.CLIENT_ORIGIN = `http://127.0.0.1:${FRONTEND_PORT}`
+
+    await connectDatabase(memUri)
+    expect(mongoose.connection.readyState).toBe(1)
+    expect(mongoose.connection.port).not.toBe(27017)
+
+    const app = createApp()
+    await new Promise((resolve) => {
+      httpServer = app.listen(BACKEND_PORT, '127.0.0.1', resolve)
+    })
+
+    const healthRes = await fetch(`http://127.0.0.1:${BACKEND_PORT}/api/health`)
+    expect(healthRes.status).toBe(200)
+    const health = await healthRes.json()
+    expect(health.database).toBe('connected')
+
+    const clientDir = path.resolve(__dirname, '../client')
+    const viteBin = path.resolve(clientDir, 'node_modules/vite/bin/vite.js')
+    viteProc = spawn(
+      process.execPath,
+      [viteBin, '--host', '127.0.0.1', '--port', String(FRONTEND_PORT), '--strictPort'],
+      {
+        cwd: clientDir,
+        stdio: 'ignore',
+        env: {
+          ...process.env,
+          VITE_API_URL: `http://127.0.0.1:${BACKEND_PORT}/api`,
+        },
+      }
+    )
+    await waitForUrl(`http://127.0.0.1:${FRONTEND_PORT}/`)
+  })
+
+  test.beforeEach(async () => {
+    await User.deleteMany({})
+    await SavedInput.deleteMany({})
+    await Progress.deleteMany({})
+  })
+
+  test.afterAll(async () => {
+    if (viteProc && !viteProc.killed) {
+      viteProc.kill('SIGKILL')
+    }
+    if (httpServer) {
+      httpServer.closeAllConnections?.()
+      httpServer.close()
+    }
+    await Promise.race([
+      mongoose.disconnect(),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ])
+    if (mongoServer) {
+      await Promise.race([
+        mongoServer.stop({ doCleanup: true, force: true }),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ])
+    }
+  })
+
+  test('E2E-01 & UI-04: All visualizers work in Guest Mode with zero console/page errors', async ({ page }) => {
+    const consoleErrors = []
+    const pageErrors = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+
+    // Quick Sort
+    await page.getByRole('button', { name: 'Quick Sort' }).first().click()
+    await expect(page.getByRole('heading', { name: 'Quick Sort' })).toBeVisible()
+
+    // Binary Search
+    await page.getByRole('button', { name: 'Binary Search' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+
+    // Stack
+    await page.getByRole('button', { name: 'Stack' }).first().click()
+    await page.getByRole('button', { name: 'Push' }).click()
+    await expect(page.getByText(/Pushed 64/i)).toBeVisible()
+
+    // Linked List
+    await page.getByRole('button', { name: 'Linked List' }).first().click()
+    await page.getByRole('button', { name: 'Insert Head' }).click()
+    await expect(page.getByText(/Inserted 45 at head/i)).toBeVisible()
+
+    // BST
+    await page.getByRole('button', { name: 'Binary Search Tree' }).first().click()
+    await page.getByRole('button', { name: 'inorder' }).click()
+    await expect(page.getByText('Traversal Output:')).toBeVisible()
+
+    // Graph BFS
+    await page.getByRole('button', { name: 'Graph (BFS & DFS)' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Dequeued A/i)).toBeVisible()
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('E2E-02: Full Sign Up -> Save Input -> Load & Run -> Progress -> Reload -> Log Out -> Log In', async ({ page }) => {
+    const consoleErrors = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    // 1. Sign up
+    await page.locator('header').getByRole('button', { name: 'Sign up' }).click()
+    await page.getByLabel('Name').fill('Sahithya QA')
+    await page.getByLabel('Email').fill('sahithya@qa.dev')
+    await page.getByLabel('Password').fill('password123')
+    await page.locator('[role="dialog"] button[type="submit"]').click()
+
+    await expect(page.getByText('Sahithya QA')).toBeVisible()
+    await expect(page.getByText('0/12')).toBeVisible()
+
+    // 2. Enter custom array and save it
+    const arrayInput = page.getByLabel(/Custom Array/i)
+    await arrayInput.fill('25, 10, 35, 5')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    await page.getByLabel('Saved input label').fill('My QA Array')
+    await page.getByRole('button', { name: 'Save Current Input' }).click()
+    await expect(page.getByText('My QA Array')).toBeVisible()
+
+    // 3. Randomize then load saved input & step through it
+    await page.getByRole('button', { name: 'Randomize' }).click()
+    await page.getByRole('button', { name: 'Load' }).click()
+    await expect(arrayInput).toHaveValue('25, 10, 35, 5')
+    await page.getByRole('button', { name: 'Play' }).click()
+    await expect(page.getByText('Bubble Sort complete!')).toBeVisible({ timeout: 15000 })
+
+    // 4. Mark as Learned and check progress
+    await page.getByRole('button', { name: 'Mark as Learned' }).click()
+    await expect(page.getByRole('button', { name: 'Learned' })).toBeVisible()
+    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText('Done')).toBeVisible()
+
+    // 5. Reload page -> session, saved input, and progress persist
+    await page.reload()
+    await expect(page.getByText('Sahithya QA')).toBeVisible()
+    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText('My QA Array')).toBeVisible()
+
+    // 6. Log out -> guest mode restored, progress hidden
+    await page.getByRole('button', { name: 'Log out' }).click()
+    await expect(page.getByText('Guest Mode')).toBeVisible()
+    await expect(page.getByText('1/12')).toBeHidden()
+
+    // 7. Log back in -> saved input & progress restored
+    await page.locator('header').getByRole('button', { name: 'Log in' }).click()
+    await page.getByLabel('Email').fill('sahithya@qa.dev')
+    await page.getByLabel('Password').fill('password123')
+    await page.locator('[role="dialog"] button[type="submit"]').click()
+
+    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText('My QA Array')).toBeVisible()
+    expect(consoleErrors).toEqual([])
+  })
+
+  test('UI-01 & Addition 4: Light default, Dark persistence & @axe-core/playwright desktop contrast audit', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    const hasDarkInitially = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    expect(hasDarkInitially).toBe(false)
+
+    const axeLightDesktop = await new AxeBuilder({ page }).analyze()
+    expect(axeLightDesktop.violations, JSON.stringify(axeLightDesktop.violations, null, 2)).toEqual([])
+
+    // Toggle Dark Theme & verify persistence across reload
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await page.reload()
+    const hasDarkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    expect(hasDarkAfterReload).toBe(true)
+    await page.waitForTimeout(250)
+
+    const axeDarkDesktop = await new AxeBuilder({ page }).analyze()
+    expect(axeDarkDesktop.violations, JSON.stringify(axeDarkDesktop.violations, null, 2)).toEqual([])
+
+    // Hover state regression check for BUG-02 (dark:hover:bg-teal-800)
+    await page.getByRole('button', { name: 'Play' }).hover()
+    const axeDarkHover = await new AxeBuilder({ page }).analyze()
+    expect(axeDarkHover.violations, JSON.stringify(axeDarkHover.violations, null, 2)).toEqual([])
+  })
+
+  test('UI-02, UI-03 & Addition 4: Desktop/Mobile overflow, Drawer Escape, Keyboard & AuthModal axe audit', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    )
+    expect(desktopOverflow).toBe(false)
+
+    // Keyboard shortcuts: ArrowRight & Space
+    await page.locator('body').press('ArrowRight')
+    await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+
+    // Open AuthModal & run axe-core on dialog in Light Mode
+    await page.locator('header').getByRole('button', { name: 'Log in' }).click()
+    const axeModalLight = await new AxeBuilder({ page }).analyze()
+    expect(axeModalLight.violations, JSON.stringify(axeModalLight.violations, null, 2)).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    // Mobile Viewport (375x812): drawer open/close & overflow + axe-core Light Mode
+    await page.setViewportSize({ width: 375, height: 812 })
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    )
+    expect(mobileOverflow).toBe(false)
+
+    const toggleNav = page.getByRole('button', { name: 'Toggle algorithm navigation' })
+    await toggleNav.click()
+    await expect(toggleNav).toHaveAttribute('aria-expanded', 'true')
+    await expect(toggleNav).toHaveText('Close')
+    await page.keyboard.press('Escape')
+    await expect(toggleNav).toHaveAttribute('aria-expanded', 'false')
+    await expect(toggleNav).toHaveText('Topics')
+
+    const axeLightMobile = await new AxeBuilder({ page }).analyze()
+    expect(axeLightMobile.violations, JSON.stringify(axeLightMobile.violations, null, 2)).toEqual([])
+  })
+
+  test('FAIL-01 & FAIL-03: Server down and slow network behavior in browser', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    await page.route('**/api/auth/login', async (route) => {
+      await new Promise((r) => setTimeout(r, 800))
+      await route.abort('connectionrefused')
+    })
+
+    await page.locator('header').getByRole('button', { name: 'Log in' }).click()
+    await page.getByLabel('Email').fill('a@b.com')
+    await page.getByLabel('Password').fill('password123')
+    const submit = page.locator('[role="dialog"] button[type="submit"]')
+    await submit.click()
+
+    await expect(submit).toBeDisabled()
+    await expect(page.getByText(/Cannot reach server/i)).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    // Guest visualizers continue working cleanly after server failure
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+  })
+})
