@@ -1,5 +1,7 @@
 import { bubbleSortSteps } from './bubbleSort.js'
 import { insertionSortSteps } from './insertionSort.js'
+import { mergeSortSteps } from './mergeSort.js'
+import { quickSortSteps } from './quickSort.js'
 import { selectionSortSteps } from './selectionSort.js'
 
 export const SORTING_ALGORITHMS = {
@@ -14,5 +16,13 @@ export const SORTING_ALGORITHMS = {
   'insertion-sort': {
     label: 'Insertion Sort',
     generateSteps: insertionSortSteps,
+  },
+  'merge-sort': {
+    label: 'Merge Sort',
+    generateSteps: mergeSortSteps,
+  },
+  'quick-sort': {
+    label: 'Quick Sort',
+    generateSteps: quickSortSteps,
   },
 }

@@ -106,3 +106,25 @@
 
 ### Next Step
 - **Day 6:** Implement `mergeSortSteps` and `quickSortSteps` as pure functions (highlighting active sub-ranges and pivots) and register them in the sorting visualizer.
+
+---
+
+## Day 6: Merge Sort & Quick Sort
+
+### Work Done
+- Implemented `mergeSortSteps` (`client/src/algorithms/sorting/mergeSort.js`) as a pure recursive divide-and-merge generator tracking `range`, comparisons, and writes.
+- Implemented `quickSortSteps` (`client/src/algorithms/sorting/quickSort.js`) using Lomuto partitioning, tracking `pivot`, `range`, and confirmed pivot positions.
+- Added unit tests in `client/src/algorithms/sorting/mergeSort.test.js` and `client/src/algorithms/sorting/quickSort.test.js` (21/21 sorting tests passing across 5 suites).
+- Updated `client/src/components/SortingBars.jsx` to highlight `pivot` in calm indigo and dim bars outside the active `range` (`[start..end]`).
+- Registered `merge-sort` and `quick-sort` in `client/src/algorithms/sorting/index.js` and added complexity metadata in `client/src/data/algorithms.js`.
+
+### Concepts Learned
+- **Divide-and-conquer visualization:** Highlighting the active `[left..right]` slice lets learners follow recursion depth cleanly on a 1D array without losing context.
+- **Lomuto partitioning:** Picking `arr[high]` as the pivot and scanning `low..high-1` places the pivot in its permanent final index after every partition pass.
+- **Merge Sort writes vs. swaps:** Merge Sort doesn't swap elements directly—it writes values from temporary left/right slices back into `arr[k]`, which we track cleanly via the same `swapping` highlight and write counter.
+
+### Problems & Solutions
+- None; all 21 unit tests, `oxlint` (25 files, 0 warnings/errors), production build, and dev server check passed.
+
+### Next Step
+- **Day 7:** Implement `linearSearchSteps` and `binarySearchSteps` as pure functions and build the Searching visualizer view (with target value input and sorted-array check for Binary Search).
