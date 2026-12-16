@@ -204,15 +204,31 @@ function MainStage({
 
         {isBst && (
           <>
-            <BstVisualizer onOpenAuth={onOpenAuth} />
+            <BstVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 
         {isGraph && (
           <>
-            <GraphVisualizer onOpenAuth={onOpenAuth} />
+            <GraphVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
       </div>

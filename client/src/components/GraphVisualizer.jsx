@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   addUndirectedEdge,
   buildAdjacencyList,
@@ -12,7 +12,7 @@ import GraphSvgView from './GraphSvgView'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
 
-function GraphVisualizer({ onOpenAuth }) {
+function GraphVisualizer({ onOpenAuth, onCodeLineChange }) {
   const [presetId, setPresetId] = useState('network')
   const [algorithm, setAlgorithm] = useState('bfs')
   const [edges, setEdges] = useState(() => GRAPH_PRESETS.network.edges)
@@ -36,6 +36,10 @@ function GraphVisualizer({ onOpenAuth }) {
     [algorithm, adjacency, startNode]
   )
   const player = useStepPlayer(steps)
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function handlePresetChange(nextId) {
     const nextPreset = GRAPH_PRESETS[nextId]

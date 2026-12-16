@@ -695,3 +695,24 @@
 
 ### Next Step
 - **Day 33 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights to **Binary Search Tree (BST)** and **Graph (BFS & DFS)**.
+
+---
+
+## Day 33: Code Tabs for BST & Graph (BFS / DFS)
+
+### Work Done
+- Created `client/src/data/codeSnippets/treesAndGraphs.js` (`BST_SNIPPETS`, `GRAPH_TRAVERSAL_SNIPPETS`) and registered `'bst'` and `'graph-traversal'` in `client/src/data/codeSnippets/index.js` — completing `CodeTabs` coverage across all `14` current topics.
+- Updated `client/src/utils/codeHighlight.js` with `deque`, `queue`, `stack`, `set`, `unordered_map`, `unordered_set`, `Deque`, and `Node` type highlighting.
+- Added per-language `codeLine` tags (`{ cpp, java, python }`) to `client/src/algorithms/trees/bst.js` (`insert`, `search`, `preorder`, `inorder`, `postorder`) and `client/src/algorithms/graphs/traversal.js` (`bfsSteps`, `dfsSteps`).
+- Wired `onCodeLineChange` and `<CodeTabs key={\`code-\${algorithm.id}\`} ... />` into `BstVisualizer.jsx`, `GraphVisualizer.jsx`, and `MainStage.jsx`.
+- Compiled and executed both BST and Graph BFS/DFS implementations in Java (`javac`/`java` 21.0.11 -> `JAVA_BST_GRAPH_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_BST_GRAPH_PASS`).
+- Added Day 33 RTL (`19/19`) and Playwright (`E2E-01`) checks.
+
+### Concepts Learned
+- **Sharing one multi-method code viewer across modes:** Keeping both `bfs(...)` and iterative `dfs(...)` inside `GRAPH_TRAVERSAL_SNIPPETS` lets toggling **BFS (Queue)** vs **DFS (Stack)** inside `GraphVisualizer` immediately jump the highlighted line cleanly between Queue BFS and Stack DFS.
+
+### Problems & Solutions
+- None; `93/93` client unit tests, `19/19` Vitest RTL tests, `0` lint warnings/errors (`83` files), Vite build (`948ms`), and `2/2` Playwright suites (`23.5s`) passed cleanly.
+
+### Next Step
+- **Day 34 (Phase 12 — Priority 1):** Build **Binary Heap & Heap Sort** (`Min/Max Heap` insert/extract/heapify + `Heap Sort`) with pure step functions, UI, verified C++/Java/Python snippets, and tests.

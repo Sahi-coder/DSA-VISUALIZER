@@ -1,3 +1,17 @@
+const GRAPH_LINES = {
+  bfsInit: { cpp: 2, java: 2, python: 4 },
+  bfsDequeue: { cpp: 6, java: 6, python: 8 },
+  bfsEnqueue: { cpp: 10, java: 9, python: 12 },
+  bfsSkip: { cpp: 8, java: 8, python: 10 },
+  bfsDone: { cpp: 14, java: 12, python: 13 },
+  dfsInit: { cpp: 18, java: 16, python: 16 },
+  dfsPop: { cpp: 21, java: 19, python: 18 },
+  dfsAlready: { cpp: 22, java: 20, python: 19 },
+  dfsVisit: { cpp: 23, java: 21, python: 20 },
+  dfsPush: { cpp: 26, java: 25, python: 22 },
+  dfsDone: { cpp: 29, java: 28, python: 23 },
+}
+
 function createGraphStep({
   algorithm,
   currentNode = null,
@@ -7,6 +21,7 @@ function createGraphStep({
   visited = [],
   order = [],
   done = false,
+  codeLine = null,
   description = '',
 }) {
   return {
@@ -18,6 +33,7 @@ function createGraphStep({
     visited: [...visited],
     order: [...order],
     done,
+    codeLine,
     description,
   }
 }
@@ -46,6 +62,7 @@ export function bfsSteps(adjacency = {}, startNode) {
       frontierLabel: 'Queue',
       frontier: queue,
       visited: [...visitedSet],
+      codeLine: GRAPH_LINES.bfsInit,
       description: `Starting BFS from ${startNode}: marked ${startNode} visited and enqueued it.`,
     }),
   ]
@@ -62,6 +79,7 @@ export function bfsSteps(adjacency = {}, startNode) {
         frontier: queue,
         visited: [...visitedSet],
         order,
+        codeLine: GRAPH_LINES.bfsDequeue,
         description: `Dequeued ${curr} from front of Queue — checking its neighbors.`,
       })
     )
@@ -80,6 +98,7 @@ export function bfsSteps(adjacency = {}, startNode) {
             frontier: queue,
             visited: [...visitedSet],
             order,
+            codeLine: GRAPH_LINES.bfsEnqueue,
             description: `Discovered ${neighbor} from ${curr} -> enqueued ${neighbor}.`,
           })
         )
@@ -93,6 +112,7 @@ export function bfsSteps(adjacency = {}, startNode) {
             frontier: queue,
             visited: [...visitedSet],
             order,
+            codeLine: GRAPH_LINES.bfsSkip,
             description: `Neighbor ${neighbor} of ${curr} is already visited — skipping.`,
           })
         )
@@ -107,6 +127,7 @@ export function bfsSteps(adjacency = {}, startNode) {
       visited: [...visitedSet],
       order,
       done: true,
+      codeLine: GRAPH_LINES.bfsDone,
       description: `BFS complete! Visit order: ${order.join(' -> ')}.`,
     })
   )
@@ -137,6 +158,7 @@ export function dfsSteps(adjacency = {}, startNode) {
       algorithm: 'dfs',
       frontierLabel: 'Stack',
       frontier: stack,
+      codeLine: GRAPH_LINES.dfsInit,
       description: `Starting DFS from ${startNode}: pushed ${startNode} onto the Stack.`,
     }),
   ]
@@ -153,6 +175,7 @@ export function dfsSteps(adjacency = {}, startNode) {
           frontier: stack,
           visited: [...visitedSet],
           order,
+          codeLine: GRAPH_LINES.dfsAlready,
           description: `Popped ${curr} from Stack, but it was already visited — skipping.`,
         })
       )
@@ -170,6 +193,7 @@ export function dfsSteps(adjacency = {}, startNode) {
         frontier: stack,
         visited: [...visitedSet],
         order,
+        codeLine: GRAPH_LINES.dfsVisit,
         description: `Popped ${curr} from top of Stack and marked it visited.`,
       })
     )
@@ -188,6 +212,7 @@ export function dfsSteps(adjacency = {}, startNode) {
             frontier: stack,
             visited: [...visitedSet],
             order,
+            codeLine: GRAPH_LINES.dfsPush,
             description: `Pushed unvisited neighbor ${neighbor} onto Stack (from ${curr}).`,
           })
         )
@@ -202,6 +227,7 @@ export function dfsSteps(adjacency = {}, startNode) {
       visited: [...visitedSet],
       order,
       done: true,
+      codeLine: GRAPH_LINES.dfsDone,
       description: `DFS complete! Visit order: ${order.join(' -> ')}.`,
     })
   )

@@ -28,6 +28,22 @@ export function buildBstFromValues(values = []) {
   return root
 }
 
+const BST_LINES = {
+  insertBase: { cpp: 4, java: 7, python: 6 },
+  insertLeft: { cpp: 5, java: 8, python: 7 },
+  insertRight: { cpp: 6, java: 9, python: 8 },
+  insertDuplicate: { cpp: 7, java: 10, python: 9 },
+  searchCheck: { cpp: 11, java: 14, python: 12 },
+  searchFound: { cpp: 12, java: 15, python: 13 },
+  searchBranch: { cpp: 13, java: 16, python: 14 },
+  searchMissing: { cpp: 15, java: 18, python: 15 },
+  traverseStart: { cpp: 18, java: 21, python: 17 },
+  preorderVisit: { cpp: 20, java: 23, python: 19 },
+  inorderVisit: { cpp: 22, java: 25, python: 21 },
+  postorderVisit: { cpp: 24, java: 27, python: 23 },
+  traverseDone: { cpp: 25, java: 28, python: 23 },
+}
+
 function createBstStep({
   root,
   activeValue = null,
@@ -36,6 +52,7 @@ function createBstStep({
   insertedValue = null,
   traversalOrder = [],
   highlightRole = 'neutral',
+  codeLine = null,
   description = '',
 }) {
   return {
@@ -46,6 +63,7 @@ function createBstStep({
     insertedValue,
     traversalOrder: [...traversalOrder],
     highlightRole,
+    codeLine,
     description,
   }
 }
@@ -77,6 +95,7 @@ export function bstOperationSteps(initialRoot, operation) {
           root: nextRoot,
           insertedValue: target,
           highlightRole: 'inserting',
+          codeLine: BST_LINES.insertBase,
           description: `Tree was empty — inserted ${target} as the root node.`,
         }),
       ]
@@ -93,6 +112,12 @@ export function bstOperationSteps(initialRoot, operation) {
           activeValue: curr.value,
           visitedValues: visited,
           highlightRole: 'visiting',
+          codeLine:
+            target < curr.value
+              ? BST_LINES.insertLeft
+              : target > curr.value
+                ? BST_LINES.insertRight
+                : BST_LINES.insertDuplicate,
           description: `Comparing ${target} with node ${curr.value}.`,
         })
       )
@@ -105,6 +130,7 @@ export function bstOperationSteps(initialRoot, operation) {
             activeValue: curr.value,
             visitedValues: visited,
             highlightRole: 'error',
+            codeLine: BST_LINES.insertDuplicate,
             description: `${target} already exists in the BST (duplicates are skipped).`,
           })
         )
@@ -120,6 +146,7 @@ export function bstOperationSteps(initialRoot, operation) {
               visitedValues: visited,
               insertedValue: target,
               highlightRole: 'inserting',
+              codeLine: BST_LINES.insertBase,
               description: `${target} < ${curr.value} and left child is null — inserted ${target} to the left of ${curr.value}.`,
             })
           )
@@ -135,6 +162,7 @@ export function bstOperationSteps(initialRoot, operation) {
               visitedValues: visited,
               insertedValue: target,
               highlightRole: 'inserting',
+              codeLine: BST_LINES.insertBase,
               description: `${target} > ${curr.value} and right child is null — inserted ${target} to the right of ${curr.value}.`,
             })
           )
@@ -152,6 +180,7 @@ export function bstOperationSteps(initialRoot, operation) {
         createBstStep({
           root,
           highlightRole: 'error',
+          codeLine: BST_LINES.searchMissing,
           description: `BST is empty — ${target} cannot be found.`,
         }),
       ]
@@ -168,6 +197,7 @@ export function bstOperationSteps(initialRoot, operation) {
           activeValue: curr.value,
           visitedValues: visited,
           highlightRole: 'visiting',
+          codeLine: target === curr.value ? BST_LINES.searchCheck : BST_LINES.searchBranch,
           description: `Checking node ${curr.value} against target ${target}.`,
         })
       )
@@ -179,6 +209,7 @@ export function bstOperationSteps(initialRoot, operation) {
             visitedValues: visited,
             foundValue: curr.value,
             highlightRole: 'found',
+            codeLine: BST_LINES.searchFound,
             description: `Found ${target}!`,
           })
         )
@@ -194,6 +225,7 @@ export function bstOperationSteps(initialRoot, operation) {
         root,
         visitedValues: visited,
         highlightRole: 'error',
+        codeLine: BST_LINES.searchMissing,
         description: `Reached null — ${target} is not in the BST.`,
       })
     )
@@ -206,15 +238,23 @@ export function bstOperationSteps(initialRoot, operation) {
         createBstStep({
           root,
           highlightRole: 'error',
+          codeLine: BST_LINES.traverseStart,
           description: 'BST is empty — nothing to traverse.',
         }),
       ]
     }
 
     const orderType = operation.order ?? 'inorder'
+    const visitLine =
+      orderType === 'preorder'
+        ? BST_LINES.preorderVisit
+        : orderType === 'postorder'
+          ? BST_LINES.postorderVisit
+          : BST_LINES.inorderVisit
     const steps = [
       createBstStep({
         root,
+        codeLine: BST_LINES.traverseStart,
         description: `Starting ${orderType} traversal.`,
       }),
     ]
@@ -229,6 +269,7 @@ export function bstOperationSteps(initialRoot, operation) {
           visitedValues: output,
           traversalOrder: output,
           highlightRole: 'visiting',
+          codeLine: visitLine,
           description: `Visited ${node.value} (${orderType}: ${output.join(' -> ')}).`,
         })
       )
@@ -251,6 +292,7 @@ export function bstOperationSteps(initialRoot, operation) {
         visitedValues: output,
         traversalOrder: output,
         highlightRole: 'found',
+        codeLine: BST_LINES.traverseDone,
         description: `${orderType[0].toUpperCase() + orderType.slice(1)} traversal complete: ${output.join(' -> ')}.`,
       })
     )

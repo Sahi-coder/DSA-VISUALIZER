@@ -64,6 +64,14 @@ const TYPE_WORDS = new Set([
   'Math',
   'Collections',
   'System',
+  'deque',
+  'queue',
+  'stack',
+  'set',
+  'unordered_map',
+  'unordered_set',
+  'Deque',
+  'Node',
 ])
 
 export const CODE_TOKEN_CLASSES = {

@@ -498,4 +498,27 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
       expect(codeSection.getByText(/^Active line:/)).toBeInTheDocument()
     }
   })
+
+  it('Day 33: Binary Search Tree and Graph (BFS & DFS) render CodeTabs with live codeLine sync', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Binary Search Tree
+    fireEvent.click(sidebar.getByRole('button', { name: 'Binary Search Tree' }))
+    const bstCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(bstCode.getByRole('tabpanel')).toHaveTextContent('Node* insertBST(Node* root, int val)')
+    fireEvent.click(screen.getByRole('button', { name: 'inorder' }))
+    expect(bstCode.getByText('Active line: 18')).toBeInTheDocument()
+
+    // Graph (BFS & DFS)
+    fireEvent.click(sidebar.getByRole('button', { name: 'Graph (BFS & DFS)' }))
+    const graphCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(graphCode.getByRole('tabpanel')).toHaveTextContent('vector<string> bfs(')
+    expect(graphCode.getByText('Active line: 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(graphCode.getByText('Active line: 6')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /DFS \(Stack\)/i }))
+    expect(graphCode.getByText('Active line: 18')).toBeInTheDocument()
+  })
 })

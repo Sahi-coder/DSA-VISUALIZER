@@ -184,11 +184,13 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Binary Search Tree' }).first().click()
     await page.getByRole('button', { name: 'inorder' }).click()
     await expect(page.getByText('Traversal Output:')).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Graph BFS
     await page.getByRole('button', { name: 'Graph (BFS & DFS)' }).first().click()
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Dequeued A/i)).toBeVisible()
+    await expect(page.getByText('Active line: 6')).toBeVisible()
 
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])

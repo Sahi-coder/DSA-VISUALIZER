@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { bstOperationSteps, buildBstFromValues } from '../algorithms/trees/bst'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import BstSvgView from './BstSvgView'
@@ -21,7 +21,7 @@ function extractPreorderValues(node, out = []) {
   return out
 }
 
-function BstVisualizer({ onOpenAuth }) {
+function BstVisualizer({ onOpenAuth, onCodeLineChange }) {
   const [liveRoot, setLiveRoot] = useState(() => buildBstFromValues(DEFAULT_VALUES))
   const [valueInput, setValueInput] = useState('25')
   const [error, setError] = useState('')
@@ -30,6 +30,10 @@ function BstVisualizer({ onOpenAuth }) {
   )
 
   const player = useStepPlayer(steps, { autoPlay: true })
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function parseValue() {
     const trimmed = valueInput.trim()
