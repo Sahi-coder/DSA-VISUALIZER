@@ -4,10 +4,12 @@ import MainStage from './components/MainStage'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import { findAlgorithmById } from './data/algorithms'
+import { useProgress } from './hooks/useProgress'
 import { useTheme } from './hooks/useTheme'
 
 function App() {
   const { theme, toggleTheme } = useTheme()
+  const progress = useProgress()
   const [selectedId, setSelectedId] = useState('bubble-sort')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState(null)
@@ -30,11 +32,17 @@ function App() {
           onSelect={setSelectedId}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          completedIds={progress.completedIds}
+          completedCount={progress.completedCount}
         />
         <MainStage
           algorithm={selectedAlgorithm}
           onSelectAlgorithm={setSelectedId}
           onOpenAuth={(mode) => setAuthModalMode(mode)}
+          isLearned={progress.isCompleted(selectedId)}
+          isSavingProgress={progress.savingId === selectedId}
+          progressError={progress.error}
+          onToggleLearned={() => progress.toggleProgress(selectedId)}
         />
       </div>
 

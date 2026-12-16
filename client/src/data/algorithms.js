@@ -176,6 +176,11 @@ export const ALGORITHM_CATEGORIES = [
   },
 ]
 
+export const TOTAL_ALGORITHM_COUNT = ALGORITHM_CATEGORIES.reduce(
+  (sum, category) => sum + category.items.length,
+  0
+)
+
 export function findAlgorithmById(id) {
   for (const category of ALGORITHM_CATEGORIES) {
     const match = category.items.find((item) => item.id === id)

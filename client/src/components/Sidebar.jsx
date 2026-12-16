@@ -1,6 +1,20 @@
-import { ALGORITHM_CATEGORIES } from '../data/algorithms'
+import { ALGORITHM_CATEGORIES, TOTAL_ALGORITHM_COUNT } from '../data/algorithms'
+import { useAuth } from '../hooks/useAuth'
 
-function Sidebar({ selectedId, onSelect, isOpen, onClose }) {
+function Sidebar({
+  selectedId,
+  onSelect,
+  isOpen,
+  onClose,
+  completedIds,
+  completedCount,
+}) {
+  const { isAuthenticated } = useAuth()
+  const percent =
+    TOTAL_ALGORITHM_COUNT > 0
+      ? Math.round((completedCount / TOTAL_ALGORITHM_COUNT) * 100)
+      : 0
+
   function handlePick(id) {
     onSelect(id)
     onClose()
@@ -22,6 +36,30 @@ function Sidebar({ selectedId, onSelect, isOpen, onClose }) {
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
+        {isAuthenticated && (
+          <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span>Learning Progress</span>
+              <span className="font-mono">
+                {completedCount}/{TOTAL_ALGORITHM_COUNT}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Topics learned"
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+            >
+              <div
+                style={{ width: `${percent}%` }}
+                className="h-full bg-teal-600 transition-all duration-200 dark:bg-teal-500"
+              />
+            </div>
+          </div>
+        )}
+
         <nav className="space-y-6">
           {ALGORITHM_CATEGORIES.map((category) => (
             <div key={category.id}>
@@ -31,19 +69,25 @@ function Sidebar({ selectedId, onSelect, isOpen, onClose }) {
               <ul className="mt-2 space-y-1">
                 {category.items.map((item) => {
                   const isActive = item.id === selectedId
+                  const isDone = completedIds?.has(item.id)
                   return (
                     <li key={item.id}>
                       <button
                         type="button"
                         onClick={() => handlePick(item.id)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`w-full rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-sm font-medium transition-colors ${
                           isActive
-                            ? 'bg-teal-50 text-teal-800 border border-teal-200 dark:bg-slate-800 dark:text-teal-300 dark:border-teal-700'
-                            : 'text-slate-700 hover:bg-slate-100 border border-transparent dark:text-slate-300 dark:hover:bg-slate-800/70'
+                            ? 'border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-700 dark:bg-slate-800 dark:text-teal-300'
+                            : 'border-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
                         }`}
                       >
-                        {item.name}
+                        <span>{item.name}</span>
+                        {isDone && (
+                          <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">
+                            Done
+                          </span>
+                        )}
                       </button>
                     </li>
                   )

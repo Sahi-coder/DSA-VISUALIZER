@@ -344,3 +344,24 @@
 
 ### Next Step
 - **Day 17:** Build `/api/progress` routes (`GET /api/progress`, `POST /api/progress`) and add "Mark as Learned" toggles + a Progress summary bar/view in `/client`.
+
+---
+
+## Day 17: Progress Tracking (API + UI)
+
+### Work Done
+- Built `server/src/routes/progressRoutes.js` (`GET /api/progress` and `POST /api/progress` with upsert/toggle semantics) protected by `requireAuth` and mounted `/api/progress` in `server/src/app.js`.
+- Added HTTP integration tests in `server/src/routes/progressRoutes.test.js` covering auth, validation, toggling `completed` true/false, and per-user isolation (61/61 total tests passing across 16 suites).
+- Created `client/src/hooks/useProgress.js` and `TOTAL_ALGORITHM_COUNT` in `client/src/data/algorithms.js`.
+- Updated `client/src/components/Sidebar.jsx` with a calm solid-color learning progress bar (`X/12`) and `"Done"` badges, `client/src/components/MainStage.jsx` with `"Mark as Learned"` / `"Learned"` (or `"Log in to track progress"` for guests), and `client/src/App.jsx` to wire them together.
+
+### Concepts Learned
+- **Idempotent upserts (`findOneAndUpdate(..., { upsert: true })`):** Updating or inserting by `{ user, algorithmId }` ensures toggling a topic multiple times never creates duplicate database rows.
+- **Accessible progress indicators:** Adding `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` makes visual progress readable to screen readers.
+- **Computed totals:** Deriving `TOTAL_ALGORITHM_COUNT` directly from `ALGORITHM_CATEGORIES` keeps the progress bar accurate automatically if topics are added later.
+
+### Problems & Solutions
+- Used `returnDocument: 'after'` instead of `new: true` in Mongoose `findOneAndUpdate` to stay aligned with Mongoose 9 best practices.
+
+### Next Step
+- **Day 18 (Phase 9):** Add npm test scripts across `/client` and `/server`, expand edge-case unit/integration tests (including `/api/health` and 404/error handling), and fix any edge cases found.
