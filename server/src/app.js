@@ -1,0 +1,38 @@
+import cors from 'cors'
+import express from 'express'
+
+export function createApp() {
+  const app = express()
+  const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+
+  app.use(
+    cors({
+      origin: allowedOrigin,
+      credentials: true,
+    })
+  )
+  app.use(express.json())
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'dsa-visualizer-api',
+      timestamp: new Date().toISOString(),
+    })
+  })
+
+  app.use((req, res) => {
+    res.status(404).json({
+      error: `Route not found: ${req.method} ${req.originalUrl}`,
+    })
+  })
+
+  app.use((err, _req, res, _next) => {
+    const status = err.status || 500
+    res.status(status).json({
+      error: err.message || 'Internal server error',
+    })
+  })
+
+  return app
+}

@@ -236,3 +236,24 @@
 
 ### Next Step
 - **Day 12 (Phase 6):** Scaffold `/server` with Express, `cors`, `dotenv`, `.env.example`, and a `GET /api/health` endpoint while keeping `.env` git-ignored.
+
+---
+
+## Day 12: Express Server Setup & Environment Config
+
+### Work Done
+- Created `server/package.json` (`type: "module"`) and installed `express`, `cors`, `dotenv`, and `nodemon` (dev).
+- Created `server/.env.example` (template with `PORT`, `CLIENT_ORIGIN`, `MONGODB_URI`, `JWT_SECRET`) and local `server/.env` (verified git-ignored via `.gitignore`).
+- Built `server/src/app.js` (`createApp()` with `cors`, `express.json()`, `GET /api/health`, 404 handler, and global error middleware) and `server/src/index.js` (loads `dotenv` and starts listening).
+- Verified `GET http://localhost:5000/api/health` returns `HTTP 200` with `{ status: "ok", service: "dsa-visualizer-api", timestamp }`.
+
+### Concepts Learned
+- **Separating `app.js` and `index.js`:** Exporting `createApp()` separately from `app.listen()` lets tests import the Express app directly without opening a live network port.
+- **CORS (`origin: CLIENT_ORIGIN`):** Explicitly allowing `http://localhost:5173` lets our Vite React frontend call the Express API safely across different local ports.
+- **`.env` vs `.env.example`:** Real secrets live only in `.env` (git-ignored), while `.env.example` is committed to show teammates which environment variables the server expects.
+
+### Problems & Solutions
+- None; verified with `git check-ignore -v server/.env` that secrets remain excluded from Git.
+
+### Next Step
+- **Day 13:** Connect Mongoose to MongoDB (`server/src/config/db.js`) and define the `User`, `SavedInput`, and `Progress` Mongoose models.
