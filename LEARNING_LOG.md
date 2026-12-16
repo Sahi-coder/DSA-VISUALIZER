@@ -568,3 +568,24 @@
 
 ### Next Step
 - **Day 27 (Phase 11):** Upgrade `Sidebar.jsx` with a searchable, collapsible category menu while preserving progress indicators and keyboard accessibility.
+
+---
+
+## Day 27: Searchable, Collapsible Sidebar Menu
+
+### Work Done
+- Upgraded `client/src/components/Sidebar.jsx` with:
+  - A live `"Search topics"` input (`#topic-search`) matching algorithm names, IDs, and category labels case-insensitively, plus a `"Clear"` button (`aria-label="Clear topic search"`) and a calm empty-filter card with `"Reset filter"`.
+  - Collapsible category header buttons (`aria-expanded`, `aria-controls`, rotating chevron, item count), auto-expanding matching categories while searching so results are never hidden.
+  - Preserved the progress bar, `"Done"` badges, `Escape` mobile drawer close, and `invisible` offscreen Tab-order hiding.
+- Added RTL tests in `client/qa-tests/ui-and-playback.qa.test.jsx` (scoping inside `aside` via `within`) and browser E2E checks in `e2e/fullstack.qa.spec.mjs` (`UI-02, UI-03`).
+
+### Concepts Learned
+- **`aria-expanded` & `aria-controls` on accordion/category toggles:** Announces section open/closed state to screen readers while keeping Tab order clean.
+- **Scoped assertions (`within(aside)`):** When multiple components display identical algorithm labels (Sidebar links + Sorting pills), scoping queries avoids ambiguous DOM matches.
+
+### Problems & Solutions
+- Scoping Sidebar test queries to `aside` resolved the collision with SortingVisualizer's `Quick Sort` pill button; all Vitest RTL (`13/13`), unit (`84/84`), `oxlint` (`0` warnings/errors), `vite build`, and Playwright `@axe-core/playwright` checks passed.
+
+### Next Step
+- **Day 28 (Phase 11):** Build the reusable `CodeTabs` component (C++, Java, Python tabs, calm solid-color syntax highlighting, Copy button, and active `codeLine` highlighting).

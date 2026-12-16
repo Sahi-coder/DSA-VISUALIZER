@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 import { AuthProvider } from '../src/context/AuthProvider'
@@ -337,5 +337,33 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText('Dequeue (Array)')).toBeInTheDocument()
     expect(screen.getByText('O(n) shift')).toBeInTheDocument()
     expect(screen.getByText(/shifts remaining items on dequeue/i)).toBeInTheDocument()
+  })
+
+  it('Day 27: Sidebar filters topics live, preserves keyboard focus, and toggles category collapse', () => {
+    renderApp()
+
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    const searchInput = sidebar.getByLabelText('Search topics')
+    const sortingToggle = sidebar.getByRole('button', { name: /Sorting/i })
+    expect(sortingToggle).toHaveAttribute('aria-expanded', 'true')
+
+    // Collapse Sorting -> items disappear inside Sidebar
+    fireEvent.click(sortingToggle)
+    expect(sortingToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebar.queryByRole('button', { name: 'Quick Sort' })).toBeNull()
+
+    // Searching auto-expands matching collapsed category and filters unrelated ones
+    fireEvent.change(searchInput, { target: { value: 'quick' } })
+    fireEvent.keyDown(searchInput, { key: ' ' }) // Space inside search must not start playback
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
+    expect(sidebar.getByRole('button', { name: 'Quick Sort' })).toBeInTheDocument()
+    expect(sidebar.queryByRole('button', { name: 'Stack' })).toBeNull()
+
+    // Non-matching query displays calm empty state with Reset filter button
+    fireEvent.change(searchInput, { target: { value: 'nonexistent-topic' } })
+    expect(sidebar.getByText(/No topics match/i)).toBeInTheDocument()
+    fireEvent.click(sidebar.getByRole('button', { name: 'Reset filter' }))
+    expect(searchInput).toHaveValue('')
+    expect(sidebar.getByRole('button', { name: 'Stack' })).toBeInTheDocument()
   })
 })

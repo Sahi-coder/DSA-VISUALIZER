@@ -286,6 +286,22 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.locator('body').press('ArrowRight')
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
 
+    // Sidebar collapse & live search (Day 27)
+    const sidebar = page.locator('aside')
+    const sortingToggle = sidebar.getByRole('button', { name: /Sorting/i })
+    await sortingToggle.click()
+    await expect(sortingToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(sidebar.getByRole('button', { name: 'Quick Sort' })).toBeHidden()
+    await sortingToggle.click()
+    await expect(sortingToggle).toHaveAttribute('aria-expanded', 'true')
+
+    const topicSearch = sidebar.getByLabel('Search topics')
+    await topicSearch.fill('binary search')
+    await expect(sidebar.getByRole('button', { name: 'Binary Search', exact: true })).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: 'Stack', exact: true })).toBeHidden()
+    await sidebar.getByRole('button', { name: 'Clear topic search' }).click()
+    await expect(topicSearch).toHaveValue('')
+
     // Open AuthModal & run axe-core on dialog in Light Mode
     await page.locator('header').getByRole('button', { name: 'Log in' }).click()
     const axeModalLight = await new AxeBuilder({ page }).analyze()
