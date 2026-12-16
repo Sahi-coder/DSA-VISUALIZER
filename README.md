@@ -2,7 +2,7 @@
 
 A full-stack Data Structures & Algorithms (DSA) Visualizer built in JavaScript as a structured learning project.
 
-Every algorithm runs as a **pure JavaScript function** in the frontend that returns an immutable list of step snapshots, and the React UI acts as a deterministic playback engine (`Play`, `Pause`, `Step Back`, `Step Forward`, `Reset`, `Speed`, and keyboard shortcuts). All visualizers work in **Guest Mode** without logging in; signing in unlocks saved custom inputs and learning progress tracking.
+Every algorithm runs as a **pure JavaScript function** in the frontend that returns an immutable list of step snapshots, and the React UI acts as a deterministic playback engine (`Play`, `Pause`, `Step Back`, `Step Forward`, `Reset`, `Speed`, and keyboard shortcuts) with synchronized C++, Java, and Python code tabs (`CodeTabs`). All visualizers work in **Guest Mode** without logging in; signing in unlocks saved custom inputs and learning progress tracking.
 
 ---
 
@@ -14,11 +14,12 @@ Every algorithm runs as a **pure JavaScript function** in the frontend that retu
 
 ---
 
-## Implemented Visualizers (12 Topics)
-- **Sorting:** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort
+## Implemented Visualizers (20 Priority 1 Topics)
+- **Sorting:** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort
 - **Searching:** Linear Search, Binary Search (with ascending sort check)
-- **Data Structures:** Stack (`push`, `pop`, `peek`), Queue (`enqueue`, `dequeue`, `front`), Singly Linked List (`insertHead`, `insertTail`, `delete`, `search`)
-- **Trees & Graphs:** Binary Search Tree (`insert`, `search`, `inorder`, `preorder`, `postorder`), Graph (`BFS` with Queue & `DFS` with Stack, preset graphs, editable edges)
+- **Data Structures:** Array Operations (`update`, `insert`, `delete`, `traverse`), Stack (`push`, `pop`, `peek`), Queue (`enqueue`, `dequeue`, `front`), Circular Queue (modulo ring buffer, `O(1)` dequeue), Linked List (`insertHead`, `insertTail`, `delete`, `search`), Hash Table (Separate Chaining & Linear Probing)
+- **Trees & Graphs:** Binary Search Tree (`insert`, `search`, `inorder`, `preorder`, `postorder`), Binary Heap (Min/Max Heap + bottom-up `O(n)` build), Graph (`BFS` with Queue & `DFS` with Stack), Dijkstra's Shortest Path (weighted graph + priority queue relaxation)
+- **Dynamic Programming:** Fibonacci (1D DP table), 0/1 Knapsack (2D DP matrix + item traceback)
 
 ---
 
