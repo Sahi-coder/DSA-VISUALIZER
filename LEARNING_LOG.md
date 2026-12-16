@@ -633,3 +633,25 @@
 
 ### Next Step
 - **Day 30 (Phase 12 — Priority 1):** Implement **Circular Queue** (`front`, `rear`, wrap-around indexing, full/empty guards, `O(1)` enqueue & dequeue) + UI + C++/Java/Python snippets + tests.
+
+---
+
+## Day 30: Priority 1 — Circular Queue Visualizer
+
+### Work Done
+- Added `circular-queue` (`Circular Queue`) to `client/src/data/algorithms.js` right after `queue` with `O(1)` best/average/worst time and `(idx + 1) % cap` wrap-around metadata (`TOTAL_ALGORITHM_COUNT` = `14`).
+- Built `client/src/algorithms/linear/circularQueue.js` (`createCircularQueueState`, `circularQueueOperationSteps`, `circularQueueSequenceSteps`) implementing fixed-capacity modulo ring pointers (`front`, `rear`, `count`) for `O(1)` enqueue, dequeue, and front plus full/empty guards.
+- Created `client/src/algorithms/linear/circularQueue.test.js` (`3` suites/tests) verifying modulo wrap-around, overflow/underflow guards, FIFO draining across boundary wraps, and immutability.
+- Created `client/src/data/codeSnippets/circularQueue.js`, registered it in `client/src/data/codeSnippets/index.js`, and verified both Java (`javac`/`java` 21.0.11 -> `JAVA_CQ_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_CQ_PASS`).
+- Built `client/src/components/CircularQueueView.jsx` (SVG circular ring layout + side-by-side linear array slots showing `[idx]`, `F`/`R` indicators, and modulo formula) and `client/src/components/CircularQueueVisualizer.jsx` (capacity selector `4/5/6/8`, validated input, `Wrap-Around Demo`, `PlaybackControls`, `SavedInputsPanel`, `CodeTabs` sync) and wired them into `client/src/components/MainStage.jsx`.
+- Added Day 30 checks to `client/qa-tests/ui-and-playback.qa.test.jsx` and `e2e/fullstack.qa.spec.mjs` (`E2E-01`).
+
+### Concepts Learned
+- **Eliminating `O(n)` shifts with `(idx + 1) % cap`:** Advancing `front` and `rear` around a fixed-size array modulo `capacity` turns every Queue operation (`enqueue`, `dequeue`, `front`) into true `O(1)`.
+- **Using `count` alongside `front` and `rear`:** Explicitly tracking `count` removes ambiguity between the empty state (`count === 0`) and full state (`count === capacity`) when `(rear + 1) % cap === front` in both cases.
+
+### Problems & Solutions
+- None in code; `93/93` client unit tests, `16/16` Vitest RTL tests, `0` lint warnings/errors (`79` files), Vite build (`1.08s`), and `3/3` Playwright E2E checks (`E2E-01`, `E2E-02`, `UI-01`) passed cleanly.
+
+### Next Step
+- **Day 31 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights for the remaining existing sorting algorithms (**Selection**, **Insertion**, **Merge**, and **Quick Sort**).

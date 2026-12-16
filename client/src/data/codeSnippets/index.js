@@ -1,6 +1,7 @@
 import { ARRAY_OPS_SNIPPETS } from './arrayOps.js'
+import { CIRCULAR_QUEUE_SNIPPETS } from './circularQueue.js'
 
-export { ARRAY_OPS_SNIPPETS }
+export { ARRAY_OPS_SNIPPETS, CIRCULAR_QUEUE_SNIPPETS }
 
 export const BUBBLE_SORT_SNIPPETS = {
   cpp: `void bubbleSort(vector<int>& arr) {
@@ -47,6 +48,7 @@ export const BUBBLE_SORT_SNIPPETS = {
 const SNIPPETS_BY_ALGORITHM = {
   'bubble-sort': BUBBLE_SORT_SNIPPETS,
   'array-operations': ARRAY_OPS_SNIPPETS,
+  'circular-queue': CIRCULAR_QUEUE_SNIPPETS,
 }
 
 export function getCodeSnippets(algorithmId) {

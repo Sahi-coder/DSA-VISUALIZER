@@ -5,6 +5,7 @@ import { getCodeSnippets } from '../data/codeSnippets'
 import { useAuth } from '../hooks/useAuth'
 import ArrayVisualizer from './ArrayVisualizer'
 import BstVisualizer from './BstVisualizer'
+import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import GraphVisualizer from './GraphVisualizer'
@@ -47,6 +48,7 @@ function MainStage({
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
   const isArrayOps = algorithm.id === 'array-operations'
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
+  const isCircularQueue = algorithm.id === 'circular-queue'
   const isLinkedList = algorithm.id === 'linked-list'
   const isBst = algorithm.id === 'bst'
   const isGraph = algorithm.id === 'graph-traversal'
@@ -155,6 +157,21 @@ function MainStage({
               onOpenAuth={onOpenAuth}
             />
             <ComplexityCard complexity={algorithm.complexity} />
+          </>
+        )}
+
+        {isCircularQueue && (
+          <>
+            <CircularQueueVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={algorithm.id}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 

@@ -166,6 +166,12 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Dequeue' }).click()
     await expect(page.getByText(/Dequeued 12/i)).toBeVisible()
 
+    // Circular Queue (Day 30 O(1) wrap-around ring)
+    await page.getByRole('button', { name: 'Circular Queue' }).first().click()
+    await page.getByRole('button', { name: 'Wrap-Around Demo' }).click()
+    await expect(page.getByText(/Front element at slot \[2\] is 30/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
+
     // Linked List
     await page.getByRole('button', { name: 'Linked List' }).first().click()
     await page.getByRole('button', { name: 'Insert Head' }).click()

@@ -431,4 +431,31 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
     expect(codeSection.getByText('Active line: 16')).toBeInTheDocument()
   })
+
+  it('Day 30: Circular Queue renders ring buffer, validates input, and syncs O(1) wrap-around CodeTabs', () => {
+    renderApp()
+
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    fireEvent.click(sidebar.getByRole('button', { name: 'Circular Queue' }))
+
+    expect(screen.getByRole('heading', { name: 'Circular Queue' })).toBeInTheDocument()
+    expect(screen.getByText('(idx + 1) % cap')).toBeInTheDocument()
+
+    // Invalid input validation
+    const valInput = screen.getByLabelText('Value')
+    fireEvent.change(valInput, { target: { value: 'abc' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enqueue' }))
+    expect(screen.getByText(/Enter a valid number to enqueue/i)).toBeInTheDocument()
+
+    // Enqueue valid number -> Step 1 advances rear pointer (line 8), Step Forward places item (line 9)
+    fireEvent.change(valInput, { target: { value: '77' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enqueue' }))
+    expect(screen.getByText(/Advancing rear pointer: \(2 \+ 1\) % 6 = 3/i)).toBeInTheDocument()
+    const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(codeSection.getByText('Active line: 8')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(screen.getByText(/Enqueued 77 at slot \[3\] in O\(1\)/i)).toBeInTheDocument()
+    expect(codeSection.getByText('Active line: 9')).toBeInTheDocument()
+  })
 })

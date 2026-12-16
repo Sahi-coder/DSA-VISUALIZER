@@ -143,6 +143,20 @@ export const ALGORITHM_CATEGORIES = [
         },
       },
       {
+        id: 'circular-queue',
+        name: 'Circular Queue',
+        description:
+          'Fixed-capacity FIFO ring buffer using modulo wrap-around pointers (front and rear) so enqueue, dequeue, and front all run in true O(1) time without shifting elements.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(1)',
+          worst: 'O(1)',
+          space: 'O(n)',
+          requirementLabel: 'Wrap-Around',
+          requirement: '(idx + 1) % cap',
+        },
+      },
+      {
         id: 'linked-list',
         name: 'Linked List',
         description: 'Nodes connected sequentially by pointers, supporting head/tail insertion, deletion, and search.',
