@@ -655,3 +655,22 @@
 
 ### Next Step
 - **Day 31 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights for the remaining existing sorting algorithms (**Selection**, **Insertion**, **Merge**, and **Quick Sort**).
+
+---
+
+## Day 31: Code Tabs for Selection, Insertion, Merge & Quick Sort
+
+### Work Done
+- Organized all 5 sorting algorithm code references (`BUBBLE_SORT_SNIPPETS`, `SELECTION_SORT_SNIPPETS`, `INSERTION_SORT_SNIPPETS`, `MERGE_SORT_SNIPPETS`, `QUICK_SORT_SNIPPETS`) into `client/src/data/codeSnippets/sorting.js` and registered them in `client/src/data/codeSnippets/index.js`.
+- Added per-language `codeLine` mappings (`{ cpp, java, python }`) to every comparison, minimum pick, shift, divide, merge write, partition swap, pivot fix, and completion step in `selectionSort.js`, `insertionSort.js`, `mergeSort.js`, and `quickSort.js`.
+- Compiled and executed all 5 sorting implementations in Java (`javac`/`java` 21.0.11 -> `JAVA_ALL_5_SORTS_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_ALL_5_SORTS_PASS`) across empty, 1-element, sorted, reversed, and duplicate/negative arrays.
+- Added Day 31 RTL verification in `client/qa-tests/ui-and-playback.qa.test.jsx` (`17/17` passing) and updated `E2E-01` in `e2e/fullstack.qa.spec.mjs`.
+
+### Concepts Learned
+- **Multi-line active highlights for language differences:** Passing arrays like `java: [11, 12, 13]` in `SELECTION_LINES.swap` or `QUICK_LINES.swap` highlights multi-statement swaps cleanly in Java while C++ (`swap(...)`) and Python (`a, b = b, a`) highlight a single line.
+
+### Problems & Solutions
+- None; `93/93` client unit tests, `17/17` Vitest RTL tests, `0` lint warnings/errors (`80` files), Vite build (`267ms`), and `2/2` Playwright checks (`E2E-01`, `UI-01`) all passed cleanly.
+
+### Next Step
+- **Day 32 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights to **Linear Search**, **Binary Search**, **Stack**, **Queue**, and **Linked List**.

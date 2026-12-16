@@ -1,5 +1,17 @@
 import { allIndices, createSortStep } from './stepHelpers.js'
 
+const MERGE_LINES = {
+  start: { cpp: 13, java: 13, python: 15 },
+  divide: { cpp: 15, java: 15, python: 18 },
+  mergeStart: { cpp: 1, java: 1, python: 1 },
+  compare: { cpp: 6, java: 6, python: 7 },
+  placeLeft: { cpp: 6, java: 6, python: 8 },
+  placeRight: { cpp: 7, java: 7, python: 10 },
+  remLeft: { cpp: 9, java: 9, python: 12 },
+  remRight: { cpp: 10, java: 10, python: 13 },
+  done: { cpp: 19, java: 19, python: 22 },
+}
+
 /**
  * Generates step-by-step snapshots for Merge Sort without mutating inputArray.
  */
@@ -14,6 +26,7 @@ export function mergeSortSteps(inputArray = []) {
     steps.push(
       createSortStep({
         array: arr,
+        codeLine: MERGE_LINES.done,
         description: 'Array is empty — nothing to sort.',
       })
     )
@@ -25,6 +38,7 @@ export function mergeSortSteps(inputArray = []) {
       createSortStep({
         array: arr,
         sorted: [0],
+        codeLine: MERGE_LINES.done,
         description: `Single element (${arr[0]}) is already sorted.`,
       })
     )
@@ -34,6 +48,7 @@ export function mergeSortSteps(inputArray = []) {
   steps.push(
     createSortStep({
       array: arr,
+      codeLine: MERGE_LINES.start,
       description: `Starting Merge Sort on ${n} elements.`,
     })
   )
@@ -52,6 +67,7 @@ export function mergeSortSteps(inputArray = []) {
         range: [left, right],
         comparisons,
         swaps: writes,
+        codeLine: MERGE_LINES.mergeStart,
         description: `Merging sub-arrays [${left}..${mid}] and [${mid + 1}..${right}].`,
       })
     )
@@ -66,16 +82,20 @@ export function mergeSortSteps(inputArray = []) {
           sorted: isFinalMerge ? allIndices(k) : [],
           comparisons,
           swaps: writes,
+          codeLine: MERGE_LINES.compare,
           description: `Comparing ${leftPart[i]} (left) and ${rightPart[j]} (right) for index ${k}.`,
         })
       )
 
+      let placedLine
       if (leftPart[i] <= rightPart[j]) {
         arr[k] = leftPart[i]
         i += 1
+        placedLine = MERGE_LINES.placeLeft
       } else {
         arr[k] = rightPart[j]
         j += 1
+        placedLine = MERGE_LINES.placeRight
       }
       writes += 1
 
@@ -87,6 +107,7 @@ export function mergeSortSteps(inputArray = []) {
           sorted: isFinalMerge ? allIndices(k) : [],
           comparisons,
           swaps: writes,
+          codeLine: placedLine,
           description: `Placed ${arr[k]} at index ${k}.`,
         })
       )
@@ -104,6 +125,7 @@ export function mergeSortSteps(inputArray = []) {
           sorted: isFinalMerge ? allIndices(k) : [],
           comparisons,
           swaps: writes,
+          codeLine: MERGE_LINES.remLeft,
           description: `Copied remaining left value ${arr[k]} into index ${k}.`,
         })
       )
@@ -122,6 +144,7 @@ export function mergeSortSteps(inputArray = []) {
           sorted: isFinalMerge ? allIndices(k) : [],
           comparisons,
           swaps: writes,
+          codeLine: MERGE_LINES.remRight,
           description: `Copied remaining right value ${arr[k]} into index ${k}.`,
         })
       )
@@ -141,6 +164,7 @@ export function mergeSortSteps(inputArray = []) {
         range: [left, right],
         comparisons,
         swaps: writes,
+        codeLine: MERGE_LINES.divide,
         description: `Dividing range [${left}..${right}] at midpoint ${mid}.`,
       })
     )
@@ -157,6 +181,7 @@ export function mergeSortSteps(inputArray = []) {
       sorted: allIndices(n),
       comparisons,
       swaps: writes,
+      codeLine: MERGE_LINES.done,
       description: 'Merge Sort complete!',
     })
   )

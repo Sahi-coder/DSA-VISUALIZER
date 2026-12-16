@@ -458,4 +458,24 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Enqueued 77 at slot \[3\] in O\(1\)/i)).toBeInTheDocument()
     expect(codeSection.getByText('Active line: 9')).toBeInTheDocument()
   })
+
+  it('Day 31: Selection, Insertion, Merge, and Quick Sort all render CodeTabs with live codeLine sync', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    for (const [name, fnSignature] of [
+      ['Selection Sort', 'void selectionSort(vector<int>& arr)'],
+      ['Insertion Sort', 'void insertionSort(vector<int>& arr)'],
+      ['Merge Sort', 'void mergeSort(vector<int>& arr, int l, int r)'],
+      ['Quick Sort', 'void quickSort(vector<int>& arr, int low, int high)'],
+    ]) {
+      fireEvent.click(sidebar.getByRole('button', { name }))
+      const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+      expect(codeSection.getByRole('tabpanel')).toHaveTextContent(fnSignature)
+      expect(codeSection.getByText(/^Active line:/)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+      expect(codeSection.getByText(/^Active line:/)).toBeInTheDocument()
+    }
+  })
 })

@@ -140,6 +140,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     // Quick Sort
     await page.getByRole('button', { name: 'Quick Sort' }).first().click()
     await expect(page.getByRole('heading', { name: 'Quick Sort' })).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Binary Search
     await page.getByRole('button', { name: 'Binary Search' }).first().click()
