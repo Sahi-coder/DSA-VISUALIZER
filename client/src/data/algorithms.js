@@ -195,6 +195,34 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'key % size',
         },
       },
+      {
+        id: 'deque',
+        name: 'Deque (Double-Ended Queue)',
+        description:
+          'Circular-buffer double-ended queue supporting true O(1) insertion, removal, and peeking at both the front and back ends.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(1)',
+          worst: 'O(1)',
+          space: 'O(n)',
+          requirementLabel: 'Wrap Formula',
+          requirement: '(idx ± 1 + cap) % cap',
+        },
+      },
+      {
+        id: 'priority-queue',
+        name: 'Priority Queue',
+        description:
+          'Maintains (item, priority) pairs in a binary heap so the highest-priority item is always peeked in O(1) and dequeued in O(log n).',
+        complexity: {
+          best: 'O(1) peek',
+          average: 'O(log n)',
+          worst: 'O(log n)',
+          space: 'O(n)',
+          requirementLabel: 'Ordering',
+          requirement: 'Min / Max Priority Heap',
+        },
+      },
     ],
   },
   {

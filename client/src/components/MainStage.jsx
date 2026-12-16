@@ -8,6 +8,7 @@ import BstVisualizer from './BstVisualizer'
 import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
+import DequeVisualizer from './DequeVisualizer'
 import DijkstraVisualizer from './DijkstraVisualizer'
 import FibonacciVisualizer from './FibonacciVisualizer'
 import GraphVisualizer from './GraphVisualizer'
@@ -15,6 +16,7 @@ import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
 import KnapsackVisualizer from './KnapsackVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
+import PriorityQueueVisualizer from './PriorityQueueVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
@@ -54,6 +56,8 @@ function MainStage({
   const isArrayOps = algorithm.id === 'array-operations'
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
   const isCircularQueue = algorithm.id === 'circular-queue'
+  const isDeque = algorithm.id === 'deque'
+  const isPriorityQueue = algorithm.id === 'priority-queue'
   const isLinkedList = algorithm.id === 'linked-list'
   const isHashTable = algorithm.id === 'hash-table'
   const isBst = algorithm.id === 'bst'
@@ -305,6 +309,36 @@ function MainStage({
         {isKnapsack && (
           <>
             <KnapsackVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isDeque && (
+          <>
+            <DequeVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isPriorityQueue && (
+          <>
+            <PriorityQueueVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

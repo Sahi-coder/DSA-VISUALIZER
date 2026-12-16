@@ -227,6 +227,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Capacity 0 cannot hold A/i)).toBeVisible()
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
+    // Priority 2: Deque & Priority Queue
+    await page.getByRole('button', { name: 'Deque (Double-Ended Queue)' }).first().click()
+    await page.getByRole('button', { name: 'Push Front' }).click()
+    await expect(page.getByText(/Pushed 15 at front slot 5/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Active line: 9')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Priority Queue' }).first().click()
+    await page.getByRole('button', { name: 'Enqueue' }).click()
+    await expect(page.getByText(/Enqueue complete: "Patch" \(p=0\)/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Active line: 6')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

@@ -653,4 +653,41 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/0\/1 Knapsack complete! Max value = 9 using items: B, C\./i)).toBeInTheDocument()
     expect(ksCode.getByText('Active line: 12')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Deque & Priority Queue): validates inputs, executes both-end & heap-priority ops, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Deque
+    fireEvent.click(sidebar.getByRole('button', { name: 'Deque (Double-Ended Queue)' }))
+    expect(screen.getByRole('heading', { name: 'Deque (Double-Ended Queue)' })).toBeInTheDocument()
+    const dqCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(dqCode.getByRole('tabpanel')).toHaveTextContent('class Deque')
+
+    const dqInput = screen.getByLabelText('Deque value')
+    fireEvent.change(dqInput, { target: { value: 'abc' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Push Front' }))
+    expect(screen.getByText(/Enter a valid integer value to push/i)).toBeInTheDocument()
+
+    fireEvent.change(dqInput, { target: { value: '77' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Push Front' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(screen.getByText(/Pushed 77 at front slot 5/i)).toBeInTheDocument()
+    expect(dqCode.getByText('Active line: 9')).toBeInTheDocument()
+
+    // Priority Queue
+    fireEvent.click(sidebar.getByRole('button', { name: 'Priority Queue' }))
+    expect(screen.getByRole('heading', { name: 'Priority Queue' })).toBeInTheDocument()
+    const pqCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(pqCode.getByRole('tabpanel')).toHaveTextContent('class MinPriorityQueue')
+
+    fireEvent.change(screen.getByLabelText('Priority number'), { target: { value: 'bad' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enqueue' }))
+    expect(screen.getByText(/Priority must be a valid integer/i)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Priority number'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enqueue' }))
+    expect(screen.getByText(/Enqueued "Patch" \(p=0\)/i)).toBeInTheDocument()
+    expect(pqCode.getByText('Active line: 6')).toBeInTheDocument()
+  })
 })
