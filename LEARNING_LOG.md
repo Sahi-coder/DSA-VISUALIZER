@@ -214,3 +214,25 @@
 
 ### Next Step
 - **Day 11:** Implement `bfsSteps` and `dfsSteps` as pure functions on an adjacency-list graph and build an SVG graph visualizer showing visited nodes alongside live Queue/Stack state.
+
+---
+
+## Day 11: Graph BFS & DFS
+
+### Work Done
+- Created `client/src/algorithms/graphs/graphData.js` with two preset graphs (`GRAPH_PRESETS`), `buildAdjacencyList`, and pure edge helpers (`addUndirectedEdge`, `removeUndirectedEdge`).
+- Implemented pure `bfsSteps` (Queue-driven) and `dfsSteps` (Stack-driven) in `client/src/algorithms/graphs/traversal.js`.
+- Added 4 unit tests in `client/src/algorithms/graphs/traversal.test.js` covering adjacency lists, edge editing, BFS level-order, DFS depth-first order, disconnected nodes, and invalid start guards (51/51 total tests passing across 12 suites).
+- Built `client/src/components/GraphSvgView.jsx` (SVG nodes/edges with calm solid states, live Queue/Stack chips, Visited Order, and Adjacency List) and `client/src/components/GraphVisualizer.jsx` (BFS/DFS switcher, preset & start node selectors, add/remove edge editor, and PlaybackControls).
+- Added complexity metadata in `client/src/data/algorithms.js` and wired `GraphVisualizer` into `client/src/components/MainStage.jsx`.
+
+### Concepts Learned
+- **BFS vs. DFS via frontier structure:** Swapping a FIFO **Queue** for a LIFO **Stack** turns level-by-level breadth-first exploration into deep path-first exploration.
+- **When to mark visited:** BFS marks neighbors visited as soon as they are enqueued (preventing duplicate queue entries), while iterative stack DFS marks nodes visited when popped and skips stale duplicates.
+- **Adjacency list representation:** Storing `node -> sorted neighbors[]` keeps traversal deterministic and matches `O(V + E)` graph time complexity.
+
+### Problems & Solutions
+- None; all 51 unit tests, `oxlint` (53 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 12 (Phase 6):** Scaffold `/server` with Express, `cors`, `dotenv`, `.env.example`, and a `GET /api/health` endpoint while keeping `.env` git-ignored.
