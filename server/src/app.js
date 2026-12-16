@@ -7,11 +7,15 @@ import { createProgressRouter } from './routes/progressRoutes.js'
 
 export function createApp({ authRouter, inputRouter, progressRouter } = {}) {
   const app = express()
-  const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+  const rawOrigins = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+  const allowedOrigins = rawOrigins
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
 
   app.use(
     cors({
-      origin: allowedOrigin,
+      origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
       credentials: true,
     })
   )

@@ -408,3 +408,24 @@
 
 ### Next Step
 - **Day 20 (Final Day):** Add root documentation (`README.md`) with setup, environment, test, and deployment instructions, plus production build/preview verification.
+
+---
+
+## Day 20: Deployment Prep & Final Documentation
+
+### Work Done
+- Created root `package.json` with unified scripts (`dev:client`, `dev:server`, `build`, `start:server`, `lint`, `test:client`, `test:server`, `test`).
+- Updated `server/src/app.js` to support comma-separated `CLIENT_ORIGIN` values for flexible local and production CORS configuration.
+- Wrote `README.md` documenting project architecture, all 12 visualizers, `.env` templates, local setup, testing commands, and step-by-step deployment instructions (MongoDB Atlas, Render/Railway, Vercel/Netlify).
+- Verified `npm test` (84 client tests + 14 server tests = 98/98 passing), `npm run lint` (0 warnings, 0 errors), `npm run build`, `vite preview` (`HTTP 200`), and `.gitignore` secret exclusion.
+
+### Concepts Learned
+- **Production static bundle vs. dev server:** `vite build` compiles React and Tailwind into static assets under `client/dist/`, which can be served locally with `vite preview` or hosted on any static CDN.
+- **Environment separation:** Keeping `VITE_API_URL` and `CLIENT_ORIGIN` configurable via environment variables lets the exact same codebase run locally and in production without code changes.
+- **Pure-step architecture payoff:** Keeping all 12 algorithms as pure functions made testing 84 frontend cases fast, deterministic, and independent of React rendering.
+
+### Problems & Solutions
+- None; all 98 tests, lint, production build, preview server, and `.env` ignore checks passed cleanly.
+
+### Next Step
+- **Project Complete!** Deploy `/server` and `/client` with MongoDB Atlas whenever ready, or build new visualizers (like Dijkstra's shortest path or Heap Sort) on top of the existing pure-step architecture.
