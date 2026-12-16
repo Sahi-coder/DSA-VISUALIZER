@@ -9,9 +9,11 @@ import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import DijkstraVisualizer from './DijkstraVisualizer'
+import FibonacciVisualizer from './FibonacciVisualizer'
 import GraphVisualizer from './GraphVisualizer'
 import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
+import KnapsackVisualizer from './KnapsackVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
@@ -58,6 +60,8 @@ function MainStage({
   const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
   const isDijkstra = algorithm.id === 'dijkstra'
+  const isFibonacci = algorithm.id === 'fibonacci'
+  const isKnapsack = algorithm.id === 'knapsack-01'
 
   return (
     <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
@@ -271,6 +275,36 @@ function MainStage({
         {isDijkstra && (
           <>
             <DijkstraVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isFibonacci && (
+          <>
+            <FibonacciVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isKnapsack && (
+          <>
+            <KnapsackVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

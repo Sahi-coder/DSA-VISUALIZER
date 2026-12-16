@@ -216,6 +216,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Popped min-distance node A/i)).toBeVisible()
     await expect(page.getByText('Active line: 7')).toBeVisible()
 
+    // Fibonacci (DP) & 0/1 Knapsack (Day 37)
+    await page.getByRole('button', { name: 'Fibonacci (DP)' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Base case: set dp\[0\] = 0/i)).toBeVisible()
+    await expect(page.getByText('Active line: 4')).toBeVisible()
+
+    await page.getByRole('button', { name: '0/1 Knapsack' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Capacity 0 cannot hold A/i)).toBeVisible()
+    await expect(page.getByText('Active line: 6')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

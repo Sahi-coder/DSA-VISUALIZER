@@ -609,4 +609,48 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Shortest path A -> F \(cost 13\): A -> C -> B -> D -> E -> F/i)).toBeInTheDocument()
     expect(codeSection.getByText('Active line: 17')).toBeInTheDocument()
   })
+
+  it('Day 37: Fibonacci (DP) and 0/1 Knapsack validate inputs, step through tables, and sync CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Fibonacci (DP)
+    fireEvent.click(sidebar.getByRole('button', { name: 'Fibonacci (DP)' }))
+    expect(screen.getByRole('heading', { name: 'Fibonacci (DP)' })).toBeInTheDocument()
+    const fibCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(fibCode.getByRole('tabpanel')).toHaveTextContent('int fibonacci(int n)')
+
+    const fibInput = screen.getByLabelText('Fibonacci n')
+    fireEvent.change(fibInput, { target: { value: '20' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Build DP Table' }))
+    expect(screen.getByText(/Enter an integer n between 0 and 15/i)).toBeInTheDocument()
+
+    fireEvent.change(fibInput, { target: { value: '6' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Build DP Table' }))
+    const fibStepForward = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 15 && !fibStepForward.disabled; i += 1) {
+      fireEvent.click(fibStepForward)
+    }
+    expect(screen.getByText('Fibonacci complete! F(6) = 8.')).toBeInTheDocument()
+    expect(fibCode.getByText('Active line: 9')).toBeInTheDocument()
+
+    // 0/1 Knapsack
+    fireEvent.click(sidebar.getByRole('button', { name: '0/1 Knapsack' }))
+    expect(screen.getByRole('heading', { name: '0/1 Knapsack' })).toBeInTheDocument()
+    const ksCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(ksCode.getByRole('tabpanel')).toHaveTextContent('int knapsack01')
+
+    const capInput = screen.getByLabelText('Knapsack capacity')
+    fireEvent.change(capInput, { target: { value: '-1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Set Capacity' }))
+    expect(screen.getByText(/Capacity W must be an integer between 0 and 12/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Preset' }))
+    const ksStepForward = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 40 && !ksStepForward.disabled; i += 1) {
+      fireEvent.click(ksStepForward)
+    }
+    expect(screen.getByText(/0\/1 Knapsack complete! Max value = 9 using items: B, C\./i)).toBeInTheDocument()
+    expect(ksCode.getByText('Active line: 12')).toBeInTheDocument()
+  })
 })

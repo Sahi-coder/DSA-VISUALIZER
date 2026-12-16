@@ -257,6 +257,40 @@ export const ALGORITHM_CATEGORIES = [
       },
     ],
   },
+  {
+    id: 'dynamic-programming',
+    label: 'Dynamic Programming',
+    items: [
+      {
+        id: 'fibonacci',
+        name: 'Fibonacci (DP)',
+        description:
+          'Computes F(n) bottom-up in linear time by caching overlapping subproblem results in a 1D DP table (F[i] = F[i-1] + F[i-2]).',
+        complexity: {
+          best: 'O(n)',
+          average: 'O(n)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Technique',
+          requirement: 'Overlapping Subproblems',
+        },
+      },
+      {
+        id: 'knapsack-01',
+        name: '0/1 Knapsack',
+        description:
+          'Maximizes item value within capacity W using a 2D DP table where each item is either skipped or taken at most once.',
+        complexity: {
+          best: 'O(n * W)',
+          average: 'O(n * W)',
+          worst: 'O(n * W)',
+          space: 'O(n * W)',
+          requirementLabel: 'Bound Type',
+          requirement: 'Pseudo-polynomial in W',
+        },
+      },
+    ],
+  },
 ]
 
 export const TOTAL_ALGORITHM_COUNT = ALGORITHM_CATEGORIES.reduce(
