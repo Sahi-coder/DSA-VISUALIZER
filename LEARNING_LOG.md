@@ -257,3 +257,26 @@
 
 ### Next Step
 - **Day 13:** Connect Mongoose to MongoDB (`server/src/config/db.js`) and define the `User`, `SavedInput`, and `Progress` Mongoose models.
+
+---
+
+## Day 13: MongoDB Connection & Mongoose Models
+
+### Work Done
+- Installed `mongoose` in `/server` and created `server/src/config/db.js` (`connectDatabase` with a 5-second server-selection timeout and `getDatabaseStatus`).
+- Defined three Mongoose models: `server/src/models/User.js`, `server/src/models/SavedInput.js`, and `server/src/models/Progress.js`.
+- Wired `connectDatabase()` into `server/src/index.js` (loading `server/.env` explicitly via `import.meta.url`) and added `database` status to `GET /api/health` in `server/src/app.js`.
+- Added schema validation unit tests in `server/src/models/models.test.js` (3/3 tests passing with zero warnings).
+
+### Concepts Learned
+- **`select: false` on `passwordHash`:** Prevents Mongoose queries from returning hashed passwords unless explicitly requested with `.select('+passwordHash')` during login.
+- **Compound unique index (`{ user: 1, algorithmId: 1 }`):** Guarantees at the database level that each user has at most one progress entry per algorithm.
+- **Relative `.env` path with `import.meta.url`:** Loading `new URL('../.env', import.meta.url)` ensures `server/.env` is found regardless of whether `node` is launched from the repo root or `/server`.
+
+### Problems & Solutions
+- `dotenv.config()` missed `server/.env` when run from the repo root; fixed by resolving `../.env` relative to `server/src/index.js`.
+- Mongoose 9 deprecated `validateSync()`; updated tests to use `await doc.validate()`.
+- Verified clean startup error handling (`Failed to start server: connect ECONNREFUSED 127.0.0.1:27017`) when no local MongoDB server is running; ready for a local MongoDB service or MongoDB Atlas URI in `server/.env`.
+
+### Next Step
+- **Day 14 (Phase 7):** Implement password hashing with `bcryptjs`, JWT signing/verification middleware, and `/api/auth/register`, `/api/auth/login`, and `/api/auth/me` routes.

@@ -1,5 +1,6 @@
 import cors from 'cors'
 import express from 'express'
+import { getDatabaseStatus } from './config/db.js'
 
 export function createApp() {
   const app = express()
@@ -17,6 +18,7 @@ export function createApp() {
     res.json({
       status: 'ok',
       service: 'dsa-visualizer-api',
+      database: getDatabaseStatus(),
       timestamp: new Date().toISOString(),
     })
   })
