@@ -302,3 +302,24 @@
 
 ### Next Step
 - **Day 15:** Build the frontend `AuthContext`, API client helper, and clean Login / Sign Up UI in `/client`, keeping all visualizers 100% accessible without logging in.
+
+---
+
+## Day 15: Frontend Auth UI & Auth Context
+
+### Work Done
+- Created `client/.env.example` (`VITE_API_URL=http://localhost:5000/api`) and `client/src/api/client.js` (`apiRequest` helper attaching `Authorization: Bearer <token>` and handling offline/HTTP errors cleanly).
+- Created `client/src/context/AuthContext.js`, `client/src/context/AuthProvider.jsx`, and `client/src/hooks/useAuth.js` to persist JWTs in `localStorage`, restore sessions via `GET /api/auth/me`, and expose `login`, `register`, and `logout`.
+- Built `client/src/components/AuthModal.jsx` (calm Light/Dark modal switching between Log in and Sign up with Escape/backdrop close and inline validation).
+- Updated `client/src/components/Navbar.jsx`, `client/src/main.jsx`, and `client/src/App.jsx` so guests can use every visualizer freely while signed-in users see their name and `Log out`.
+
+### Concepts Learned
+- **Session restoration on mount:** On page reload, `AuthProvider` reads the stored JWT and checks `/api/auth/me`; if the server returns `401`, it clears the stale token without breaking guest access.
+- **Fast Refresh clean exports:** Separating `AuthContext` (`AuthContext.js`), `AuthProvider` (`AuthProvider.jsx`), and `useAuth` (`useAuth.js`) keeps `oxlint`'s `react/only-export-components` rule happy.
+- **Non-blocking authentication:** Keeping auth behind navbar buttons and a modal ensures learners never hit a login wall before trying algorithms.
+
+### Problems & Solutions
+- None; all 57 unit/API tests, `oxlint` (58 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 16 (Phase 8):** Build `/api/inputs` CRUD endpoints (`GET`, `POST`, `DELETE`) on the backend and wire "Save Current Input" and "Saved Inputs" into the frontend visualizers.

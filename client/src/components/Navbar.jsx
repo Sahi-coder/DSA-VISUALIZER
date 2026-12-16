@@ -1,4 +1,13 @@
-function Navbar({ theme, onToggleTheme, isSidebarOpen, onToggleSidebar }) {
+import { useAuth } from '../hooks/useAuth'
+
+function Navbar({
+  theme,
+  onToggleTheme,
+  isSidebarOpen,
+  onToggleSidebar,
+  onOpenAuth,
+}) {
+  const { user, isAuthenticated, isLoading, logout } = useAuth()
   const isDark = theme === 'dark'
 
   return (
@@ -25,28 +34,50 @@ function Navbar({ theme, onToggleTheme, isSidebarOpen, onToggleSidebar }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             {isDark ? 'Light Theme' : 'Dark Theme'}
           </button>
 
-          <span className="hidden rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            Guest Mode
-          </span>
-
-          <button
-            type="button"
-            disabled
-            title="Authentication will be added in Phase 7"
-            className="hidden cursor-not-allowed rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-400 sm:inline-block sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
-          >
-            Log in (Soon)
-          </button>
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 sm:inline-block dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300">
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Log out
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {isLoading ? 'Checking session...' : 'Guest Mode'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:px-3 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800 sm:px-3 sm:text-sm dark:bg-teal-600 dark:hover:bg-teal-500"
+              >
+                Sign up
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

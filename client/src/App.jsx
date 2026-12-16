@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AuthModal from './components/AuthModal'
 import MainStage from './components/MainStage'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -9,6 +10,7 @@ function App() {
   const { theme, toggleTheme } = useTheme()
   const [selectedId, setSelectedId] = useState('bubble-sort')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [authModalMode, setAuthModalMode] = useState(null)
 
   const selectedAlgorithm = findAlgorithmById(selectedId)
 
@@ -19,6 +21,7 @@ function App() {
         onToggleTheme={toggleTheme}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
+        onOpenAuth={(mode) => setAuthModalMode(mode)}
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-1">
@@ -30,6 +33,14 @@ function App() {
         />
         <MainStage algorithm={selectedAlgorithm} onSelectAlgorithm={setSelectedId} />
       </div>
+
+      {authModalMode && (
+        <AuthModal
+          key={authModalMode}
+          initialMode={authModalMode}
+          onClose={() => setAuthModalMode(null)}
+        />
+      )}
     </div>
   )
 }
