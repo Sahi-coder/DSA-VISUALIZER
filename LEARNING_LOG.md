@@ -62,3 +62,25 @@
 
 ### Next Step
 - **Day 4:** Build the array bar visualizer and playback controls (Play, Pause, Step Forward, Step Backward, Reset, Speed slider, Randomize, and custom array input) wired to `bubbleSortSteps`.
+
+---
+
+## Day 4: Array Bar Visualizer & Playback Controls
+
+### Work Done
+- Created `client/src/hooks/useStepPlayer.js` to drive Play, Pause, Replay, Step Forward, Step Back, Reset, and speed (`0.5x`–`4x`) over any list of step snapshots.
+- Built `client/src/components/SortingBars.jsx` with calm solid state colors (`slate` unsorted, `amber` comparing, `rose` swapping, `teal` sorted), value labels, step counter, comparison/swap counters, and live step description.
+- Built `client/src/components/PlaybackControls.jsx` for transport buttons and the speed slider.
+- Built `client/src/components/SortingVisualizer.jsx` with custom array input validation, array size slider (`4`–`20`), and Randomize button, and wired it into `client/src/components/MainStage.jsx`.
+- Verified 5/5 unit tests pass, `npm --prefix client run lint` passes with 0 warnings/errors, `npm --prefix client run build` succeeds, and the Vite dev server responds on `http://localhost:5173/`.
+
+### Concepts Learned
+- **Timer-driven React playback:** Using `useEffect` with `setTimeout` and a cleanup `clearTimeout` keeps playback smooth and prevents overlapping timers when pausing, stepping, or changing speed.
+- **Avoiding `setState` inside `useEffect`:** Checking `if (steps !== prevSteps)` during render (instead of resetting state inside an effect) avoids extra cascading renders and satisfies React Compiler lint rules.
+- **Controlled inputs + validation:** Parsing comma/space-separated numbers safely (`Number.isFinite`, bounds `2–25`) gives clear user feedback instead of broken visualizations.
+
+### Problems & Solutions
+- `oxlint` flagged `react(set-state-in-effect)` when resetting `stepIndex` in an effect; refactored `useStepPlayer` to adjust state cleanly when `steps` changes and stop playback inside the `setTimeout` callback upon reaching the last step.
+
+### Next Step
+- **Day 5 (Phase 3):** Implement `selectionSortSteps` and `insertionSortSteps` as pure functions and add an algorithm switcher + complexity info card in the sorting visualizer.
