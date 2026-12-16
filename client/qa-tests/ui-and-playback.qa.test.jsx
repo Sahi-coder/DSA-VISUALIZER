@@ -292,4 +292,17 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
       expect(el.className).not.toMatch(/dark:hover:bg-teal-500/)
     }
   })
+
+  it('BUG-03 regression: mobile toggle accessible name always contains its visible label text', () => {
+    renderApp()
+    const toggleBtn = screen.getByRole('button', { name: /Topics menu/i })
+    expect(toggleBtn).toHaveTextContent('Topics')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(toggleBtn.getAttribute('aria-label').toLowerCase()).toContain('topics')
+
+    fireEvent.click(toggleBtn)
+    expect(toggleBtn).toHaveTextContent('Close')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleBtn.getAttribute('aria-label').toLowerCase()).toContain('close')
+  })
 })

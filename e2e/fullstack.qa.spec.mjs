@@ -284,7 +284,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     )
     expect(mobileOverflow).toBe(false)
 
-    const toggleNav = page.getByRole('button', { name: 'Toggle algorithm navigation' })
+    const toggleNav = page.locator('header button[aria-expanded]')
     await toggleNav.click()
     await expect(toggleNav).toHaveAttribute('aria-expanded', 'true')
     await expect(toggleNav).toHaveText('Close')

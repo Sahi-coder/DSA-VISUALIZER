@@ -17,7 +17,7 @@ function Navbar({
           <button
             type="button"
             onClick={onToggleSidebar}
-            aria-label="Toggle algorithm navigation"
+            aria-label={isSidebarOpen ? 'Close topics' : 'Topics menu'}
             aria-expanded={isSidebarOpen}
             className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >

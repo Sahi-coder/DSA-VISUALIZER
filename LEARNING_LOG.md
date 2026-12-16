@@ -467,3 +467,21 @@
 
 ### Next Step
 - **Day 23:** Fix `BUG-03` (Mobile toggle WCAG 2.5.3 `label-content-name-mismatch` in `Navbar.jsx`) + regression test.
+
+---
+
+## Day 23: Fix `BUG-03` — Mobile Toggle WCAG 2.5.3 Label in Name
+
+### Work Done
+- Updated `aria-label` on the mobile navigation button in `client/src/components/Navbar.jsx` to `{isSidebarOpen ? 'Close topics' : 'Topics menu'}` so the accessible name always contains the visible text (`Topics` / `Close`).
+- Added a `BUG-03` regression test in `client/qa-tests/ui-and-playback.qa.test.jsx` verifying both open and closed states keep the visible label text inside `aria-label`, and updated the toggle selector in `e2e/fullstack.qa.spec.mjs`.
+- Verified Vitest RTL (`10/10` passed), `npm --prefix client test` (`84/84` passed), `npm --prefix client run lint`, `npm --prefix client run build`, and Playwright `UI-02, UI-03` (`1/1` passed with `0` `@axe-core/playwright` violations on desktop, modal, and mobile `375x812`).
+
+### Concepts Learned
+- **WCAG 2.5.3 (Label in Name):** When a button displays visible text and also sets `aria-label`, speech-input users say the visible label—so `aria-label` must start with or contain the visible text (`Topics` / `Close`).
+
+### Problems & Solutions
+- None; HMR updated `Navbar.jsx` cleanly on `http://localhost:5174/`.
+
+### Next Step
+- **Day 24:** Fix `BUG-05` (Light-to-Dark reload flash via a pre-paint inline script in `client/index.html`) + regression test.
