@@ -580,4 +580,33 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(screen.getByRole('button', { name: 'Linear Probing' }))
     expect(screen.getByText(/tombstones mark deleted slots/i)).toBeInTheDocument()
   })
+
+  it("Day 36: Dijkstra's Shortest Path validates weights, steps to shortest path, and syncs CodeTabs", () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    fireEvent.click(sidebar.getByRole('button', { name: "Dijkstra's Shortest Path" }))
+
+    expect(screen.getByRole('heading', { name: "Dijkstra's Shortest Path" })).toBeInTheDocument()
+    const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(codeSection.getByRole('tabpanel')).toHaveTextContent('priority_queue')
+
+    // Validation rejects negative edge weights
+    const weightInput = screen.getByLabelText('Edge weight')
+    fireEvent.change(weightInput, { target: { value: '-3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Update Edge' }))
+    expect(screen.getByText(/non-negative number/i)).toBeInTheDocument()
+
+    // Reset edges and step forward to completion
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Edges' }))
+    const stepForwardBtn = screen.getByRole('button', { name: 'Step Forward' })
+    fireEvent.click(stepForwardBtn)
+    expect(screen.getByText(/Popped min-distance node A/i)).toBeInTheDocument()
+    expect(codeSection.getByText('Active line: 7')).toBeInTheDocument()
+
+    for (let i = 0; i < 30 && !stepForwardBtn.disabled; i += 1) {
+      fireEvent.click(stepForwardBtn)
+    }
+    expect(screen.getByText(/Shortest path A -> F \(cost 13\): A -> C -> B -> D -> E -> F/i)).toBeInTheDocument()
+    expect(codeSection.getByText('Active line: 17')).toBeInTheDocument()
+  })
 })

@@ -210,6 +210,12 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Dequeued A/i)).toBeVisible()
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
+    // Dijkstra's Shortest Path (Day 36)
+    await page.getByRole('button', { name: "Dijkstra's Shortest Path" }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Popped min-distance node A/i)).toBeVisible()
+    await expect(page.getByText('Active line: 7')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

@@ -251,3 +251,56 @@ export const BINARY_HEAP_SNIPPETS = {
         self.h = list(vals)
         for i in range(len(self.h) // 2 - 1, -1, -1): self.sift_down(i)`,
 }
+
+export const DIJKSTRA_SNIPPETS = {
+  cpp: `vector<int> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) {
+    const int INF = 1e9;
+    vector<int> dist(n, INF), parent(n, -1);
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
+    dist[src] = 0; pq.push({0, src});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u]) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                parent[v] = u;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}`,
+  java: `static int[] dijkstra(int n, List<List<int[]>> adj, int src) {
+    int[] dist = new int[n], parent = new int[n];
+    Arrays.fill(dist, Integer.MAX_VALUE); Arrays.fill(parent, -1);
+    PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+    dist[src] = 0; pq.add(new int[]{0, src});
+    while (!pq.isEmpty()) {
+        int[] cur = pq.poll(); int d = cur[0], u = cur[1];
+        if (d > dist[u]) continue;
+        for (int[] edge : adj.get(u)) {
+            int v = edge[0], w = edge[1];
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                parent[v] = u; pq.add(new int[]{dist[v], v});
+            }
+        }
+    }
+    return dist;
+}`,
+  python: `import heapq
+
+def dijkstra(adj, src):
+    dist = {node: float('inf') for node in adj}
+    parent = {node: None for node in adj}
+    dist[src] = 0; pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]: continue
+        for v, w in adj[u]:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                parent[v] = u; heapq.heappush(pq, (dist[v], v))
+    return dist, parent`,
+}

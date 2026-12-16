@@ -8,6 +8,7 @@ import BstVisualizer from './BstVisualizer'
 import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
+import DijkstraVisualizer from './DijkstraVisualizer'
 import GraphVisualizer from './GraphVisualizer'
 import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
@@ -56,6 +57,7 @@ function MainStage({
   const isBst = algorithm.id === 'bst'
   const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
+  const isDijkstra = algorithm.id === 'dijkstra'
 
   return (
     <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
@@ -254,6 +256,21 @@ function MainStage({
         {isGraph && (
           <>
             <GraphVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isDijkstra && (
+          <>
+            <DijkstraVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

@@ -241,6 +241,20 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'Queue / Stack',
         },
       },
+      {
+        id: 'dijkstra',
+        name: "Dijkstra's Shortest Path",
+        description:
+          'Computes shortest paths from a source vertex in a non-negative weighted graph using a priority frontier and greedy edge relaxation.',
+        complexity: {
+          best: 'O((V + E) log V)',
+          average: 'O((V + E) log V)',
+          worst: 'O((V + E) log V)',
+          space: 'O(V + E)',
+          requirementLabel: 'Edge Weights',
+          requirement: 'Non-negative (>= 0)',
+        },
+      },
     ],
   },
 ]
