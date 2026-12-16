@@ -63,6 +63,18 @@ export const ALGORITHM_CATEGORIES = [
           stable: 'No',
         },
       },
+      {
+        id: 'heap-sort',
+        name: 'Heap Sort',
+        description: 'Builds a max heap in-place in O(n) time, then repeatedly extracts the largest root element to the end.',
+        complexity: {
+          best: 'O(n log n)',
+          average: 'O(n log n)',
+          worst: 'O(n log n)',
+          space: 'O(1)',
+          stable: 'No',
+        },
+      },
     ],
   },
   {
@@ -186,6 +198,20 @@ export const ALGORITHM_CATEGORIES = [
           space: 'O(n)',
           requirementLabel: 'Property',
           requirement: 'Left < Root < Right',
+        },
+      },
+      {
+        id: 'binary-heap',
+        name: 'Binary Heap',
+        description:
+          'Complete binary tree stored in an array where every parent satisfies the Min Heap (<= children) or Max Heap (>= children) order property.',
+        complexity: {
+          best: 'O(1) peek',
+          average: 'O(log n)',
+          worst: 'O(log n)',
+          space: 'O(n)',
+          requirementLabel: 'Build Heap',
+          requirement: 'O(n) bottom-up',
         },
       },
       {

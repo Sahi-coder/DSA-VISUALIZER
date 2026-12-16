@@ -239,3 +239,60 @@ def quick_sort(arr, low=0, high=None):
         quick_sort(arr, pi + 1, high)
     return arr`,
 }
+
+export const HEAP_SORT_SNIPPETS = {
+  cpp: `void siftDown(vector<int>& arr, int n, int i) {
+    int largest = i, l = 2 * i + 1, r = 2 * i + 2;
+    if (l < n && arr[l] > arr[largest]) largest = l;
+    if (r < n && arr[r] > arr[largest]) largest = r;
+    if (largest != i) {
+        swap(arr[i], arr[largest]);
+        siftDown(arr, n, largest);
+    }
+}
+
+void heapSort(vector<int>& arr) {
+    int n = arr.size();
+    for (int i = n / 2 - 1; i >= 0; i--)
+        siftDown(arr, n, i);
+    for (int end = n - 1; end > 0; end--) {
+        swap(arr[0], arr[end]);
+        siftDown(arr, end, 0);
+    }
+}`,
+  java: `static void siftDown(int[] arr, int n, int i) {
+    int largest = i, l = 2 * i + 1, r = 2 * i + 2;
+    if (l < n && arr[l] > arr[largest]) largest = l;
+    if (r < n && arr[r] > arr[largest]) largest = r;
+    if (largest != i) {
+        int tmp = arr[i]; arr[i] = arr[largest]; arr[largest] = tmp;
+        siftDown(arr, n, largest);
+    }
+}
+
+static void heapSort(int[] arr) {
+    int n = arr.length;
+    for (int i = n / 2 - 1; i >= 0; i--)
+        siftDown(arr, n, i);
+    for (int end = n - 1; end > 0; end--) {
+        int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;
+        siftDown(arr, end, 0);
+    }
+}`,
+  python: `def sift_down(arr, n, i):
+    largest, l, r = i, 2 * i + 1, 2 * i + 2
+    if l < n and arr[l] > arr[largest]: largest = l
+    if r < n and arr[r] > arr[largest]: largest = r
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        sift_down(arr, n, largest)
+
+def heap_sort(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(arr, n, i)
+    for end in range(n - 1, 0, -1):
+        arr[0], arr[end] = arr[end], arr[0]
+        sift_down(arr, end, 0)
+    return arr`,
+}

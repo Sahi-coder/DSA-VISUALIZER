@@ -1,4 +1,5 @@
 import { bubbleSortSteps } from './bubbleSort.js'
+import { heapSortSteps } from './heapSort.js'
 import { insertionSortSteps } from './insertionSort.js'
 import { mergeSortSteps } from './mergeSort.js'
 import { quickSortSteps } from './quickSort.js'
@@ -24,5 +25,9 @@ export const SORTING_ALGORITHMS = {
   'quick-sort': {
     label: 'Quick Sort',
     generateSteps: quickSortSteps,
+  },
+  'heap-sort': {
+    label: 'Heap Sort',
+    generateSteps: heapSortSteps,
   },
 }

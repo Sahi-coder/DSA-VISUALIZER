@@ -142,6 +142,11 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByRole('heading', { name: 'Quick Sort' })).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
+    // Heap Sort (Day 34)
+    await page.getByRole('button', { name: 'Heap Sort' }).first().click()
+    await expect(page.getByRole('heading', { name: 'Heap Sort' })).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
+
     // Binary Search
     await page.getByRole('button', { name: 'Binary Search' }).first().click()
     await page.getByRole('button', { name: 'Step Forward' }).click()
@@ -184,6 +189,12 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Binary Search Tree' }).first().click()
     await page.getByRole('button', { name: 'inorder' }).click()
     await expect(page.getByText('Traversal Output:')).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
+
+    // Binary Heap (Day 34)
+    await page.getByRole('button', { name: 'Binary Heap' }).first().click()
+    await page.getByRole('button', { name: 'Build Heap' }).click()
+    await expect(page.getByText(/Built valid Min Heap/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Graph BFS

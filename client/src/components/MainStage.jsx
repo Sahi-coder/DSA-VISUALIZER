@@ -9,6 +9,7 @@ import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import GraphVisualizer from './GraphVisualizer'
+import HeapVisualizer from './HeapVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
@@ -51,6 +52,7 @@ function MainStage({
   const isCircularQueue = algorithm.id === 'circular-queue'
   const isLinkedList = algorithm.id === 'linked-list'
   const isBst = algorithm.id === 'bst'
+  const isBinaryHeap = algorithm.id === 'binary-heap'
   const isGraph = algorithm.id === 'graph-traversal'
 
   return (
@@ -205,6 +207,21 @@ function MainStage({
         {isBst && (
           <>
             <BstVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isBinaryHeap && (
+          <>
+            <HeapVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

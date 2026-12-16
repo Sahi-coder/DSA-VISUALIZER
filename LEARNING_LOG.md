@@ -716,3 +716,25 @@
 
 ### Next Step
 - **Day 34 (Phase 12 — Priority 1):** Build **Binary Heap & Heap Sort** (`Min/Max Heap` insert/extract/heapify + `Heap Sort`) with pure step functions, UI, verified C++/Java/Python snippets, and tests.
+
+---
+
+## Day 34: Priority 1 — Binary Heap & Heap Sort
+
+### Work Done
+- Added `Heap Sort` (`heap-sort` under **Sorting**) and `Binary Heap` (`binary-heap` under **Trees & Graphs**) in `client/src/data/algorithms.js` (`TOTAL_ALGORITHM_COUNT` = `16`).
+- Built `client/src/algorithms/sorting/heapSort.js` (in-place Max-Heap construction + extraction with `codeLine` annotations) and registered it in `client/src/algorithms/sorting/index.js`, gaining automatic edge-case (`n = 200`) and 100-random differential testing alongside existing sorting algorithms.
+- Built `client/src/algorithms/trees/heap.js` (`buildHeapArray`, `heapOperationSteps`, `computeHeapTreeLayout`) and `client/src/algorithms/trees/heap.test.js` (`3` suites) supporting both **Min Heap** and **Max Heap** (`insert`, `extract`, Floyd's `O(n)` bottom-up `build`).
+- Built `client/src/components/HeapView.jsx` (dual complete-tree SVG + underlying `[0..n-1]` array readout showing parent/child index math) and `client/src/components/HeapVisualizer.jsx`, and wired them into `MainStage.jsx`.
+- Added `HEAP_SORT_SNIPPETS` (`sorting.js`) and `BINARY_HEAP_SNIPPETS` (`treesAndGraphs.js`), registered both in `codeSnippets/index.js`, and compiled/executed them in Java (`javac`/`java` 21.0.11 -> `JAVA_HEAP_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_HEAP_PASS`).
+- Added Day 34 RTL & Playwright checks in `client/qa-tests/ui-and-playback.qa.test.jsx` and `e2e/fullstack.qa.spec.mjs`.
+
+### Concepts Learned
+- **Why Heap Sort builds a Max-Heap to sort ascending:** Repeatedly extracting the maximum element at index `0` and swapping it into `arr[end]` sorts the array in-place in `O(1)` extra space and `O(n log n)` worst-case time.
+- **Floyd's `O(n)` bottom-up `buildHeap` vs. repeated `insert`:** Sifting down from `Math.floor(n / 2) - 1` down to `0` skips all leaves (half the tree) and bounds total swaps to `O(n)` instead of `O(n log n)`.
+
+### Problems & Solutions
+- Caught missing `codeLine` on the completion steps of `insert` and `build` in `heap.js` via Playwright `E2E-01` (added `codeLine` so `Active line:` remains visible on the final frame); `102/102` client unit tests, `46/46` Vitest client QA tests, `0` lint warnings/errors (`88` files), Vite build (`289ms`), and `3/3` Playwright suites (`42.0s`) all passed cleanly.
+
+### Next Step
+- **Day 35 (Phase 12 — Priority 1):** Build **Hash Table** (`key % size`, chaining & linear probing collision handling, `insert`, `search`, `delete`) with pure steps, UI, verified C++/Java/Python snippets, and tests.

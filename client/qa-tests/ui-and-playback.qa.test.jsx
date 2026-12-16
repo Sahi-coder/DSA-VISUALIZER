@@ -521,4 +521,37 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(screen.getByRole('button', { name: /DFS \(Stack\)/i }))
     expect(graphCode.getByText('Active line: 18')).toBeInTheDocument()
   })
+
+  it('Day 34: Heap Sort and Binary Heap (Min/Max, Build, Insert, Extract) render views and CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Heap Sort
+    fireEvent.click(sidebar.getByRole('button', { name: 'Heap Sort' }))
+    const sortCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(sortCode.getByRole('tabpanel')).toHaveTextContent('void heapSort(vector<int>& arr)')
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(sortCode.getByText('Active line: 13')).toBeInTheDocument()
+
+    // Binary Heap
+    fireEvent.click(sidebar.getByRole('button', { name: 'Binary Heap' }))
+    expect(screen.getByRole('heading', { name: 'Binary Heap' })).toBeInTheDocument()
+    const heapCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(heapCode.getByRole('tabpanel')).toHaveTextContent('struct MinHeap')
+
+    // Validation & Insert sift-up
+    const valInput = screen.getByLabelText('Value')
+    fireEvent.change(valInput, { target: { value: 'oops' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(screen.getByText(/Enter a valid number to insert/i)).toBeInTheDocument()
+
+    fireEvent.change(valInput, { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+    expect(screen.getByText(/Appended 5 at index 6/i)).toBeInTheDocument()
+    expect(heapCode.getByText('Active line: 4')).toBeInTheDocument()
+
+    // Switch to Max Heap
+    fireEvent.click(screen.getByRole('button', { name: 'Max Heap' }))
+    expect(screen.getByRole('button', { name: 'Extract Max' })).toBeInTheDocument()
+  })
 })

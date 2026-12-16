@@ -163,3 +163,91 @@ def dfs(adj, start):
             if nxt not in visited: stack.append(nxt)
     return order`,
 }
+
+export const BINARY_HEAP_SNIPPETS = {
+  cpp: `struct MinHeap {
+    vector<int> h;
+    void insert(int val) {
+        h.push_back(val);
+        int i = (int)h.size() - 1;
+        while (i > 0 && h[i] < h[(i - 1) / 2]) {
+            swap(h[i], h[(i - 1) / 2]);
+            i = (i - 1) / 2;
+        }
+    }
+    int extractMin() {
+        if (h.empty()) return -1;
+        int top = h[0]; h[0] = h.back(); h.pop_back();
+        siftDown(0);
+        return top;
+    }
+    void siftDown(int i) {
+        int best = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < (int)h.size() && h[l] < h[best]) best = l;
+        if (r < (int)h.size() && h[r] < h[best]) best = r;
+        if (best != i) { swap(h[i], h[best]); siftDown(best); }
+    }
+    void buildHeap(const vector<int>& vals) {
+        h = vals;
+        for (int i = (int)h.size() / 2 - 1; i >= 0; i--) siftDown(i);
+    }
+};`,
+  java: `static class MinHeap {
+    ArrayList<Integer> h = new ArrayList<>();
+    void insert(int val) {
+        h.add(val);
+        int i = h.size() - 1;
+        while (i > 0 && h.get(i) < h.get((i - 1) / 2)) {
+            Collections.swap(h, i, (i - 1) / 2);
+            i = (i - 1) / 2;
+        }
+    }
+    Integer extractMin() {
+        if (h.isEmpty()) return null;
+        int top = h.get(0);
+        h.set(0, h.get(h.size() - 1));
+        h.remove(h.size() - 1);
+        if (!h.isEmpty()) siftDown(0);
+        return top;
+    }
+    void siftDown(int i) {
+        int best = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < h.size() && h.get(l) < h.get(best)) best = l;
+        if (r < h.size() && h.get(r) < h.get(best)) best = r;
+        if (best != i) { Collections.swap(h, i, best); siftDown(best); }
+    }
+    void buildHeap(int[] vals) {
+        h.clear(); for (int v : vals) h.add(v);
+        for (int i = h.size() / 2 - 1; i >= 0; i--) siftDown(i);
+    }
+}`,
+  python: `class MinHeap:
+    def __init__(self):
+        self.h = []
+
+    def insert(self, val):
+        self.h.append(val)
+        i = len(self.h) - 1
+        while i > 0 and self.h[i] < self.h[(i - 1) // 2]:
+            self.h[i], self.h[(i - 1) // 2] = self.h[(i - 1) // 2], self.h[i]
+            i = (i - 1) // 2
+
+    def extract_min(self):
+        if not self.h: return None
+        top = self.h[0]
+        self.h[0] = self.h[-1]; self.h.pop()
+        if self.h: self.sift_down(0)
+        return top
+
+    def sift_down(self, i):
+        best, l, r = i, 2 * i + 1, 2 * i + 2
+        if l < len(self.h) and self.h[l] < self.h[best]: best = l
+        if r < len(self.h) and self.h[r] < self.h[best]: best = r
+        if best != i:
+            self.h[i], self.h[best] = self.h[best], self.h[i]
+            self.sift_down(best)
+
+    def build_heap(self, vals):
+        self.h = list(vals)
+        for i in range(len(self.h) // 2 - 1, -1, -1): self.sift_down(i)`,
+}
