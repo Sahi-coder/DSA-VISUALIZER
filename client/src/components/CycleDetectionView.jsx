@@ -20,8 +20,8 @@ function CycleDetectionView({ nodes = [], edges = [], directed = true, step = nu
   const cycV = step.cycleEdge?.[1]
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+    <div className="flex min-h-[210px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {step.description}
         </p>
@@ -29,7 +29,7 @@ function CycleDetectionView({ nodes = [], edges = [], directed = true, step = nu
         <div className="flex flex-wrap items-center gap-2">
           {step.done && (
             <span
-              className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${
+              className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                 step.hasCycle
                   ? 'bg-rose-100 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200'
                   : 'bg-teal-100 text-teal-900 dark:bg-teal-900/60 dark:text-teal-200'
@@ -38,37 +38,37 @@ function CycleDetectionView({ nodes = [], edges = [], directed = true, step = nu
               {step.hasCycle ? 'Cycle Found' : 'Acyclic'}
             </span>
           )}
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             Step {stepIndex + 1} / {Math.max(1, totalSteps)}
           </span>
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-slate-400 bg-white dark:border-slate-600 dark:bg-slate-900" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-slate-400 bg-white dark:border-slate-600 dark:bg-slate-900" />
           Unvisited (0)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-amber-700 bg-amber-100 dark:border-amber-400 dark:bg-amber-900/70" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-amber-700 bg-amber-100 dark:border-amber-400 dark:bg-amber-900/70" />
           Visiting / On Stack (1)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
           Done / Safe (2)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border-2 border-rose-700 bg-rose-100 dark:border-rose-400 dark:bg-rose-900/70" />
+          <span className="h-2.5 w-2.5 rounded border-2 border-rose-700 bg-rose-100 dark:border-rose-400 dark:bg-rose-900/70" />
           Cycle Back-Edge
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex min-h-[140px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
         <svg
           viewBox="0 0 640 280"
           role="img"
           aria-label="Graph visualization for Cycle Detection"
-          className="mx-auto h-auto w-full max-w-2xl"
+          className="mx-auto h-full max-h-[260px] w-full max-w-2xl lg:max-h-full"
         >
           <defs>
             <marker id="cyc-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">

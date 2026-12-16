@@ -4,11 +4,17 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import CircularLinkedListView from './CircularLinkedListView'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
+import VisualizerPopup from './VisualizerPopup'
 
 const INITIAL_LIST = [10, 20, 30]
 const MAX_NODES = 8
 
-function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
+function CircularLinkedListVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [liveNodes, setLiveNodes] = useState(INITIAL_LIST)
   const [valueInput, setValueInput] = useState('40')
   const [error, setError] = useState('')
@@ -82,13 +88,14 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
     setLiveNodes(vals)
     setSteps(circularLinkedListOperationSteps(vals, null))
     setError('')
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="shrink-0 space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Integer Value</span>
             <input
               type="text"
@@ -96,14 +103,14 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
               aria-label="Circular linked list value"
               value={valueInput}
               onChange={(event) => setValueInput(event.target.value)}
-              className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </label>
 
           <button
             type="button"
             onClick={() => handleInsert('head')}
-            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+            className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
           >
             Insert Head
           </button>
@@ -111,7 +118,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={() => handleInsert('tail')}
-            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+            className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
           >
             Insert Tail
           </button>
@@ -119,7 +126,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={handleDelete}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Delete Value
           </button>
@@ -127,7 +134,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={handleSearch}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Search
           </button>
@@ -135,7 +142,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={() => runOp({ type: 'traverseCycle' })}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Cycle Walk
           </button>
@@ -143,7 +150,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={handleSample}
-            className="ml-auto rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ml-auto rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Sample
           </button>
@@ -151,7 +158,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Clear
           </button>
@@ -171,6 +178,7 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -183,12 +191,16 @@ function CircularLinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="circular-linked-list"
-        currentPayload={{ nodes: liveNodes }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="circular-linked-list"
+            currentPayload={{ nodes: liveNodes }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }

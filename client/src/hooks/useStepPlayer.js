@@ -9,7 +9,7 @@ export function useStepPlayer(steps, options = {}) {
   const { autoPlay = false } = options
   const [prevSteps, setPrevSteps] = useState(steps)
   const [stepIndex, setStepIndex] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(() => autoPlay && steps.length > 1)
   const [speed, setSpeed] = useState(1)
 
   // Reset playback state immediately when a new step sequence arrives

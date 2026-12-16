@@ -128,7 +128,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     page.on('pageerror', (err) => pageErrors.push(err.message))
 
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/visualizer')
 
     await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
     await page.getByRole('button', { name: 'Step Forward' }).click()
@@ -138,24 +138,29 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true')
     await page.getByRole('tab', { name: 'C++' }).click()
 
+    async function pickTopic(topicName) {
+      await page.locator('header button[aria-expanded]').click()
+      await page.locator('aside').getByRole('button', { name: topicName }).first().click()
+    }
+
     // Quick Sort
-    await page.getByRole('button', { name: 'Quick Sort' }).first().click()
+    await pickTopic('Quick Sort')
     await expect(page.getByRole('heading', { name: 'Quick Sort' })).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Heap Sort (Day 34)
-    await page.getByRole('button', { name: 'Heap Sort' }).first().click()
+    await pickTopic('Heap Sort')
     await expect(page.getByRole('heading', { name: 'Heap Sort' })).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Binary Search
-    await page.getByRole('button', { name: 'Binary Search' }).first().click()
+    await pickTopic('Binary Search')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Array Operations
-    await page.getByRole('button', { name: 'Array Operations' }).first().click()
+    await pickTopic('Array Operations')
     await page.getByRole('button', { name: 'Insert', exact: true }).click()
     await expect(page.getByText(/Inserted 99 at index 1/i)).toBeVisible()
     await page.getByRole('button', { name: 'Traverse', exact: true }).click()
@@ -163,95 +168,97 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Stack
-    await page.getByRole('button', { name: 'Stack' }).first().click()
+    await pickTopic('Stack')
     await page.getByRole('button', { name: 'Push' }).click()
     await expect(page.getByText(/Pushed 64/i)).toBeVisible()
 
     // Queue (BUG-07 O(n) note + Dequeue)
-    await page.getByRole('button', { name: 'Queue' }).first().click()
+    await pickTopic('Queue')
+    await page.getByRole('button', { name: /Info & Complexity/i }).click()
     await expect(page.getByText('O(n) shift', { exact: true })).toBeVisible()
     await expect(page.getByText(/shifts remaining items on dequeue/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'Dequeue' }).click()
     await expect(page.getByText(/Dequeued 12/i)).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Circular Queue (Day 30 O(1) wrap-around ring)
-    await page.getByRole('button', { name: 'Circular Queue' }).first().click()
+    await pickTopic('Circular Queue')
     await page.getByRole('button', { name: 'Wrap-Around Demo' }).click()
     await expect(page.getByText(/Front element at slot \[2\] is 30/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Linked List
-    await page.getByRole('button', { name: 'Linked List' }).first().click()
+    await pickTopic('Linked List')
     await page.getByRole('button', { name: 'Insert Head' }).click()
     await expect(page.getByText(/Inserted 45 at head/i)).toBeVisible()
 
     // Hash Table (Day 35)
-    await page.getByRole('button', { name: 'Hash Table' }).first().click()
+    await pickTopic('Hash Table')
     await page.getByRole('button', { name: 'Linear Probing' }).click()
     await page.getByRole('button', { name: 'Collision Demo' }).click()
     await expect(page.getByText(/Found 16 at slot \[4\]/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // BST
-    await page.getByRole('button', { name: 'Binary Search Tree' }).first().click()
+    await pickTopic('Binary Search Tree')
     await page.getByRole('button', { name: 'inorder' }).click()
     await expect(page.getByText('Traversal Output:')).toBeVisible()
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Binary Heap (Day 34)
-    await page.getByRole('button', { name: 'Binary Heap' }).first().click()
+    await pickTopic('Binary Heap')
     await page.getByRole('button', { name: 'Build Heap' }).click()
     await expect(page.getByText(/Built valid Min Heap/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Graph BFS
-    await page.getByRole('button', { name: 'Graph (BFS & DFS)' }).first().click()
+    await pickTopic('Graph (BFS & DFS)')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Dequeued A/i)).toBeVisible()
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
     // Dijkstra's Shortest Path (Day 36)
-    await page.getByRole('button', { name: "Dijkstra's Shortest Path" }).first().click()
+    await pickTopic("Dijkstra's Shortest Path")
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Popped min-distance node A/i)).toBeVisible()
     await expect(page.getByText('Active line: 7')).toBeVisible()
 
     // Fibonacci (DP) & 0/1 Knapsack (Day 37)
-    await page.getByRole('button', { name: 'Fibonacci (DP)' }).first().click()
+    await pickTopic('Fibonacci (DP)')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Base case: set dp\[0\] = 0/i)).toBeVisible()
     await expect(page.getByText('Active line: 4')).toBeVisible()
 
-    await page.getByRole('button', { name: '0/1 Knapsack' }).first().click()
+    await pickTopic('0/1 Knapsack')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Capacity 0 cannot hold A/i)).toBeVisible()
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
     // Priority 2: Deque & Priority Queue
-    await page.getByRole('button', { name: 'Deque (Double-Ended Queue)' }).first().click()
+    await pickTopic('Deque (Double-Ended Queue)')
     await page.getByRole('button', { name: 'Push Front' }).click()
     await expect(page.getByText(/Pushed 15 at front slot 5/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 9')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Priority Queue' }).first().click()
+    await pickTopic('Priority Queue')
     await page.getByRole('button', { name: 'Enqueue' }).click()
     await expect(page.getByText(/Enqueue complete: "Patch" \(p=0\)/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
     // Priority 2 Day 2: Doubly & Circular Linked Lists
-    await page.getByRole('button', { name: 'Doubly Linked List' }).first().click()
+    await pickTopic('Doubly Linked List')
     await page.getByRole('button', { name: 'Insert Tail' }).click()
     await expect(page.getByText(/Appended 25 at tail in O\(1\)/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 11, 12')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Circular Linked List' }).first().click()
+    await pickTopic('Circular Linked List')
     await page.getByRole('button', { name: 'Insert Tail' }).click()
     await expect(page.getByText(/Inserted 40 as new tail/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 10, 11')).toBeVisible()
 
     // Priority 2 Day 3: Tree Traversals
-    await page.getByRole('button', { name: 'Tree Traversals' }).first().click()
+    await pickTopic('Tree Traversals')
     await page.getByRole('button', { name: 'Preorder (N-L-R)' }).click()
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Preorder visit Root \(10\)/i)).toBeVisible()
@@ -264,77 +271,77 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
       ['Radix Sort', 'Active line: 6'],
       ['Bucket Sort', 'Active line: 8, 9'],
     ]) {
-      await page.getByRole('button', { name: sortName }).first().click()
+      await pickTopic(sortName)
       await expect(page.getByRole('heading', { name: sortName })).toBeVisible()
       await expect(page.getByText(activeLineText)).toBeVisible()
     }
 
     // Priority 2 Day 5: Jump & Interpolation Search
-    await page.getByRole('button', { name: 'Jump Search' }).first().click()
+    await pickTopic('Jump Search')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Jump check at block end/i)).toBeVisible()
     await expect(page.getByText('Active line: 4, 5')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Interpolation Search' }).first().click()
+    await pickTopic('Interpolation Search')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Probing interpolated index/i)).toBeVisible()
     await expect(page.getByText('Active line: 5, 6')).toBeVisible()
 
     // Priority 2 Day 6: Tower of Hanoi & N-Queens
-    await page.getByRole('button', { name: 'Tower of Hanoi' }).first().click()
+    await pickTopic('Tower of Hanoi')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Recursively moving top 2 disks/i)).toBeVisible()
     await expect(page.getByText('Active line: 7')).toBeVisible()
 
-    await page.getByRole('button', { name: 'N-Queens' }).first().click()
+    await pickTopic('N-Queens')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Placed queen at \(0, 0\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 11')).toBeVisible()
 
     // Priority 2 Day 7: Sudoku Solver & Rat in a Maze
-    await page.getByRole('button', { name: 'Sudoku Solver' }).first().click()
+    await pickTopic('Sudoku Solver')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Placed 2 at \(1, 2\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 14')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Rat in a Maze' }).first().click()
+    await pickTopic('Rat in a Maze')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Entered start cell \(0, 0\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 5')).toBeVisible()
 
     // Priority 2 Day 8: Bellman-Ford & Floyd-Warshall
-    await page.getByRole('button', { name: 'Bellman-Ford Shortest Path' }).first().click()
+    await pickTopic('Bellman-Ford Shortest Path')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Starting edge-relaxation round 1/i)).toBeVisible()
     await expect(page.getByText('Active line: 4')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Floyd-Warshall All-Pairs' }).first().click()
+    await pickTopic('Floyd-Warshall All-Pairs')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Considering paths via intermediate vertex k = A/i)).toBeVisible()
     await expect(page.getByText('Active line: 3')).toBeVisible()
 
     // Priority 2 Final 5: Disjoint Set, Prim, Kruskal, Topological Sort, Cycle Detection
-    await page.getByRole('button', { name: 'Disjoint Set (Union-Find)' }).first().click()
+    await pickTopic('Disjoint Set (Union-Find)')
     await page.getByRole('button', { name: 'Union (A, B)' }).click()
     await expect(page.getByText(/Union by rank: attached root 1 under root 0/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 12')).toBeVisible()
 
-    await page.getByRole('button', { name: "Prim's MST" }).first().click()
+    await pickTopic("Prim's MST")
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Added start vertex A to MST/i)).toBeVisible()
     await expect(page.getByText('Active line: 8')).toBeVisible()
 
-    await page.getByRole('button', { name: "Kruskal's MST" }).first().click()
+    await pickTopic("Kruskal's MST")
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Accepted B-C/i)).toBeVisible()
     await expect(page.getByText('Active line: 8')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Topological Sort' }).first().click()
+    await pickTopic('Topological Sort')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Seeded queue with zero in-degree vertices/i)).toBeVisible()
     await expect(page.getByText('Active line: 4')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Cycle Detection' }).first().click()
+    await pickTopic('Cycle Detection')
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Entered A -> marked Visiting/i)).toBeVisible()
     await expect(page.getByText('Active line: 2')).toBeVisible()
@@ -350,13 +357,14 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     })
 
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/visualizer')
 
     // 1. Verify BUG-01 inline validation works in real browser, then sign up
     await page.locator('header').getByRole('button', { name: 'Sign up' }).click()
     await page.getByLabel('Name').fill('Sahithya QA')
     await page.getByLabel('Email').fill('bad-email')
-    await page.getByLabel('Password').fill('password123')
+    await page.getByLabel('Password', { exact: true }).fill('password123')
+    await page.getByLabel('Confirm Password', { exact: true }).fill('password123')
     await page.locator('[role="dialog"] button[type="submit"]').click()
     await expect(page.getByText('Please enter a valid email address.')).toBeVisible()
 
@@ -364,34 +372,45 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.locator('[role="dialog"] button[type="submit"]').click()
 
     await expect(page.getByText('Sahithya QA')).toBeVisible()
+    await page.locator('header button[aria-expanded]').click()
     await expect(page.getByText(`0/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
+    await page.keyboard.press('Escape')
 
-    // 2. Enter custom array and save it
+    // 2. Enter custom array and open Saved Inputs popup to save it
     const arrayInput = page.getByLabel(/Custom Array/i)
     await arrayInput.fill('25, 10, 35, 5')
     await page.getByRole('button', { name: 'Apply' }).click()
+    await page.getByRole('button', { name: 'Saved Inputs' }).click()
     await page.getByLabel('Saved input label').fill('My QA Array')
     await page.getByRole('button', { name: 'Save Current Input' }).click()
     await expect(page.getByText('My QA Array')).toBeVisible()
+    await page.getByRole('dialog', { name: 'Saved Inputs' }).getByRole('button', { name: 'Close' }).click()
 
-    // 3. Randomize then load saved input & step through it
+    // 3. Randomize then load saved input from popup & step through it
     await page.getByRole('button', { name: 'Randomize' }).click()
+    await page.getByRole('button', { name: 'Saved Inputs' }).click()
     await page.getByRole('button', { name: 'Load' }).click()
     await expect(arrayInput).toHaveValue('25, 10, 35, 5')
     await page.getByRole('button', { name: 'Play' }).click()
     await expect(page.getByText('Bubble Sort complete!')).toBeVisible({ timeout: 15000 })
 
-    // 4. Mark as Learned and check progress
+    // 4. Mark as Learned and check progress in overlay sidebar
     await page.getByRole('button', { name: 'Mark as Learned' }).click()
     await expect(page.getByRole('button', { name: 'Learned' })).toBeVisible()
+    await page.locator('header button[aria-expanded]').click()
     await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
     await expect(page.getByText('Done')).toBeVisible()
+    await page.keyboard.press('Escape')
 
     // 5. Reload page -> session, saved input, and progress persist
     await page.reload()
     await expect(page.getByText('Sahithya QA')).toBeVisible()
+    await page.locator('header button[aria-expanded]').click()
     await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Saved Inputs' }).click()
     await expect(page.getByText('My QA Array')).toBeVisible()
+    await page.keyboard.press('Escape')
 
     // 6. Log out -> guest mode restored, progress hidden
     await page.getByRole('button', { name: 'Log out' }).click()
@@ -404,14 +423,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByLabel('Password').fill('password123')
     await page.locator('[role="dialog"] button[type="submit"]').click()
 
+    await page.locator('header button[aria-expanded]').click()
     await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Saved Inputs' }).click()
     await expect(page.getByText('My QA Array')).toBeVisible()
     expect(consoleErrors).toEqual([])
   })
 
   test('UI-01 & Addition 4: Light default, Dark persistence & @axe-core/playwright desktop contrast audit', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/visualizer')
 
     const hasDarkInitially = await page.evaluate(() => document.documentElement.classList.contains('dark'))
     expect(hasDarkInitially).toBe(false)
@@ -446,7 +468,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
 
   test('UI-02, UI-03 & Addition 4: Desktop/Mobile overflow, Drawer Escape, Keyboard & AuthModal axe audit', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/visualizer')
 
     const desktopOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth
@@ -457,7 +479,12 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.locator('body').press('ArrowRight')
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
 
-    // Sidebar collapse & live search (Day 27)
+    // Sidebar overlay: hidden by default on desktop, opens cleanly on header menu click
+    const toggleNavDesktop = page.locator('header button[aria-expanded]')
+    await expect(toggleNavDesktop).toHaveAttribute('aria-expanded', 'false')
+    await toggleNavDesktop.click()
+    await expect(toggleNavDesktop).toHaveAttribute('aria-expanded', 'true')
+
     const sidebar = page.locator('aside')
     const sortingToggle = sidebar.getByRole('button', { name: /Sorting/i })
     await sortingToggle.click()
@@ -472,6 +499,8 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(sidebar.getByRole('button', { name: 'Stack', exact: true })).toBeHidden()
     await sidebar.getByRole('button', { name: 'Clear topic search' }).click()
     await expect(topicSearch).toHaveValue('')
+    await page.keyboard.press('Escape')
+    await expect(toggleNavDesktop).toHaveAttribute('aria-expanded', 'false')
 
     // Open AuthModal & run axe-core on dialog in Light Mode
     await page.locator('header').getByRole('button', { name: 'Log in' }).click()
@@ -516,7 +545,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
 
   test('FAIL-01 & FAIL-03: Server down and slow network behavior in browser', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
+    await page.goto('/visualizer')
 
     await page.route('**/api/auth/login', async (route) => {
       await new Promise((r) => setTimeout(r, 800))
@@ -536,5 +565,250 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     // Guest visualizers continue working cleanly after server failure
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+  })
+
+  test('LAND-01: Landing page (/), routes (/visualizer, reload, back), Bubble preview & auth UI', async ({ page }) => {
+    const consoleErrors = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    await expect(page.getByRole('heading', { name: 'See every step of your code.' })).toBeVisible()
+    await expect(
+      page.getByText('Watch sorting, searching, stacks, trees and graphs move one step at a time.')
+    ).toBeVisible()
+    await expect(page.getByText('No account needed to try it.')).toBeVisible()
+    await expect(page.locator('header').getByRole('link', { name: /DSA Visualizer/i })).toBeVisible()
+    await expect(page.locator('header').getByRole('button', { name: 'Log in' })).toBeVisible()
+    await expect(page.locator('header').getByRole('button', { name: 'Sign up' })).toBeVisible()
+
+    // Bubble Sort preview controls: Pause -> Play and Step
+    const preview = page.getByRole('region', { name: 'Interactive Bubble Sort preview' })
+    await expect(preview.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+    await preview.getByRole('button', { name: 'Pause' }).click()
+    await expect(preview.getByRole('button', { name: 'Play' })).toBeVisible()
+    await preview.getByRole('button', { name: 'Step' }).click()
+    await expect(preview.getByText(/Comparing|Swapped|Pass/i)).toBeVisible()
+
+    // Sign up free opens signup modal directly in register mode
+    await page.getByRole('button', { name: 'Sign up free' }).click()
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    // Start visualizing navigates to /visualizer in Guest Mode
+    await page.getByRole('button', { name: 'Start visualizing' }).click()
+    await expect(page).toHaveURL(/\/visualizer$/)
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+
+    // Refresh on /visualizer preserves the visualizer route
+    await page.reload()
+    await expect(page).toHaveURL(/\/visualizer$/)
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+
+    // Clicking logo returns home to /
+    await page.locator('header').getByRole('link', { name: /DSA Visualizer/i }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('heading', { name: 'See every step of your code.' })).toBeVisible()
+
+    // Browser Back button navigates back to /visualizer, then Back again to /
+    await page.goBack()
+    await expect(page).toHaveURL(/\/visualizer$/)
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/$/)
+
+    // Logged-in user on / sees name and hides signup buttons
+    await page.getByRole('button', { name: 'Sign up free' }).click()
+    await page.getByLabel('Name').fill('Sahithya')
+    await page.getByLabel('Email').fill('sahithya@landing.dev')
+    await page.getByLabel('Password', { exact: true }).fill('password123')
+    await page.getByLabel('Confirm Password', { exact: true }).fill('password123')
+    await page.locator('[role="dialog"] button[type="submit"]').click()
+
+    await expect(page.locator('header').getByText('Sahithya')).toBeVisible()
+    await expect(page.locator('header').getByRole('button', { name: 'Log out' })).toBeVisible()
+    await expect(page.locator('header').getByRole('button', { name: 'Sign up' })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Sign up free' })).toBeHidden()
+    expect(consoleErrors).toEqual([])
+  })
+
+  test('LAND-02: Landing page desktop & mobile stacking and @axe-core/playwright Light/Dark contrast', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+
+    const hasDarkInitially = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    expect(hasDarkInitially).toBe(false)
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    )
+    expect(desktopOverflow).toBe(false)
+
+    const axeLightDesktop = await new AxeBuilder({ page }).analyze()
+    expect(axeLightDesktop.violations, JSON.stringify(axeLightDesktop.violations, null, 2)).toEqual([])
+
+    // Dark theme desktop on /
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+    const axeDarkDesktop = await new AxeBuilder({ page }).analyze()
+    expect(axeDarkDesktop.violations, JSON.stringify(axeDarkDesktop.violations, null, 2)).toEqual([])
+
+    // Mobile (375x812) stacking & overflow in Dark and Light themes
+    await page.setViewportSize({ width: 375, height: 812 })
+    const mobileOverflowDark = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    )
+    expect(mobileOverflowDark).toBe(false)
+
+    const heroBox = await page.getByRole('heading', { name: 'See every step of your code.' }).boundingBox()
+    const previewBox = await page.getByRole('region', { name: 'Interactive Bubble Sort preview' }).boundingBox()
+    expect(previewBox.y).toBeGreaterThan(heroBox.y + heroBox.height)
+
+    const axeDarkMobile = await new AxeBuilder({ page }).analyze()
+    expect(axeDarkMobile.violations, JSON.stringify(axeDarkMobile.violations, null, 2)).toEqual([])
+
+    await page.getByRole('button', { name: /Switch to light theme/i }).click()
+    await expect(page.locator('html')).not.toHaveClass(/\bdark\b/)
+    const mobileOverflowLight = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    )
+    expect(mobileOverflowLight).toBe(false)
+
+    const axeLightMobile = await new AxeBuilder({ page }).analyze()
+    expect(axeLightMobile.violations, JSON.stringify(axeLightMobile.violations, null, 2)).toEqual([])
+  })
+
+  test('LAYOUT-01: Bubble Sort 60/40 fit-to-screen at 1366x768, 1536x730, 1920x1080 & overlay sidebar + mobile tabs', async ({ page }) => {
+    await page.goto('/visualizer')
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+
+    for (const vp of [
+      { width: 1366, height: 768 },
+      { width: 1536, height: 730 },
+      { width: 1920, height: 1080 },
+    ]) {
+      await page.setViewportSize(vp)
+      const scrollCheck = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+        scrollH: document.documentElement.scrollHeight,
+        clientH: document.documentElement.clientHeight,
+      }))
+      expect(scrollCheck.scrollW, `${vp.width}x${vp.height} horizontal`).toBeLessThanOrEqual(scrollCheck.clientW)
+      expect(scrollCheck.scrollH, `${vp.width}x${vp.height} vertical`).toBeLessThanOrEqual(scrollCheck.clientH)
+
+      const barsRegion = page.getByRole('img', { name: /Array bars showing/i })
+      const codePanel = page.getByRole('region', { name: 'Implementation code viewer' })
+      const playBtn = page.getByRole('button', { name: 'Play' })
+
+      const barsBox = await barsRegion.boundingBox()
+      const codeBox = await codePanel.boundingBox()
+      const playBox = await playBtn.boundingBox()
+      expect(codeBox.x).toBeGreaterThan(barsBox.x + barsBox.width * 0.8)
+      expect(playBox.y + playBox.height).toBeLessThanOrEqual(vp.height)
+    }
+
+    // Opening overlay sidebar does not resize or shift MainStage
+    await page.setViewportSize({ width: 1366, height: 768 })
+    const mainBefore = await page.locator('main').boundingBox()
+    await page.locator('header button[aria-expanded]').click()
+    await expect(page.locator('aside')).toBeVisible()
+    const mainDuring = await page.locator('main').boundingBox()
+    expect(mainDuring.width).toBeCloseTo(mainBefore.width, 1)
+    expect(mainDuring.x).toBeCloseTo(mainBefore.x, 1)
+
+    // Backdrop click closes overlay sidebar
+    await page.locator('div[aria-hidden="true"]').first().click({ position: { x: 1000, y: 400 } })
+    await expect(page.locator('header button[aria-expanded]')).toHaveAttribute('aria-expanded', 'false')
+
+    // Movable divider between Visual and Code lets user shrink Visual and expand Code
+    const separator = page.getByRole('separator', { name: 'Resize visualization and code panels' })
+    const codeBeforeResize = await page.getByRole('region', { name: 'Implementation code viewer' }).boundingBox()
+    const sepBox = await separator.boundingBox()
+    await page.mouse.move(sepBox.x + sepBox.width / 2, sepBox.y + sepBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(sepBox.x - 160, sepBox.y + sepBox.height / 2, { steps: 6 })
+    await page.mouse.up()
+    const codeAfterResize = await page.getByRole('region', { name: 'Implementation code viewer' }).boundingBox()
+    expect(codeAfterResize.width).toBeGreaterThan(codeBeforeResize.width + 80)
+
+    // Mobile tabs (Visual / Code) switch cleanly
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect(page.getByRole('tab', { name: 'Visual' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: 'Code' }).click()
+    await expect(page.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('region', { name: 'Implementation code viewer' })).toBeVisible()
+  })
+
+  test('LAYOUT-02: Whole-website 60/40 fit-to-screen across categories at 1366x768, 1536x730, 1920x1080 & Light/Dark a11y', async ({ page }) => {
+    const sampleTopics = [
+      'Binary Search',
+      'Stack',
+      'Hash Table',
+      'Binary Search Tree',
+      'Graph (BFS & DFS)',
+      '0/1 Knapsack',
+      'Sudoku Solver',
+    ]
+
+    await page.goto('/visualizer')
+    await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
+
+    for (const topic of sampleTopics) {
+      await page.setViewportSize({ width: 1366, height: 768 })
+      await page.locator('header button[aria-expanded]').click()
+      await page
+        .getByRole('complementary', { name: 'Algorithms and Data Structures' })
+        .getByRole('button', { name: topic, exact: true })
+        .click()
+      await expect(page.getByRole('heading', { name: topic })).toBeVisible()
+      await expect(page.locator('header button[aria-expanded]')).toHaveAttribute('aria-expanded', 'false')
+
+      for (const vp of [
+        { width: 1366, height: 768 },
+        { width: 1536, height: 730 },
+        { width: 1920, height: 1080 },
+      ]) {
+        await page.setViewportSize(vp)
+        const scrollCheck = await page.evaluate(() => ({
+          scrollW: document.documentElement.scrollWidth,
+          clientW: document.documentElement.clientWidth,
+          scrollH: document.documentElement.scrollHeight,
+          clientH: document.documentElement.clientHeight,
+        }))
+        expect(scrollCheck.scrollW, `${topic} @ ${vp.width}x${vp.height} horizontal`).toBeLessThanOrEqual(scrollCheck.clientW)
+        expect(scrollCheck.scrollH, `${topic} @ ${vp.width}x${vp.height} vertical`).toBeLessThanOrEqual(scrollCheck.clientH)
+
+        const stepBtn = page.getByRole('button', { name: 'Step Forward' })
+        const codePanel = page.getByRole('region', { name: 'Implementation code viewer' })
+        const stepBox = await stepBtn.boundingBox()
+        const codeBox = await codePanel.boundingBox()
+        expect(stepBox.y + stepBox.height, `${topic} @ ${vp.width}x${vp.height} playback visible`).toBeLessThanOrEqual(vp.height)
+        expect(codeBox.x, `${topic} @ ${vp.width}x${vp.height} code side-by-side`).toBeGreaterThan(vp.width * 0.45)
+        expect(codeBox.y + codeBox.height, `${topic} @ ${vp.width}x${vp.height} code height`).toBeLessThanOrEqual(vp.height)
+      }
+    }
+
+    // Check popups + Light & Dark contrast accessibility on Graph (BFS & DFS) and Sudoku Solver
+    await page.setViewportSize({ width: 1366, height: 768 })
+    const axeLight = await new AxeBuilder({ page }).analyze()
+    expect(axeLight.violations, JSON.stringify(axeLight.violations, null, 2)).toEqual([])
+
+    await page.getByRole('button', { name: /Info & Complexity/i }).click()
+    await expect(page.getByRole('region', { name: 'Time and Space Complexity' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    await page.getByRole('button', { name: 'Saved Inputs' }).click()
+    await expect(page.getByRole('dialog', { name: 'Saved Inputs' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+    await page.waitForTimeout(250)
+    const axeDark = await new AxeBuilder({ page }).analyze()
+    expect(axeDark.violations, JSON.stringify(axeDark.violations, null, 2)).toEqual([])
   })
 })

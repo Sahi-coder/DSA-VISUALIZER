@@ -4,8 +4,14 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
 import TowerOfHanoiView from './TowerOfHanoiView'
+import VisualizerPopup from './VisualizerPopup'
 
-function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
+function TowerOfHanoiVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [disks, setDisks] = useState(3)
   const [diskInput, setDiskInput] = useState('3')
   const [error, setError] = useState('')
@@ -39,15 +45,16 @@ function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
     if (payload && payload.disks !== undefined) {
       applyDisks(payload.disks)
     }
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900"
       >
-        <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
           <span>Disks (1–{MAX_HANOI_DISKS})</span>
           <input
             type="text"
@@ -55,13 +62,13 @@ function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
             aria-label="Hanoi disk count"
             value={diskInput}
             onChange={(event) => setDiskInput(event.target.value)}
-            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           />
         </label>
 
         <button
           type="submit"
-          className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+          className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
         >
           Generate Moves
         </button>
@@ -72,7 +79,7 @@ function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
               key={count}
               type="button"
               onClick={() => applyDisks(count)}
-              className={`rounded-lg px-2.5 py-1.5 font-mono text-xs font-medium ${
+              className={`rounded-lg px-2.5 py-1 font-mono text-xs font-medium ${
                 disks === count
                   ? 'bg-teal-700 text-white dark:bg-teal-700'
                   : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -97,6 +104,7 @@ function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -109,12 +117,16 @@ function TowerOfHanoiVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="tower-of-hanoi"
-        currentPayload={{ disks }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="tower-of-hanoi"
+            currentPayload={{ disks }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }

@@ -50,45 +50,45 @@ function DijkstraView({
   const targetCost = current.dist?.[targetNode]
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+    <div className="flex min-h-[210px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {current.description || 'Step through Dijkstra to inspect shortest-path relaxation.'}
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
           {pathNodes.length > 0 && (
-            <span className="rounded-md bg-teal-100 px-2.5 py-1 font-mono text-xs font-semibold text-teal-900 dark:bg-teal-900/60 dark:text-teal-200">
+            <span className="rounded-md bg-teal-100 px-2 py-0.5 font-mono text-xs font-semibold text-teal-900 dark:bg-teal-900/60 dark:text-teal-200">
               Path: {pathNodes.join(' -> ')} (cost {formatDist(targetCost)})
             </span>
           )}
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             Step {stepIndex + 1} / {Math.max(1, totalSteps)}
           </span>
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
           Settled / Shortest Path
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-amber-700 bg-amber-100 dark:border-amber-400 dark:bg-amber-900/70" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-amber-700 bg-amber-100 dark:border-amber-400 dark:bg-amber-900/70" />
           Current / Relaxing Edge
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border-2 border-sky-700 bg-sky-100 dark:border-sky-400 dark:bg-sky-900/70" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-sky-700 bg-sky-100 dark:border-sky-400 dark:bg-sky-900/70" />
           In Frontier Queue
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex min-h-[140px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
         <svg
           viewBox="0 0 640 290"
           role="img"
           aria-label="Weighted graph visualization for Dijkstra shortest path"
-          className="mx-auto h-auto w-full max-w-2xl"
+          className="mx-auto h-full max-h-[240px] w-full max-w-2xl lg:max-h-full"
         >
           {edges.map(([u, v, w]) => {
             const p1 = nodeMap.get(u)

@@ -9,18 +9,18 @@ function TreeTraversalsView({ step = null, stepIndex = 0, totalSteps = 1 }) {
   const isBfs = step.mode === 'levelorder'
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+    <div className="flex min-h-[220px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {step.description}
         </p>
 
-        <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
           Nodes: {layout.nodes.length} | Step {stepIndex + 1} / {Math.max(1, totalSteps)}
         </span>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full border-2 border-amber-700 bg-amber-100 dark:border-amber-400 dark:bg-amber-900/70" />
           Active Node
@@ -35,7 +35,7 @@ function TreeTraversalsView({ step = null, stepIndex = 0, totalSteps = 1 }) {
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex min-h-[150px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
         {layout.nodes.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-400">
             Empty binary tree.
@@ -45,7 +45,7 @@ function TreeTraversalsView({ step = null, stepIndex = 0, totalSteps = 1 }) {
             viewBox={`0 0 720 ${layout.height}`}
             role="img"
             aria-label="Binary tree traversal visualization"
-            className="mx-auto h-auto w-full max-w-3xl"
+            className="mx-auto h-full max-h-[260px] w-full max-w-3xl lg:max-h-full"
           >
             {layout.edges.map((edge) => (
               <line
@@ -106,7 +106,7 @@ function TreeTraversalsView({ step = null, stepIndex = 0, totalSteps = 1 }) {
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="mt-2.5 grid shrink-0 grid-cols-1 gap-2.5 lg:grid-cols-2">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {isBfs ? 'BFS Queue (Front → Back)' : 'Recursion Call Stack (Bottom → Top)'}

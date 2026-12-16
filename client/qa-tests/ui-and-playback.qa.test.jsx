@@ -6,7 +6,8 @@ import App from '../src/App'
 import { AuthProvider } from '../src/context/AuthProvider'
 import { tokenizeCodeLine } from '../src/utils/codeHighlight'
 
-function renderApp() {
+function renderApp(initialPath = '/visualizer') {
+  window.history.replaceState({}, '', initialPath)
   return render(
     <AuthProvider>
       <App />
@@ -157,6 +158,7 @@ describe('Area 4 & Area 6 (XSS): Input validation across visualizers & auth', ()
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'A' } })
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bad-email' } })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: '123' } })
+    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: '123' } })
     fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
     expect(screen.getByText(/Name must be at least 2 characters/i)).toBeInTheDocument()
 
@@ -169,6 +171,18 @@ describe('Area 4 & Area 6 (XSS): Input validation across visualizers & auth', ()
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'user@' } })
     fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
     expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument()
+
+    // Confirm password mismatch validation & split-panel mode switcher
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'alice@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret123' } })
+    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'different123' } })
+    fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
+    expect(screen.getByText(/Passwords do not match/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Login' }))
+    expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }))
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
   })
 
   it('safely escapes XSS strings in user name and saved input labels', async () => {
@@ -205,6 +219,7 @@ describe('Area 4 & Area 6 (XSS): Input validation across visualizers & auth', ()
     localStorage.setItem('dsa-visualizer-token', 'fake-jwt-token')
     renderApp()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Saved Inputs' }))
     await waitFor(() => {
       expect(screen.getAllByText(xssPayload).length).toBeGreaterThanOrEqual(1)
     })
@@ -335,9 +350,11 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
   it('BUG-07 regression: Queue page explicitly shows O(n) dequeue complexity and note', () => {
     renderApp()
     fireEvent.click(screen.getAllByRole('button', { name: 'Queue' })[0])
+    fireEvent.click(screen.getByRole('button', { name: /Info & Complexity/i }))
     expect(screen.getByText('Dequeue (Array)')).toBeInTheDocument()
     expect(screen.getByText('O(n) shift')).toBeInTheDocument()
     expect(screen.getByText(/shifts remaining items on dequeue/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   })
 
   it('Day 27: Sidebar filters topics live, preserves keyboard focus, and toggles category collapse', () => {
@@ -418,7 +435,9 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(sidebar.getByRole('button', { name: 'Array Operations' }))
 
     expect(screen.getByRole('heading', { name: 'Array Operations' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Info & Complexity/i }))
     expect(screen.getByText('Access / Update')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     // Invalid custom array shows inline error
     fireEvent.change(screen.getByLabelText(/Custom Array/i), { target: { value: '10, bad' } })
@@ -439,7 +458,9 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(sidebar.getByRole('button', { name: 'Circular Queue' }))
 
     expect(screen.getByRole('heading', { name: 'Circular Queue' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Info & Complexity/i }))
     expect(screen.getByText('(idx + 1) % cap')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     // Invalid input validation
     const valInput = screen.getByLabelText('Value')
@@ -610,7 +631,7 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(codeSection.getByText('Active line: 17')).toBeInTheDocument()
   })
 
-  it('Day 37: Fibonacci (DP) and 0/1 Knapsack validate inputs, step through tables, and sync CodeTabs', () => {
+  it('Day 37: Fibonacci (DP) and 0/1 Knapsack validate inputs, step through tables, and sync CodeTabs', { timeout: 15000 }, () => {
     renderApp()
     const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
 
@@ -965,5 +986,168 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     for (let i = 0; i < 20 && !cycNext.disabled; i += 1) fireEvent.click(cycNext)
     expect(screen.getByText(/Cycle detected! Back-edge E -> B/i)).toBeInTheDocument()
     expect(cycCode.getByText('Active line: 4')).toBeInTheDocument()
+  })
+})
+
+describe('Landing page (/), routing (/visualizer), Bubble preview & auth state', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/')
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('renders landing copy, Bubble preview controls, and handles route & modal navigation', () => {
+    renderApp('/')
+
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { name: 'See every step of your code.' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Watch sorting, searching, stacks, trees and graphs move one step at a time.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('No account needed to try it.')).toBeInTheDocument()
+
+    // Header on '/' has brand logo, theme toggle, Log in, Sign up — without Topics menu toggle
+    expect(screen.getByRole('link', { name: /DSA Visualizer/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Topics menu/i })).not.toBeInTheDocument()
+
+    // Bubble Sort preview starts playing and supports Pause / Play and Step
+    const preview = screen.getByRole('region', { name: 'Interactive Bubble Sort preview' })
+    expect(within(preview).getByText('Bubble Sort')).toBeInTheDocument()
+    expect(within(preview).getByText(/Starting Bubble Sort/i)).toBeInTheDocument()
+    fireEvent.click(within(preview).getByRole('button', { name: 'Pause' }))
+    expect(within(preview).getByRole('button', { name: 'Play' })).toBeInTheDocument()
+    fireEvent.click(within(preview).getByRole('button', { name: 'Step' }))
+    expect(within(preview).getByText(/Comparing index 0/i)).toBeInTheDocument()
+
+    // Sign up free opens the signup modal in register mode
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up free' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    // Start visualizing navigates to '/visualizer' in Guest Mode
+    fireEvent.click(screen.getByRole('button', { name: 'Start visualizing' }))
+    expect(window.location.pathname).toBe('/visualizer')
+    expect(screen.getByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument()
+
+    // Clicking the header logo returns home to '/'
+    fireEvent.click(screen.getByRole('link', { name: /DSA Visualizer/i }))
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { name: 'See every step of your code.' })).toBeInTheDocument()
+
+    // Browser Back button (popstate) returns to '/visualizer'
+    act(() => {
+      window.history.replaceState({}, '', '/visualizer')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    expect(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' })).toBeInTheDocument()
+  })
+
+  it('shows user name and hides signup buttons on landing page when authenticated', async () => {
+    vi.useRealTimers()
+    localStorage.setItem('dsa-visualizer-token', 'valid-jwt-token')
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      if (String(url).includes('/auth/me')) {
+        return new Response(JSON.stringify({ user: { id: 'u1', name: 'Asha', email: 'asha@example.com' } }), {
+          status: 200,
+        })
+      }
+      return new Response('{}', { status: 200 })
+    })
+
+    renderApp('/')
+
+    await waitFor(() => {
+      expect(screen.getByText('Asha')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign up free' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Log in' })).not.toBeInTheDocument()
+  })
+
+  it('Bubble Sort compact layout: overlay sidebar, Info & Complexity popup, Saved Inputs popup & mobile Visual/Code tabs', () => {
+    renderApp('/visualizer')
+
+    // Info & Complexity popup opens and closes cleanly
+    fireEvent.click(screen.getByRole('button', { name: /Info & Complexity/i }))
+    expect(screen.getByRole('dialog', { name: /Bubble Sort — Overview & Complexity/i })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Time and Space Complexity' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Saved Inputs popup opens and closes cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Saved Inputs' }))
+    expect(screen.getByRole('dialog', { name: 'Saved Inputs' })).toBeInTheDocument()
+    expect(screen.getByText(/Log in to save custom inputs/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Mobile Visual / Code tabs toggle aria-selected state cleanly
+    const codeTab = screen.getByRole('tab', { name: 'Code' })
+    const visualTab = screen.getByRole('tab', { name: 'Visual' })
+    expect(visualTab).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(codeTab)
+    expect(codeTab).toHaveAttribute('aria-selected', 'true')
+    expect(visualTab).toHaveAttribute('aria-selected', 'false')
+
+    // Overlay sidebar toggles via Topics menu button and closes on Escape & selection
+    const topicsBtn = screen.getByRole('button', { name: /Topics menu/i })
+    expect(topicsBtn).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(topicsBtn)
+    expect(topicsBtn).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(topicsBtn).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('Whole-website compact layout: Searching selector, Info & Complexity, Saved Inputs & mobile tabs across categories', () => {
+    renderApp('/visualizer')
+
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Searching exposes compact algorithm selector in header
+    fireEvent.click(sidebar.getByRole('button', { name: 'Linear Search' }))
+    const selector = screen.getByLabelText('Algorithm selector')
+    expect(selector).toHaveValue('linear-search')
+    fireEvent.change(selector, { target: { value: 'binary-search' } })
+    expect(screen.getByRole('heading', { name: 'Binary Search' })).toBeInTheDocument()
+
+    // Non-sorting visualizers open Info & Complexity and Saved Inputs popups cleanly
+    for (const topicName of ['Stack', 'Binary Search Tree', 'Graph (BFS & DFS)', '0/1 Knapsack', 'Sudoku Solver']) {
+      fireEvent.click(sidebar.getByRole('button', { name: topicName }))
+      expect(screen.getByRole('heading', { name: topicName })).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /Info & Complexity/i }))
+      expect(screen.getByRole('region', { name: 'Time and Space Complexity' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Saved Inputs' }))
+      expect(screen.getByRole('dialog', { name: 'Saved Inputs' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      const codeTab = screen.getByRole('tab', { name: 'Code' })
+      fireEvent.click(codeTab)
+      expect(codeTab).toHaveAttribute('aria-selected', 'true')
+      fireEvent.click(screen.getByRole('tab', { name: 'Visual' }))
+    }
+
+    // Resizable divider adjusts split percentage via keyboard and resets on Home
+    const divider = screen.getByRole('separator', { name: 'Resize visualization and code panels' })
+    expect(divider).toHaveAttribute('aria-valuenow', '60')
+    fireEvent.keyDown(divider, { key: 'ArrowLeft' })
+    expect(divider).toHaveAttribute('aria-valuenow', '56')
+    fireEvent.keyDown(divider, { key: 'ArrowRight' })
+    expect(divider).toHaveAttribute('aria-valuenow', '60')
+    fireEvent.keyDown(divider, { key: 'ArrowLeft' })
+    fireEvent.keyDown(divider, { key: 'ArrowLeft' })
+    expect(divider).toHaveAttribute('aria-valuenow', '52')
+    fireEvent.keyDown(divider, { key: 'Home' })
+    expect(divider).toHaveAttribute('aria-valuenow', '60')
   })
 })

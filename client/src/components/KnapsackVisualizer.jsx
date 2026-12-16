@@ -9,8 +9,14 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import KnapsackView from './KnapsackView'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
+import VisualizerPopup from './VisualizerPopup'
 
-function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
+function KnapsackVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [presetId, setPresetId] = useState('classic')
   const [items, setItems] = useState(() =>
     KNAPSACK_PRESETS.classic.items.map((item) => ({ ...item }))
@@ -105,18 +111,19 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
       )
       setError('')
     }
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="shrink-0 space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Preset</span>
             <select
               value={presetId}
               onChange={(event) => handlePresetChange(event.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {Object.values(KNAPSACK_PRESETS).map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -126,8 +133,8 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
             </select>
           </label>
 
-          <form onSubmit={handleApplyCapacity} className="flex items-center gap-2">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <form onSubmit={handleApplyCapacity} className="flex items-center gap-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
               <span>Capacity W (0–{MAX_KNAPSACK_CAPACITY})</span>
               <input
                 type="text"
@@ -135,12 +142,12 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
                 aria-label="Knapsack capacity"
                 value={capacityInput}
                 onChange={(event) => setCapacityInput(event.target.value)}
-                className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
             </label>
             <button
               type="submit"
-              className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+              className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
             >
               Set Capacity
             </button>
@@ -149,7 +156,7 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={() => handlePresetChange(presetId)}
-            className="ml-auto rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ml-auto rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Reset Preset
           </button>
@@ -157,9 +164,9 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
 
         <form
           onSubmit={handleAddItem}
-          className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800"
+          className="flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-2 dark:border-slate-800"
         >
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Add Item
           </span>
           <input
@@ -168,9 +175,9 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
             placeholder="Name"
-            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           />
-          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Wt</span>
             <input
               type="text"
@@ -178,10 +185,10 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
               aria-label="Item weight"
               value={newWeight}
               onChange={(event) => setNewWeight(event.target.value)}
-              className="w-14 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-12 rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </label>
-          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Val</span>
             <input
               type="text"
@@ -189,24 +196,24 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
               aria-label="Item value"
               value={newValue}
               onChange={(event) => setNewValue(event.target.value)}
-              className="w-14 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-12 rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </label>
           <button
             type="submit"
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Add Item
           </button>
 
-          <div className="flex flex-wrap items-center gap-1.5 pl-2">
+          <div className="flex flex-wrap items-center gap-1 pl-1">
             {items.map((item, idx) => (
               <button
                 key={`${item.name}-${idx}`}
                 type="button"
                 onClick={() => handleRemoveItem(idx)}
                 title={`Remove ${item.name}`}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-700 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
+                className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-700 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
               >
                 {item.name} ×
               </button>
@@ -228,6 +235,7 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -240,12 +248,16 @@ function KnapsackVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="knapsack-01"
-        currentPayload={{ presetId, capacity, items }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="knapsack-01"
+            currentPayload={{ presetId, capacity, items }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }

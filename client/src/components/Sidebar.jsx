@@ -69,14 +69,14 @@ function Sidebar({
         <div
           onClick={onClose}
           aria-hidden="true"
-          className="fixed inset-0 z-20 bg-slate-900/40 md:hidden"
+          className="fixed inset-x-0 bottom-0 top-12 z-40 bg-slate-900/40"
         />
       )}
 
       <aside
         aria-label="Algorithms and Data Structures"
-        className={`fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-transform duration-150 md:visible md:static md:top-0 md:block md:translate-x-0 dark:border-slate-800 dark:bg-slate-900 ${
-          isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
+        className={`fixed inset-y-0 left-0 top-12 z-50 w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-transform duration-150 dark:border-slate-800 dark:bg-slate-900 ${
+          isOpen ? 'visible translate-x-0' : 'pointer-events-none invisible -translate-x-full'
         }`}
       >
         {isAuthenticated && (

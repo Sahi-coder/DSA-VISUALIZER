@@ -44,8 +44,8 @@ function GraphSvgView({ nodes, edges, adjacency, step, stepIndex, totalSteps }) 
   const coordsById = new Map(nodes.map((node) => [node.id, node]))
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {step.description}
         </p>
@@ -57,22 +57,22 @@ function GraphSvgView({ nodes, edges, adjacency, step, stepIndex, totalSteps }) 
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
+      <div className="flex min-h-[210px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
           {LEGEND_ITEMS.map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded-sm ${item.colorClass}`} />
+              <span className={`inline-block h-2.5 w-2.5 rounded-sm ${item.colorClass}`} />
               <span>{item.label}</span>
             </div>
           ))}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex min-h-[140px] flex-1 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
           <svg
             viewBox="0 0 640 290"
             role="img"
             aria-label="Graph traversal visualization"
-            className="h-auto w-full"
+            className="h-full max-h-[240px] w-full lg:max-h-full"
           >
             {edges.map(([u, v]) => {
               const from = coordsById.get(u)
@@ -122,7 +122,7 @@ function GraphSvgView({ nodes, edges, adjacency, step, stepIndex, totalSteps }) 
           </svg>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2.5 grid shrink-0 gap-2.5 sm:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Live {step.frontierLabel} ({step.frontierLabel === 'Queue' ? 'Front -> Rear' : 'Bottom -> Top'})

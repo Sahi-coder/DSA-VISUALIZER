@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { CODE_TOKEN_CLASSES, tokenizeCodeLine } from '../utils/codeHighlight'
 
 const LANGUAGES = [
@@ -29,9 +29,11 @@ function CodeTabs({
   snippets,
   activeCodeLine = null,
   title = 'Code Reference (C++ / Java / Python)',
+  fillHeight = false,
 }) {
   const [activeLang, setActiveLang] = useState('cpp')
   const [copied, setCopied] = useState(false)
+  const panelRef = useRef(null)
   const baseId = useId()
 
   useEffect(() => {
@@ -40,29 +42,52 @@ function CodeTabs({
     return () => clearTimeout(timer)
   }, [copied])
 
-  if (!snippets) {
-    return null
-  }
+  const availableLanguages = snippets
+    ? LANGUAGES.filter(
+        (lang) => typeof snippets[lang.id] === 'string' && snippets[lang.id].trim().length > 0
+      )
+    : []
 
-  const availableLanguages = LANGUAGES.filter(
-    (lang) => typeof snippets[lang.id] === 'string' && snippets[lang.id].trim().length > 0
-  )
+  const currentLang =
+    availableLanguages.length > 0
+      ? availableLanguages.some((l) => l.id === activeLang)
+        ? activeLang
+        : availableLanguages[0].id
+      : null
 
-  if (availableLanguages.length === 0) {
-    return null
-  }
-
-  const currentLang = availableLanguages.some((l) => l.id === activeLang)
-    ? activeLang
-    : availableLanguages[0].id
-
-  const code = snippets[currentLang].trimEnd()
-  const lines = code.split('\n')
-  const activeLineSet = resolveActiveLines(activeCodeLine, currentLang)
+  const activeLineSet = currentLang ? resolveActiveLines(activeCodeLine, currentLang) : new Set()
   const activeLineLabel =
     activeLineSet.size > 0
       ? `Active line: ${Array.from(activeLineSet).sort((a, b) => a - b).join(', ')}`
       : null
+
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel || !activeLineLabel) return
+    const activeEl = panel.querySelector('[data-active-line="true"]')
+    if (!activeEl) return
+
+    const elTop = activeEl.offsetTop
+    const elBottom = elTop + activeEl.offsetHeight
+    const viewTop = panel.scrollTop
+    const viewBottom = viewTop + panel.clientHeight
+
+    if (elTop < viewTop + 24 || elBottom > viewBottom - 24) {
+      const targetTop = Math.max(0, elTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2)
+      if (typeof panel.scrollTo === 'function') {
+        panel.scrollTo({ top: targetTop, behavior: 'smooth' })
+      } else {
+        panel.scrollTop = targetTop
+      }
+    }
+  }, [activeLineLabel, currentLang])
+
+  if (!snippets || availableLanguages.length === 0 || !currentLang) {
+    return null
+  }
+
+  const code = snippets[currentLang].trimEnd()
+  const lines = code.split('\n')
 
   async function handleCopy() {
     try {
@@ -90,7 +115,9 @@ function CodeTabs({
   return (
     <section
       aria-label="Implementation code viewer"
-      className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      className={`rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${
+        fillHeight ? 'flex h-full min-h-0 flex-col p-3' : 'p-4'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -148,6 +175,7 @@ function CodeTabs({
       </span>
 
       <div
+        ref={panelRef}
         id={`${baseId}-panel-${currentLang}`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${currentLang}`}
@@ -157,7 +185,9 @@ function CodeTabs({
             event.stopPropagation()
           }
         }}
-        className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 py-2 font-mono text-xs leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-sm dark:border-slate-800 dark:bg-slate-950 dark:focus-visible:outline-teal-400"
+        className={`relative mt-2.5 overflow-auto rounded-lg border border-slate-200 bg-slate-50 py-2 font-mono text-xs leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-sm dark:border-slate-800 dark:bg-slate-950 dark:focus-visible:outline-teal-400 ${
+          fillHeight ? 'min-h-[240px] flex-1 lg:min-h-0' : ''
+        }`}
       >
         {lines.map((lineText, idx) => {
           const lineNumber = idx + 1

@@ -31,33 +31,33 @@ function BellmanFordView({
   const activeV = step.activeEdge?.[1]
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+    <div className="flex min-h-[210px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {step.description}
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
           {step.negativeCycleDetected && (
-            <span className="rounded-md bg-rose-100 px-2.5 py-1 font-mono text-xs font-semibold text-rose-900 dark:bg-rose-900/60 dark:text-rose-200">
+            <span className="rounded-md bg-rose-100 px-2 py-0.5 font-mono text-xs font-semibold text-rose-900 dark:bg-rose-900/60 dark:text-rose-200">
               Negative Cycle!
             </span>
           )}
-          <span className="rounded-md bg-amber-100 px-2.5 py-1 font-mono text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+          <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
             Round {step.round} / {Math.max(1, nodes.length - 1)}
           </span>
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             Step {stepIndex + 1} / {Math.max(1, totalSteps)}
           </span>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex min-h-[140px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
         <svg
           viewBox="0 0 640 280"
           role="img"
           aria-label="Directed weighted graph for Bellman-Ford shortest path"
-          className="mx-auto h-auto w-full max-w-2xl"
+          className="mx-auto h-full max-h-[240px] w-full max-w-2xl lg:max-h-full"
         >
           <defs>
             <marker

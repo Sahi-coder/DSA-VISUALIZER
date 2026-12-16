@@ -41,9 +41,9 @@ function BstSvgView({ step, stepIndex, totalSteps }) {
   const layout = computeTreeLayout(step.root, 720, 74)
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+        className={`flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
           isError
             ? 'border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/50'
             : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
@@ -67,19 +67,19 @@ function BstSvgView({ step, stepIndex, totalSteps }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
+      <div className="flex min-h-[210px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
           {LEGEND_ITEMS.map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded-sm ${item.colorClass}`} />
+              <span className={`inline-block h-2.5 w-2.5 rounded-sm ${item.colorClass}`} />
               <span>{item.label}</span>
             </div>
           ))}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex min-h-[150px] flex-1 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-950">
           {layout.nodes.length === 0 ? (
-            <div className="flex h-52 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex h-44 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
               Tree is empty — insert a number to build the BST.
             </div>
           ) : (
@@ -87,7 +87,7 @@ function BstSvgView({ step, stepIndex, totalSteps }) {
               viewBox={`0 0 720 ${layout.height}`}
               role="img"
               aria-label="Binary Search Tree visualization"
-              className="h-auto w-full"
+              className="h-full max-h-[260px] w-full lg:max-h-full"
             >
               {layout.edges.map((edge) => (
                 <line

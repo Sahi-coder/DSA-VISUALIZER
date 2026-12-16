@@ -9,6 +9,7 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
 import SudokuView from './SudokuView'
+import VisualizerPopup from './VisualizerPopup'
 
 function formatGridText(board) {
   return board.map((row) => row.join(' ')).join('; ')
@@ -37,7 +38,12 @@ function parseGridText(rawText) {
   return { board: parsed, error: '' }
 }
 
-function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
+function SudokuVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [presetId, setPresetId] = useState('mini4')
   const [board, setBoard] = useState(() => cloneGrid(SUDOKU_PRESETS.mini4.board))
   const [gridText, setGridText] = useState(() => formatGridText(SUDOKU_PRESETS.mini4.board))
@@ -78,18 +84,19 @@ function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
     setBoard(nextBoard)
     setGridText(formatGridText(nextBoard))
     setError('')
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="shrink-0 space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Preset</span>
             <select
               value={presetId}
               onChange={(event) => handlePresetChange(event.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {Object.values(SUDOKU_PRESETS).map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -102,7 +109,7 @@ function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
           <button
             type="button"
             onClick={() => handlePresetChange(presetId)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Reset Puzzle
           </button>
@@ -110,22 +117,22 @@ function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
 
         <form
           onSubmit={handleApplyGrid}
-          className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800"
+          className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2 dark:border-slate-800"
         >
-          <label className="flex min-w-[240px] flex-1 items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex min-w-[200px] flex-1 items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span className="shrink-0">Custom Grid (0 = blank)</span>
             <input
               type="text"
               aria-label="Sudoku grid input"
               value={gridText}
               onChange={(event) => setGridText(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </label>
 
           <button
             type="submit"
-            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+            className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
           >
             Load Grid
           </button>
@@ -145,6 +152,7 @@ function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -157,12 +165,16 @@ function SudokuVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="sudoku-solver"
-        currentPayload={{ presetId, board }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="sudoku-solver"
+            currentPayload={{ presetId, board }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
 import TreeTraversalsView from './TreeTraversalsView'
+import VisualizerPopup from './VisualizerPopup'
 
 const TRAVERSAL_MODES = [
   { id: 'preorder', label: 'Preorder (N-L-R)' },
@@ -42,7 +43,12 @@ function parseTreeTokens(rawText) {
   return buildBinaryTreeFromLevelOrder(tokens)
 }
 
-function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
+function TreeTraversalsVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [presetId, setPresetId] = useState('balanced')
   const [treeInput, setTreeInput] = useState(TREE_PRESETS.balanced.input)
   const [root, setRoot] = useState(
@@ -93,13 +99,14 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
         setError('')
       }
     }
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="shrink-0 space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {TRAVERSAL_MODES.map((item) => {
               const active = mode === item.id
               return (
@@ -108,7 +115,7 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
                   type="button"
                   onClick={() => setMode(item.id)}
                   aria-pressed={active}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium sm:text-sm ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                     active
                       ? 'bg-teal-700 text-white dark:bg-teal-700'
                       : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -120,12 +127,12 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
             })}
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span>Preset</span>
             <select
               value={presetId}
               onChange={(event) => handlePresetChange(event.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {Object.values(TREE_PRESETS).map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -138,9 +145,9 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
 
         <form
           onSubmit={handleBuildTree}
-          className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800"
+          className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2 dark:border-slate-800"
         >
-          <label className="flex min-w-[220px] flex-1 items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex min-w-[200px] flex-1 items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <span className="shrink-0">Level-Order Nodes</span>
             <input
               type="text"
@@ -148,13 +155,13 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
               value={treeInput}
               onChange={(event) => setTreeInput(event.target.value)}
               placeholder="e.g. 10, 20, 30, null, 50"
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </label>
 
           <button
             type="submit"
-            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+            className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
           >
             Build Tree
           </button>
@@ -174,6 +181,7 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -186,12 +194,16 @@ function TreeTraversalsVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="tree-traversals"
-        currentPayload={{ treeInput, mode }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="tree-traversals"
+            currentPayload={{ treeInput, mode }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }

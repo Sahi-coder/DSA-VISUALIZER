@@ -43,9 +43,9 @@ function ArrayView({ step, stepIndex, totalSteps }) {
   const isError = step.highlightRole === 'error'
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+        className={`flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
           isError
             ? 'border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/50'
             : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
@@ -74,17 +74,17 @@ function ArrayView({ step, stepIndex, totalSteps }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-5 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
+      <div className="flex min-h-[180px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
           {LEGEND_ITEMS.map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded-sm ${item.colorClass}`} />
+              <span className={`inline-block h-2.5 w-2.5 rounded-sm ${item.colorClass}`} />
               <span>{item.label}</span>
             </div>
           ))}
         </div>
 
-        <div className="flex min-h-28 flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex min-h-28 flex-1 flex-wrap content-center items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
           {items.length === 0 ? (
             <div className="flex w-full items-center justify-center py-4 text-sm text-slate-500 dark:text-slate-400">
               Array is empty

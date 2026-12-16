@@ -6,38 +6,38 @@ function RatInMazeView({ step = null, stepIndex = 0, totalSteps = 1, onToggleCel
   const deadSet = new Set((deadEnds ?? []).map(([r, c]) => `${r},${c}`))
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+    <div className="flex min-h-[200px] flex-1 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {step.description}
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-amber-100 px-2.5 py-1 font-mono text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+          <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
             Backtracks: {backtracks ?? 0}
           </span>
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             Step {stepIndex + 1} / {Math.max(1, totalSteps)}
           </span>
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
+          <span className="h-2.5 w-2.5 rounded border-2 border-teal-700 bg-teal-100 dark:border-teal-400 dark:bg-teal-900/70" />
           Rat / Active Path
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border-2 border-rose-700 bg-rose-100 dark:border-rose-400 dark:bg-rose-900/70" />
+          <span className="h-2.5 w-2.5 rounded border-2 border-rose-700 bg-rose-100 dark:border-rose-400 dark:bg-rose-900/70" />
           Backtracked Dead End
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-slate-700 dark:bg-slate-600" />
+          <span className="h-2.5 w-2.5 rounded bg-slate-700 dark:bg-slate-600" />
           Wall (click inner cells to toggle)
         </span>
       </div>
 
-      <div className="flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex flex-1 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
         {n === 0 ? (
           <p className="text-sm text-slate-600 dark:text-slate-400">No maze to display.</p>
         ) : (
@@ -45,7 +45,7 @@ function RatInMazeView({ step = null, stepIndex = 0, totalSteps = 1, onToggleCel
             role="grid"
             aria-label={`${n} by ${n} maze grid`}
             style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-            className="grid w-full max-w-xs gap-1.5 rounded-lg border border-slate-300 bg-slate-200 p-2 dark:border-slate-700 dark:bg-slate-800"
+            className="grid w-full max-w-[300px] gap-1.5 rounded-lg border border-slate-300 bg-slate-200 p-2 dark:border-slate-700 dark:bg-slate-800"
           >
             {grid.map((row, r) =>
               row.map((open, c) => {

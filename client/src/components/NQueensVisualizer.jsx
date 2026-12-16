@@ -8,8 +8,14 @@ import { useStepPlayer } from '../hooks/useStepPlayer'
 import NQueensView from './NQueensView'
 import PlaybackControls from './PlaybackControls'
 import SavedInputsPanel from './SavedInputsPanel'
+import VisualizerPopup from './VisualizerPopup'
 
-function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
+function NQueensVisualizer({
+  onOpenAuth,
+  onCodeLineChange,
+  savedInputsOpen = false,
+  onCloseSavedInputs,
+}) {
   const [boardSize, setBoardSize] = useState(4)
   const [sizeInput, setSizeInput] = useState('4')
   const [error, setError] = useState('')
@@ -48,15 +54,16 @@ function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
     if (payload && payload.n !== undefined) {
       applyN(payload.n)
     }
+    onCloseSavedInputs?.()
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900"
       >
-        <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
           <span>Board Size N ({MIN_QUEENS_N}–{MAX_QUEENS_N})</span>
           <input
             type="text"
@@ -64,13 +71,13 @@ function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
             aria-label="N-Queens board size"
             value={sizeInput}
             onChange={(event) => setSizeInput(event.target.value)}
-            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           />
         </label>
 
         <button
           type="submit"
-          className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+          className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
         >
           Solve N-Queens
         </button>
@@ -81,7 +88,7 @@ function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
               key={val}
               type="button"
               onClick={() => applyN(val)}
-              className={`rounded-lg px-2.5 py-1.5 font-mono text-xs font-medium ${
+              className={`rounded-lg px-2.5 py-1 font-mono text-xs font-medium ${
                 boardSize === val
                   ? 'bg-teal-700 text-white dark:bg-teal-700'
                   : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -106,6 +113,7 @@ function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
       />
 
       <PlaybackControls
+        compact
         isPlaying={player.isPlaying}
         isAtStart={player.isAtStart}
         isAtEnd={player.isAtEnd}
@@ -118,12 +126,16 @@ function NQueensVisualizer({ onOpenAuth, onCodeLineChange }) {
         onSpeedChange={player.setSpeed}
       />
 
-      <SavedInputsPanel
-        algorithmId="n-queens"
-        currentPayload={{ n: boardSize }}
-        onLoadPayload={handleLoadSaved}
-        onOpenAuth={onOpenAuth}
-      />
+      {savedInputsOpen && (
+        <VisualizerPopup title="Saved Inputs" onClose={() => onCloseSavedInputs?.()}>
+          <SavedInputsPanel
+            algorithmId="n-queens"
+            currentPayload={{ n: boardSize }}
+            onLoadPayload={handleLoadSaved}
+            onOpenAuth={onOpenAuth}
+          />
+        </VisualizerPopup>
+      )}
     </div>
   )
 }
