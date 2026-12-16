@@ -1,6 +1,15 @@
 import { ARRAY_OPS_SNIPPETS } from './arrayOps.js'
 import { CIRCULAR_QUEUE_SNIPPETS } from './circularQueue.js'
 import {
+  LINKED_LIST_SNIPPETS,
+  QUEUE_SNIPPETS,
+  STACK_SNIPPETS,
+} from './linear.js'
+import {
+  BINARY_SEARCH_SNIPPETS,
+  LINEAR_SEARCH_SNIPPETS,
+} from './searching.js'
+import {
   BUBBLE_SORT_SNIPPETS,
   INSERTION_SORT_SNIPPETS,
   MERGE_SORT_SNIPPETS,
@@ -10,12 +19,17 @@ import {
 
 export {
   ARRAY_OPS_SNIPPETS,
+  BINARY_SEARCH_SNIPPETS,
   BUBBLE_SORT_SNIPPETS,
   CIRCULAR_QUEUE_SNIPPETS,
   INSERTION_SORT_SNIPPETS,
+  LINEAR_SEARCH_SNIPPETS,
+  LINKED_LIST_SNIPPETS,
   MERGE_SORT_SNIPPETS,
+  QUEUE_SNIPPETS,
   QUICK_SORT_SNIPPETS,
   SELECTION_SORT_SNIPPETS,
+  STACK_SNIPPETS,
 }
 
 const SNIPPETS_BY_ALGORITHM = {
@@ -24,8 +38,13 @@ const SNIPPETS_BY_ALGORITHM = {
   'insertion-sort': INSERTION_SORT_SNIPPETS,
   'merge-sort': MERGE_SORT_SNIPPETS,
   'quick-sort': QUICK_SORT_SNIPPETS,
+  'linear-search': LINEAR_SEARCH_SNIPPETS,
+  'binary-search': BINARY_SEARCH_SNIPPETS,
   'array-operations': ARRAY_OPS_SNIPPETS,
+  stack: STACK_SNIPPETS,
+  queue: QUEUE_SNIPPETS,
   'circular-queue': CIRCULAR_QUEUE_SNIPPETS,
+  'linked-list': LINKED_LIST_SNIPPETS,
 }
 
 export function getCodeSnippets(algorithmId) {

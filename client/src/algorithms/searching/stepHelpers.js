@@ -12,6 +12,7 @@ export function createSearchStep({
   foundIndex = null,
   done = false,
   comparisons = 0,
+  codeLine = null,
   description = '',
 }) {
   return {
@@ -25,6 +26,7 @@ export function createSearchStep({
     foundIndex,
     done,
     comparisons,
+    codeLine,
     description,
   }
 }

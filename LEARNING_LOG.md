@@ -674,3 +674,24 @@
 
 ### Next Step
 - **Day 32 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights to **Linear Search**, **Binary Search**, **Stack**, **Queue**, and **Linked List**.
+
+---
+
+## Day 32: Code Tabs for Searching, Stack, Queue & Linked List
+
+### Work Done
+- Created `client/src/data/codeSnippets/searching.js` (`LINEAR_SEARCH_SNIPPETS`, `BINARY_SEARCH_SNIPPETS`) and `client/src/data/codeSnippets/linear.js` (`STACK_SNIPPETS`, `QUEUE_SNIPPETS`, `LINKED_LIST_SNIPPETS`), and registered all 5 in `client/src/data/codeSnippets/index.js`.
+- Added `codeLine` mappings (`{ cpp, java, python }`) to `linearSearch.js`, `binarySearch.js`, `stack.js`, `queue.js`, and `linkedList.js` (via `searching/stepHelpers.js` and `linear/stepHelpers.js`).
+- Wired `onCodeLineChange` and `<CodeTabs key={\`code-\${algorithm.id}\`} ... />` across `SearchingVisualizer.jsx`, `StackQueueVisualizer.jsx`, `LinkedListVisualizer.jsx`, and `MainStage.jsx`.
+- Compiled and executed all 5 snippets in Java (`javac`/`java` 21.0.11 -> `JAVA_ALL_5_SEARCH_LINEAR_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_ALL_5_SEARCH_LINEAR_PASS`).
+- Added Day 32 RTL assertions in `client/qa-tests/ui-and-playback.qa.test.jsx` (`18/18` passing) and E2E checks in `e2e/fullstack.qa.spec.mjs`.
+
+### Concepts Learned
+- **Unique sibling React keys (`key={\`code-\${algorithm.id}\`}`):** Using `key={algorithm.id}` on both `StackQueueVisualizer` and `CodeTabs` inside the same React Fragment triggered a duplicate-key warning; prefixing `CodeTabs`'s key cleanly separates their identities.
+- **Exact text matching in E2E:** Adding `// O(n) shift` in Queue's snippet meant `getByText('O(n) shift')` matched both `ComplexityCard` and the code viewer; `{ exact: true }` keeps locators unambiguous.
+
+### Problems & Solutions
+- Fixed both the sibling React key warning in `MainStage.jsx` and the strict locator in `e2e/fullstack.qa.spec.mjs`; all `93/93` client unit tests, `18/18` Vitest RTL tests (zero warnings), `0` lint issues (`82` files), Vite build (`909ms`), and `2/2` Playwright suites (`36.1s`) passed.
+
+### Next Step
+- **Day 33 (Phase 12 — Priority 1):** Add verified C++, Java, and Python snippets + synced `codeLine` highlights to **Binary Search Tree (BST)** and **Graph (BFS & DFS)**.

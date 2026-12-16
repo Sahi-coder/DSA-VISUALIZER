@@ -116,7 +116,7 @@ function MainStage({
             />
             <ComplexityCard complexity={algorithm.complexity} />
             <CodeTabs
-              key={algorithm.id}
+              key={`code-${algorithm.id}`}
               snippets={codeSnippets}
               activeCodeLine={activeCodeLine}
             />
@@ -129,8 +129,14 @@ function MainStage({
               algorithmId={algorithm.id}
               onSelectAlgorithm={onSelectAlgorithm}
               onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
             />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 
@@ -142,7 +148,7 @@ function MainStage({
             />
             <ComplexityCard complexity={algorithm.complexity} />
             <CodeTabs
-              key={algorithm.id}
+              key={`code-${algorithm.id}`}
               snippets={codeSnippets}
               activeCodeLine={activeCodeLine}
             />
@@ -155,8 +161,14 @@ function MainStage({
               key={algorithm.id}
               mode={algorithm.id}
               onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
             />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 
@@ -168,7 +180,7 @@ function MainStage({
             />
             <ComplexityCard complexity={algorithm.complexity} />
             <CodeTabs
-              key={algorithm.id}
+              key={`code-${algorithm.id}`}
               snippets={codeSnippets}
               activeCodeLine={activeCodeLine}
             />
@@ -177,8 +189,16 @@ function MainStage({
 
         {isLinkedList && (
           <>
-            <LinkedListVisualizer onOpenAuth={onOpenAuth} />
+            <LinkedListVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 

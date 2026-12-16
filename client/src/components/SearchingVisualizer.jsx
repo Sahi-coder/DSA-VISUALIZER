@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { isSortedAscending } from '../algorithms/searching/stepHelpers'
 import { useStepPlayer } from '../hooks/useStepPlayer'
@@ -35,7 +35,12 @@ function parseArrayInput(rawText) {
   return { values: parsed, error: '' }
 }
 
-function SearchingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
+function SearchingVisualizer({
+  algorithmId,
+  onSelectAlgorithm,
+  onOpenAuth,
+  onCodeLineChange,
+}) {
   const [array, setArray] = useState(DEFAULT_ARRAY)
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '))
   const [target, setTarget] = useState(DEFAULT_TARGET)
@@ -52,6 +57,10 @@ function SearchingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
     [activeAlgorithm, array, target]
   )
   const player = useStepPlayer(steps)
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function handleApplyInputs(event) {
     event.preventDefault()

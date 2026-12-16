@@ -146,6 +146,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Binary Search' }).first().click()
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Array Operations
     await page.getByRole('button', { name: 'Array Operations' }).first().click()
@@ -162,10 +163,11 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
 
     // Queue (BUG-07 O(n) note + Dequeue)
     await page.getByRole('button', { name: 'Queue' }).first().click()
-    await expect(page.getByText('O(n) shift')).toBeVisible()
+    await expect(page.getByText('O(n) shift', { exact: true })).toBeVisible()
     await expect(page.getByText(/shifts remaining items on dequeue/i)).toBeVisible()
     await page.getByRole('button', { name: 'Dequeue' }).click()
     await expect(page.getByText(/Dequeued 12/i)).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
 
     // Circular Queue (Day 30 O(1) wrap-around ring)
     await page.getByRole('button', { name: 'Circular Queue' }).first().click()

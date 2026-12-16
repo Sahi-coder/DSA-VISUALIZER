@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { queueOperationSteps, queueSequenceSteps } from '../algorithms/linear/queue'
 import { stackOperationSteps, stackSequenceSteps } from '../algorithms/linear/stack'
 import { useStepPlayer } from '../hooks/useStepPlayer'
@@ -9,7 +9,7 @@ import StackQueueView from './StackQueueView'
 const INITIAL_ITEMS = [12, 27, 45]
 const MAX_ITEMS = 10
 
-function StackQueueVisualizer({ mode, onOpenAuth }) {
+function StackQueueVisualizer({ mode, onOpenAuth, onCodeLineChange }) {
   const isStack = mode === 'stack'
   const [liveItems, setLiveItems] = useState(INITIAL_ITEMS)
   const [valueInput, setValueInput] = useState('64')
@@ -22,6 +22,10 @@ function StackQueueVisualizer({ mode, onOpenAuth }) {
   )
 
   const player = useStepPlayer(steps, { autoPlay: true })
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function recordOperation(label, opSteps, nextItems) {
     setSteps(opSteps)

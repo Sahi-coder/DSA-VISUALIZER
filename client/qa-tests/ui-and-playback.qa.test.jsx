@@ -478,4 +478,24 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
       expect(codeSection.getByText(/^Active line:/)).toBeInTheDocument()
     }
   })
+
+  it('Day 32: Linear/Binary Search, Stack, Queue, and Linked List render CodeTabs with live codeLine sync', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    for (const [name, signature, actionLabel] of [
+      ['Linear Search', 'int linearSearch(const vector<int>& arr, int target)', 'Step Forward'],
+      ['Binary Search', 'int binarySearch(const vector<int>& arr, int target)', 'Step Forward'],
+      ['Stack', 'class Stack', 'Push'],
+      ['Queue', 'class ArrayQueue', 'Enqueue'],
+      ['Linked List', 'void insertHead(Node*& head, int val)', 'Insert Head'],
+    ]) {
+      fireEvent.click(sidebar.getByRole('button', { name }))
+      const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+      expect(codeSection.getByRole('tabpanel')).toHaveTextContent(signature)
+
+      fireEvent.click(screen.getByRole('button', { name: actionLabel }))
+      expect(codeSection.getByText(/^Active line:/)).toBeInTheDocument()
+    }
+  })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   linkedListOperationSteps,
   linkedListSequenceSteps,
@@ -15,7 +15,7 @@ function toInitialNodes(values) {
   return values.map((value, index) => ({ id: `node-${index + 1}`, value }))
 }
 
-function LinkedListVisualizer({ onOpenAuth }) {
+function LinkedListVisualizer({ onOpenAuth, onCodeLineChange }) {
   const [liveNodes, setLiveNodes] = useState(() => toInitialNodes(INITIAL_VALUES))
   const [valueInput, setValueInput] = useState('45')
   const [error, setError] = useState('')
@@ -25,6 +25,10 @@ function LinkedListVisualizer({ onOpenAuth }) {
   )
 
   const player = useStepPlayer(steps, { autoPlay: true })
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function parseInputValue() {
     const trimmed = valueInput.trim()

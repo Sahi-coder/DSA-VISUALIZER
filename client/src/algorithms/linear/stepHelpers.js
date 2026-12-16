@@ -6,6 +6,7 @@ export function createLinearStep({
   activeIndex = null,
   highlightRole = 'neutral',
   output = null,
+  codeLine = null,
   description = '',
 }) {
   return {
@@ -13,6 +14,7 @@ export function createLinearStep({
     activeIndex,
     highlightRole,
     output,
+    codeLine,
     description,
   }
 }
