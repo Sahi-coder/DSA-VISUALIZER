@@ -159,6 +159,34 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'Required',
         },
       },
+      {
+        id: 'jump-search',
+        name: 'Jump Search',
+        description:
+          'Jumps forward in blocks of floor(sqrt(n)) over a sorted array until overshooting target, then scans linearly inside that block.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(sqrt(n))',
+          worst: 'O(sqrt(n))',
+          space: 'O(1)',
+          requirementLabel: 'Sorted Input',
+          requirement: 'Required',
+        },
+      },
+      {
+        id: 'interpolation-search',
+        name: 'Interpolation Search',
+        description:
+          'Probes the estimated position based on value proportions between low and high, reaching O(log log n) on uniformly distributed sorted data.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(log log n)',
+          worst: 'O(n)',
+          space: 'O(1)',
+          requirementLabel: 'Distribution',
+          requirement: 'Sorted (best uniform)',
+        },
+      },
     ],
   },
   {

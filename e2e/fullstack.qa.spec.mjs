@@ -268,6 +268,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
       await expect(page.getByText(activeLineText)).toBeVisible()
     }
 
+    // Priority 2 Day 5: Jump & Interpolation Search
+    await page.getByRole('button', { name: 'Jump Search' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Jump check at block end/i)).toBeVisible()
+    await expect(page.getByText('Active line: 4, 5')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Interpolation Search' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Probing interpolated index/i)).toBeVisible()
+    await expect(page.getByText('Active line: 5, 6')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

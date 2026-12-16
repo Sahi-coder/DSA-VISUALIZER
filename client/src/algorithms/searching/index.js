@@ -1,4 +1,6 @@
 import { binarySearchSteps } from './binarySearch.js'
+import { interpolationSearchSteps } from './interpolationSearch.js'
+import { jumpSearchSteps } from './jumpSearch.js'
 import { linearSearchSteps } from './linearSearch.js'
 
 export const SEARCHING_ALGORITHMS = {
@@ -11,5 +13,15 @@ export const SEARCHING_ALGORITHMS = {
     label: 'Binary Search',
     requiresSorted: true,
     generateSteps: binarySearchSteps,
+  },
+  'jump-search': {
+    label: 'Jump Search',
+    requiresSorted: true,
+    generateSteps: jumpSearchSteps,
+  },
+  'interpolation-search': {
+    label: 'Interpolation Search',
+    requiresSorted: true,
+    generateSteps: interpolationSearchSteps,
   },
 }

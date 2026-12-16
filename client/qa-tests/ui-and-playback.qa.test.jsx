@@ -772,4 +772,27 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
       expect(codeSection.getByText(item.activeLine)).toBeInTheDocument()
     }
   })
+
+  it('Priority 2 (Jump & Interpolation Search): render sorted search UI, step through probes, and sync CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Jump Search
+    fireEvent.click(sidebar.getByRole('button', { name: 'Jump Search' }))
+    expect(screen.getByRole('heading', { name: 'Jump Search' })).toBeInTheDocument()
+    const jumpCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(jumpCode.getByRole('tabpanel')).toHaveTextContent('int jumpSearch')
+    expect(jumpCode.getByText('Active line: 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(jumpCode.getByText('Active line: 4, 5')).toBeInTheDocument()
+
+    // Interpolation Search
+    fireEvent.click(sidebar.getByRole('button', { name: 'Interpolation Search' }))
+    expect(screen.getByRole('heading', { name: 'Interpolation Search' })).toBeInTheDocument()
+    const interpCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(interpCode.getByRole('tabpanel')).toHaveTextContent('int interpolationSearch')
+    expect(interpCode.getByText('Active line: 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(interpCode.getByText('Active line: 5, 6')).toBeInTheDocument()
+  })
 })
