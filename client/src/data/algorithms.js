@@ -1,0 +1,96 @@
+export const ALGORITHM_CATEGORIES = [
+  {
+    id: 'sorting',
+    label: 'Sorting',
+    items: [
+      {
+        id: 'bubble-sort',
+        name: 'Bubble Sort',
+        description: 'Repeatedly steps through the list, compares adjacent elements, and swaps them if they are out of order.',
+      },
+      {
+        id: 'selection-sort',
+        name: 'Selection Sort',
+        description: 'Finds the smallest remaining element on each pass and places it at the start of the unsorted region.',
+      },
+      {
+        id: 'insertion-sort',
+        name: 'Insertion Sort',
+        description: 'Builds the sorted portion one element at a time by inserting each item into its correct position.',
+      },
+      {
+        id: 'merge-sort',
+        name: 'Merge Sort',
+        description: 'Divides the array into halves, sorts each half recursively, and merges them back together.',
+      },
+      {
+        id: 'quick-sort',
+        name: 'Quick Sort',
+        description: 'Picks a pivot element and partitions the array into elements smaller and larger than the pivot.',
+      },
+    ],
+  },
+  {
+    id: 'searching',
+    label: 'Searching',
+    items: [
+      {
+        id: 'linear-search',
+        name: 'Linear Search',
+        description: 'Checks each element sequentially until the target value is found or the list ends.',
+      },
+      {
+        id: 'binary-search',
+        name: 'Binary Search',
+        description: 'Repeatedly halves a sorted search interval by comparing the middle element to the target.',
+      },
+    ],
+  },
+  {
+    id: 'linear-structures',
+    label: 'Data Structures',
+    items: [
+      {
+        id: 'stack',
+        name: 'Stack',
+        description: 'Last-In, First-Out (LIFO) collection supporting push, pop, and peek operations.',
+      },
+      {
+        id: 'queue',
+        name: 'Queue',
+        description: 'First-In, First-Out (FIFO) collection supporting enqueue, dequeue, and front operations.',
+      },
+      {
+        id: 'linked-list',
+        name: 'Linked List',
+        description: 'Nodes connected sequentially by pointers, supporting head/tail insertion, deletion, and search.',
+      },
+    ],
+  },
+  {
+    id: 'trees-graphs',
+    label: 'Trees & Graphs',
+    items: [
+      {
+        id: 'bst',
+        name: 'Binary Search Tree',
+        description: 'Ordered binary tree where left children are smaller and right children are larger than the parent.',
+      },
+      {
+        id: 'graph-traversal',
+        name: 'Graph (BFS & DFS)',
+        description: 'Explore connected nodes level-by-level with Breadth-First Search or deeply with Depth-First Search.',
+      },
+    ],
+  },
+]
+
+export function findAlgorithmById(id) {
+  for (const category of ALGORITHM_CATEGORIES) {
+    const match = category.items.find((item) => item.id === id)
+    if (match) {
+      return { ...match, categoryLabel: category.label }
+    }
+  }
+  return null
+}
