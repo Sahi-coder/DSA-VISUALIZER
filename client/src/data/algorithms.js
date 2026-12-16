@@ -182,6 +182,34 @@ export const ALGORITHM_CATEGORIES = [
         },
       },
       {
+        id: 'doubly-linked-list',
+        name: 'Doubly Linked List',
+        description:
+          'Bidirectional linked nodes storing prev and next pointers, supporting O(1) head/tail insertion with a tail pointer and reverse traversal.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(n)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Pointers / Node',
+          requirement: 'prev + next',
+        },
+      },
+      {
+        id: 'circular-linked-list',
+        name: 'Circular Linked List',
+        description:
+          'Singly linked ring where tail.next points back to head instead of null, supporting continuous cycle traversal and O(1) ends with a tail pointer.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(n)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Tail Link',
+          requirement: 'tail.next -> head',
+        },
+      },
+      {
         id: 'hash-table',
         name: 'Hash Table',
         description:

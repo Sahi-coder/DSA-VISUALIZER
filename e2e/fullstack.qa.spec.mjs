@@ -238,6 +238,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Enqueue complete: "Patch" \(p=0\)/i)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText('Active line: 6')).toBeVisible()
 
+    // Priority 2 Day 2: Doubly & Circular Linked Lists
+    await page.getByRole('button', { name: 'Doubly Linked List' }).first().click()
+    await page.getByRole('button', { name: 'Insert Tail' }).click()
+    await expect(page.getByText(/Appended 25 at tail in O\(1\)/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Active line: 11, 12')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Circular Linked List' }).first().click()
+    await page.getByRole('button', { name: 'Insert Tail' }).click()
+    await expect(page.getByText(/Inserted 40 as new tail/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Active line: 10, 11')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })

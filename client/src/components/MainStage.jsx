@@ -5,11 +5,13 @@ import { getCodeSnippets } from '../data/codeSnippets'
 import { useAuth } from '../hooks/useAuth'
 import ArrayVisualizer from './ArrayVisualizer'
 import BstVisualizer from './BstVisualizer'
+import CircularLinkedListVisualizer from './CircularLinkedListVisualizer'
 import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import DequeVisualizer from './DequeVisualizer'
 import DijkstraVisualizer from './DijkstraVisualizer'
+import DoublyLinkedListVisualizer from './DoublyLinkedListVisualizer'
 import FibonacciVisualizer from './FibonacciVisualizer'
 import GraphVisualizer from './GraphVisualizer'
 import HashTableVisualizer from './HashTableVisualizer'
@@ -59,6 +61,8 @@ function MainStage({
   const isDeque = algorithm.id === 'deque'
   const isPriorityQueue = algorithm.id === 'priority-queue'
   const isLinkedList = algorithm.id === 'linked-list'
+  const isDoublyLinkedList = algorithm.id === 'doubly-linked-list'
+  const isCircularLinkedList = algorithm.id === 'circular-linked-list'
   const isHashTable = algorithm.id === 'hash-table'
   const isBst = algorithm.id === 'bst'
   const isBinaryHeap = algorithm.id === 'binary-heap'
@@ -339,6 +343,36 @@ function MainStage({
         {isPriorityQueue && (
           <>
             <PriorityQueueVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isDoublyLinkedList && (
+          <>
+            <DoublyLinkedListVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isCircularLinkedList && (
+          <>
+            <CircularLinkedListVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

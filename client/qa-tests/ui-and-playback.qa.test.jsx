@@ -690,4 +690,40 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Enqueued "Patch" \(p=0\)/i)).toBeInTheDocument()
     expect(pqCode.getByText('Active line: 6')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Doubly & Circular Linked Lists): validates input, executes directional/cycle ops, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Doubly Linked List
+    fireEvent.click(sidebar.getByRole('button', { name: 'Doubly Linked List' }))
+    expect(screen.getByRole('heading', { name: 'Doubly Linked List' })).toBeInTheDocument()
+    const dllCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(dllCode.getByRole('tabpanel')).toHaveTextContent('struct DNode')
+
+    const dllInput = screen.getByLabelText('Doubly linked list value')
+    fireEvent.change(dllInput, { target: { value: 'xyz' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert Tail' }))
+    expect(screen.getByText(/Enter a valid integer value/i)).toBeInTheDocument()
+
+    fireEvent.change(dllInput, { target: { value: '45' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Insert Tail' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(screen.getByText(/Appended 45 at tail in O\(1\)/i)).toBeInTheDocument()
+    expect(dllCode.getByText('Active line: 11, 12')).toBeInTheDocument()
+
+    // Circular Linked List
+    fireEvent.click(sidebar.getByRole('button', { name: 'Circular Linked List' }))
+    expect(screen.getByRole('heading', { name: 'Circular Linked List' })).toBeInTheDocument()
+    const cllCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(cllCode.getByRole('tabpanel')).toHaveTextContent('struct CNode')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cycle Walk' }))
+    const cllStepForward = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 6 && !cllStepForward.disabled; i += 1) {
+      fireEvent.click(cllStepForward)
+    }
+    expect(screen.getByText(/Cycle complete: tail\(30\)\.next wrapped back to head\(10\)/i)).toBeInTheDocument()
+    expect(cllCode.getByText('Active line: 21')).toBeInTheDocument()
+  })
 })
