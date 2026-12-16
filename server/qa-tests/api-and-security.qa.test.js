@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { MongoMemoryServer } from 'mongodb-memory-server'
@@ -299,5 +301,17 @@ describe('Areas 5, 6 & 9: Express + Real Mongoose (mongodb-memory-server) API, S
       .set('Authorization', `Bearer ${token}`)
     expect([500, 404]).toContain(res.status)
     expect(res.body.error).toBeTruthy()
+  })
+
+  it('BUG-06 regression: server uses built-in node --watch instead of nodemon', () => {
+    const serverRoot = path.resolve(import.meta.dirname, '..')
+    const pkg = JSON.parse(fs.readFileSync(path.join(serverRoot, 'package.json'), 'utf8'))
+    const lock = JSON.parse(fs.readFileSync(path.join(serverRoot, 'package-lock.json'), 'utf8'))
+
+    expect(pkg.scripts.dev).toContain('node --watch')
+    expect(pkg.scripts.dev).not.toContain('nodemon')
+    expect(pkg.devDependencies?.nodemon).toBeUndefined()
+    expect(pkg.dependencies?.nodemon).toBeUndefined()
+    expect(lock.packages?.['node_modules/nodemon']).toBeUndefined()
   })
 })

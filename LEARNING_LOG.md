@@ -525,3 +525,22 @@
 
 ### Next Step
 - Fix `BUG-06` (`server` `npm audit` moderate advisories in `nodemon`/`minimatch`) + verification, then re-run the full QA suite and update `TEST_REPORT.md`.
+
+---
+
+## Day 25 (Part 2): Fix `BUG-06` — Remove Vulnerable `nodemon` in Favor of `node --watch`
+
+### Work Done
+- Replaced `"dev": "nodemon src/index.js"` with Node's built-in `"dev": "node --watch src/index.js"` in `server/package.json` (on Node `v24.14.0`).
+- Ran `npm --prefix server uninstall nodemon` (removing `25` transitive packages including vulnerable `minimatch`) and updated `server/package-lock.json`.
+- Verified `npm --prefix server audit` reports `found 0 vulnerabilities`.
+- Added a `BUG-06` regression test in `server/qa-tests/api-and-security.qa.test.js` asserting `server/package.json` uses `node --watch` and neither `server/package.json` nor `server/package-lock.json` includes `nodemon`.
+
+### Concepts Learned
+- **Reducing dev-dependency attack surface:** Built-in runtime flags like `node --watch` eliminate entire trees of third-party file-watching/glob dependencies (`nodemon` -> `chokidar`/`minimatch`) while keeping automatic restarts on save.
+
+### Problems & Solutions
+- None; `npm --prefix server test`, Vitest `qa-tests/api-and-security.qa.test.js`, and `npm --prefix server audit` (`0 vulnerabilities`) all passed.
+
+### Next Step
+- **Day 26:** Re-run the full QA suite (Vitest client + server, `node --test` suites, Playwright E2E + `@axe-core/playwright` including Dark Mobile and Dark `AuthModal` scans) and update `TEST_REPORT.md`.
