@@ -10,8 +10,9 @@ import { bfsSteps, dfsSteps } from '../algorithms/graphs/traversal'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import GraphSvgView from './GraphSvgView'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 
-function GraphVisualizer() {
+function GraphVisualizer({ onOpenAuth }) {
   const [presetId, setPresetId] = useState('network')
   const [algorithm, setAlgorithm] = useState('bfs')
   const [edges, setEdges] = useState(() => GRAPH_PRESETS.network.edges)
@@ -62,6 +63,22 @@ function GraphVisualizer() {
 
   function handleResetGraph() {
     setEdges(preset.edges)
+    setEdgeNotice('')
+  }
+
+  function handleLoadSaved(payload) {
+    const nextPreset = GRAPH_PRESETS[payload?.presetId]
+    if (!nextPreset || !Array.isArray(payload?.edges)) return
+    setPresetId(nextPreset.id)
+    setEdges(payload.edges)
+    if (payload.algorithm === 'bfs' || payload.algorithm === 'dfs') {
+      setAlgorithm(payload.algorithm)
+    }
+    if (nextPreset.nodes.some((node) => node.id === payload.startNode)) {
+      setStartNode(payload.startNode)
+    } else {
+      setStartNode(nextPreset.nodes[0].id)
+    }
     setEdgeNotice('')
   }
 
@@ -205,6 +222,13 @@ function GraphVisualizer() {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId="graph-traversal"
+        currentPayload={{ presetId, edges, startNode, algorithm }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
     </div>
   )

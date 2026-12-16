@@ -31,7 +31,11 @@ function App() {
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-        <MainStage algorithm={selectedAlgorithm} onSelectAlgorithm={setSelectedId} />
+        <MainStage
+          algorithm={selectedAlgorithm}
+          onSelectAlgorithm={setSelectedId}
+          onOpenAuth={(mode) => setAuthModalMode(mode)}
+        />
       </div>
 
       {authModalMode && (

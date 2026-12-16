@@ -6,6 +6,7 @@ import {
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import LinkedListView from './LinkedListView'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 
 const INITIAL_VALUES = [10, 24, 38, 52]
 const MAX_NODES = 10
@@ -14,7 +15,7 @@ function toInitialNodes(values) {
   return values.map((value, index) => ({ id: `node-${index + 1}`, value }))
 }
 
-function LinkedListVisualizer() {
+function LinkedListVisualizer({ onOpenAuth }) {
   const [liveNodes, setLiveNodes] = useState(() => toInitialNodes(INITIAL_VALUES))
   const [valueInput, setValueInput] = useState('45')
   const [error, setError] = useState('')
@@ -114,6 +115,15 @@ function LinkedListVisualizer() {
     setSteps(linkedListOperationSteps(defaults, null))
     setLiveNodes(defaults)
     setHistory([])
+  }
+
+  function handleLoadSaved(payload) {
+    if (!Array.isArray(payload?.values)) return
+    const loadedNodes = toInitialNodes(payload.values.slice(0, MAX_NODES))
+    setSteps(linkedListOperationSteps(loadedNodes, null))
+    setLiveNodes(loadedNodes)
+    setHistory([])
+    setError('')
   }
 
   return (
@@ -217,6 +227,13 @@ function LinkedListVisualizer() {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId="linked-list"
+        currentPayload={{ values: liveNodes.map((node) => node.value) }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
 
       {history.length > 0 && (

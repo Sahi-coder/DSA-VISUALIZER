@@ -323,3 +323,24 @@
 
 ### Next Step
 - **Day 16 (Phase 8):** Build `/api/inputs` CRUD endpoints (`GET`, `POST`, `DELETE`) on the backend and wire "Save Current Input" and "Saved Inputs" into the frontend visualizers.
+
+---
+
+## Day 16: Saved Custom Inputs (API + UI)
+
+### Work Done
+- Built `server/src/routes/inputRoutes.js` (`GET /api/inputs`, `POST /api/inputs`, `DELETE /api/inputs/:id`) protected by `requireAuth` and mounted `/api/inputs` in `server/src/app.js`.
+- Added HTTP integration tests in `server/src/routes/inputRoutes.test.js` verifying auth enforcement, validation, filtering by `algorithmId`, and ownership isolation on delete (59/59 total tests passing across 15 suites).
+- Built `client/src/components/SavedInputsPanel.jsx` (shows a non-blocking "Log in to save" bar for guests, and Save/Load/Delete controls for logged-in users).
+- Integrated `SavedInputsPanel` into all 6 visualizers (`SortingVisualizer`, `SearchingVisualizer`, `StackQueueVisualizer`, `LinkedListVisualizer`, `BstVisualizer`, `GraphVisualizer`) via `App.jsx` and `MainStage.jsx`.
+
+### Concepts Learned
+- **Resource ownership (`{ _id, user: req.userId }`):** Querying by both document ID and authenticated `req.userId` guarantees a user can never delete someone else's saved input even if they guess its ID.
+- **Deriving loading state from `loadedKey !== queryKey`:** Avoids calling `setState` synchronously inside `useEffect` when refetching on `algorithmId` changes.
+- **Preserving BST shape with preorder serialization:** Saving BST values in preorder lets `buildBstFromValues(values)` reconstruct the exact same tree topology on reload.
+
+### Problems & Solutions
+- None; all 59 tests, `oxlint` (59 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 17:** Build `/api/progress` routes (`GET /api/progress`, `POST /api/progress`) and add "Mark as Learned" toggles + a Progress summary bar/view in `/client`.

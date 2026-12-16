@@ -3,6 +3,7 @@ import { bstOperationSteps, buildBstFromValues } from '../algorithms/trees/bst'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import BstSvgView from './BstSvgView'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 
 const DEFAULT_VALUES = [40, 20, 60, 10, 30, 50, 70]
 const MAX_NODES = 15
@@ -12,7 +13,15 @@ function countNodes(node) {
   return 1 + countNodes(node.left) + countNodes(node.right)
 }
 
-function BstVisualizer() {
+function extractPreorderValues(node, out = []) {
+  if (!node) return out
+  out.push(node.value)
+  extractPreorderValues(node.left, out)
+  extractPreorderValues(node.right, out)
+  return out
+}
+
+function BstVisualizer({ onOpenAuth }) {
   const [liveRoot, setLiveRoot] = useState(() => buildBstFromValues(DEFAULT_VALUES))
   const [valueInput, setValueInput] = useState('25')
   const [error, setError] = useState('')
@@ -68,6 +77,14 @@ function BstVisualizer() {
     const freshRoot = buildBstFromValues(DEFAULT_VALUES)
     setLiveRoot(freshRoot)
     setSteps(bstOperationSteps(freshRoot, null))
+  }
+
+  function handleLoadSaved(payload) {
+    if (!Array.isArray(payload?.values)) return
+    const loadedRoot = buildBstFromValues(payload.values.slice(0, MAX_NODES))
+    setLiveRoot(loadedRoot)
+    setSteps(bstOperationSteps(loadedRoot, null))
+    setError('')
   }
 
   return (
@@ -164,6 +181,13 @@ function BstVisualizer() {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId="bst"
+        currentPayload={{ values: extractPreorderValues(liveRoot) }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
     </div>
   )

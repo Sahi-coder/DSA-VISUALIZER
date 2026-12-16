@@ -3,12 +3,13 @@ import { queueOperationSteps, queueSequenceSteps } from '../algorithms/linear/qu
 import { stackOperationSteps, stackSequenceSteps } from '../algorithms/linear/stack'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 import StackQueueView from './StackQueueView'
 
 const INITIAL_ITEMS = [12, 27, 45]
 const MAX_ITEMS = 10
 
-function StackQueueVisualizer({ mode }) {
+function StackQueueVisualizer({ mode, onOpenAuth }) {
   const isStack = mode === 'stack'
   const [liveItems, setLiveItems] = useState(INITIAL_ITEMS)
   const [valueInput, setValueInput] = useState('64')
@@ -114,6 +115,18 @@ function StackQueueVisualizer({ mode }) {
     setHistory([])
   }
 
+  function handleLoadSaved(payload) {
+    if (!Array.isArray(payload?.items)) return
+    const loaded = payload.items.slice(0, MAX_ITEMS)
+    const nextSteps = isStack
+      ? stackOperationSteps(loaded, null)
+      : queueOperationSteps(loaded, null)
+    setSteps(nextSteps)
+    setLiveItems(loaded)
+    setHistory([])
+    setError('')
+  }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -210,6 +223,13 @@ function StackQueueVisualizer({ mode }) {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId={mode}
+        currentPayload={{ items: liveItems }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
 
       {history.length > 0 && (

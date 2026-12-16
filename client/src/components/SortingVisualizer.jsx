@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 import SortingBars from './SortingBars'
 
 const DEFAULT_ARRAY = [38, 27, 43, 12, 19, 52, 8, 31]
@@ -31,7 +32,7 @@ function parseArrayInput(rawText) {
   return { values: parsed, error: '' }
 }
 
-function SortingVisualizer({ algorithmId, onSelectAlgorithm }) {
+function SortingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
   const [array, setArray] = useState(DEFAULT_ARRAY)
   const [arraySize, setArraySize] = useState(8)
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '))
@@ -60,6 +61,14 @@ function SortingVisualizer({ algorithmId, onSelectAlgorithm }) {
     }
     setArray(result.values)
     setArraySize(result.values.length)
+    setInputError('')
+  }
+
+  function handleLoadSaved(payload) {
+    if (!Array.isArray(payload?.array) || payload.array.length < 2) return
+    setArray(payload.array)
+    setArraySize(Math.min(Math.max(payload.array.length, 4), 20))
+    setInputText(payload.array.join(', '))
     setInputError('')
   }
 
@@ -167,6 +176,13 @@ function SortingVisualizer({ algorithmId, onSelectAlgorithm }) {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId={algorithmId}
+        currentPayload={{ array }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
     </div>
   )

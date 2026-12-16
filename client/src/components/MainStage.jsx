@@ -8,7 +8,7 @@ import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
 
-function MainStage({ algorithm, onSelectAlgorithm }) {
+function MainStage({ algorithm, onSelectAlgorithm, onOpenAuth }) {
   if (!algorithm) {
     return null
   }
@@ -40,6 +40,7 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
             <SortingVisualizer
               algorithmId={algorithm.id}
               onSelectAlgorithm={onSelectAlgorithm}
+              onOpenAuth={onOpenAuth}
             />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
@@ -50,6 +51,7 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
             <SearchingVisualizer
               algorithmId={algorithm.id}
               onSelectAlgorithm={onSelectAlgorithm}
+              onOpenAuth={onOpenAuth}
             />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
@@ -57,28 +59,32 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
 
         {isStackOrQueue && (
           <>
-            <StackQueueVisualizer key={algorithm.id} mode={algorithm.id} />
+            <StackQueueVisualizer
+              key={algorithm.id}
+              mode={algorithm.id}
+              onOpenAuth={onOpenAuth}
+            />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
         )}
 
         {isLinkedList && (
           <>
-            <LinkedListVisualizer />
+            <LinkedListVisualizer onOpenAuth={onOpenAuth} />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
         )}
 
         {isBst && (
           <>
-            <BstVisualizer />
+            <BstVisualizer onOpenAuth={onOpenAuth} />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
         )}
 
         {isGraph && (
           <>
-            <GraphVisualizer />
+            <GraphVisualizer onOpenAuth={onOpenAuth} />
             <ComplexityCard complexity={algorithm.complexity} />
           </>
         )}

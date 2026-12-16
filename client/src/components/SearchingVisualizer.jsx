@@ -3,6 +3,7 @@ import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { isSortedAscending } from '../algorithms/searching/stepHelpers'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
+import SavedInputsPanel from './SavedInputsPanel'
 import SearchingArrayView from './SearchingArrayView'
 
 const DEFAULT_ARRAY = [4, 9, 13, 18, 25, 31, 42, 56, 68, 74]
@@ -34,7 +35,7 @@ function parseArrayInput(rawText) {
   return { values: parsed, error: '' }
 }
 
-function SearchingVisualizer({ algorithmId, onSelectAlgorithm }) {
+function SearchingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
   const [array, setArray] = useState(DEFAULT_ARRAY)
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '))
   const [target, setTarget] = useState(DEFAULT_TARGET)
@@ -89,6 +90,17 @@ function SearchingVisualizer({ algorithmId, onSelectAlgorithm }) {
     const sortedCopy = [...array].sort((a, b) => a - b)
     setArray(sortedCopy)
     setInputText(sortedCopy.join(', '))
+    setInputError('')
+  }
+
+  function handleLoadSaved(payload) {
+    if (!Array.isArray(payload?.array) || payload.array.length < 2) return
+    setArray(payload.array)
+    setInputText(payload.array.join(', '))
+    if (Number.isFinite(payload.target)) {
+      setTarget(payload.target)
+      setTargetText(String(payload.target))
+    }
     setInputError('')
   }
 
@@ -212,6 +224,13 @@ function SearchingVisualizer({ algorithmId, onSelectAlgorithm }) {
         onStepForward={player.stepForward}
         onReset={player.reset}
         onSpeedChange={player.setSpeed}
+      />
+
+      <SavedInputsPanel
+        algorithmId={algorithmId}
+        currentPayload={{ array, target }}
+        onLoadPayload={handleLoadSaved}
+        onOpenAuth={onOpenAuth}
       />
     </div>
   )
