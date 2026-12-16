@@ -1,5 +1,6 @@
 import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
+import BstVisualizer from './BstVisualizer'
 import ComplexityCard from './ComplexityCard'
 import LinkedListVisualizer from './LinkedListVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
@@ -15,7 +16,9 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
   const isLinkedList = algorithm.id === 'linked-list'
-  const isReady = isSortingReady || isSearchingReady || isStackOrQueue || isLinkedList
+  const isBst = algorithm.id === 'bst'
+  const isReady =
+    isSortingReady || isSearchingReady || isStackOrQueue || isLinkedList || isBst
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -66,6 +69,13 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
           </>
         )}
 
+        {isBst && (
+          <>
+            <BstVisualizer />
+            <ComplexityCard complexity={algorithm.complexity} />
+          </>
+        )}
+
         {!isReady && (
           <section className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12 dark:border-slate-700 dark:bg-slate-900">
             <div className="mx-auto max-w-md space-y-3">
@@ -76,7 +86,7 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
                 Ready for {algorithm.name}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Trees and Graphs are coming up next in Phase 5!
+                Graph BFS &amp; DFS are coming up next on Day 11!
               </p>
             </div>
           </section>

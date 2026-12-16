@@ -150,6 +150,14 @@ export const ALGORITHM_CATEGORIES = [
         id: 'bst',
         name: 'Binary Search Tree',
         description: 'Ordered binary tree where left children are smaller and right children are larger than the parent.',
+        complexity: {
+          best: 'O(log n)',
+          average: 'O(log n)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Property',
+          requirement: 'Left < Root < Right',
+        },
       },
       {
         id: 'graph-traversal',

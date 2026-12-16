@@ -193,3 +193,24 @@
 
 ### Next Step
 - **Day 10 (Phase 5):** Implement pure step generators for Binary Search Tree (`insert`, `search`, `inorder`, `preorder`, `postorder`) and build a clean SVG tree visualizer.
+
+---
+
+## Day 10: Binary Search Tree (BST) & SVG Renderer
+
+### Work Done
+- Created `client/src/algorithms/trees/bst.js` with pure `bstOperationSteps` (`insert`, `search`, `traverse` for `inorder`, `preorder`, `postorder`), `buildBstFromValues`, `cloneTree`, and `computeTreeLayout`.
+- Added 5 unit tests in `client/src/algorithms/trees/bst.test.js` covering insert, duplicate guard, search, all three traversals, and non-overlapping SVG coordinates (47/47 total tests passing across 11 suites).
+- Built `client/src/components/BstSvgView.jsx` (scalable SVG edges and circles in calm solid colors plus traversal output chips) and `client/src/components/BstVisualizer.jsx` (Insert, Search, Inorder/Preorder/Postorder, Clear, Reset, and PlaybackControls).
+- Added BST complexity metadata in `client/src/data/algorithms.js` and wired `BstVisualizer` into `client/src/components/MainStage.jsx`.
+
+### Concepts Learned
+- **Inorder x-rank tree layout:** Assigning each node's horizontal position by its inorder rank guarantees zero overlapping nodes in any BST and visually mirrors `left < node < right`.
+- **Recursive tree cloning:** `cloneTree` produces independent immutable snapshots so inserting into the BST never mutates previous steps.
+- **DFS tree traversal orders:** Changing only when `visitNode` runs relative to `walk(left)` and `walk(right)` produces Preorder (root first), Inorder (sorted ascending), or Postorder (children before parent).
+
+### Problems & Solutions
+- None; all 47 unit tests, `oxlint` (48 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 11:** Implement `bfsSteps` and `dfsSteps` as pure functions on an adjacency-list graph and build an SVG graph visualizer showing visited nodes alongside live Queue/Stack state.
