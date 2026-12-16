@@ -56,12 +56,16 @@ describe('Area 1: Sorting algorithms correctness, differential & replay invarian
 
         // Verify step snapshots are immutable and structurally valid
         for (const step of steps) {
-          expect(step.array.length).toBe(input.length)
-          for (const idx of [...step.comparing, ...step.swapping, ...step.sorted]) {
-            expect(idx).toBeGreaterThanOrEqual(0)
-            expect(idx).toBeLessThan(input.length)
+          if (step.array.length !== input.length) {
+            expect(step.array.length).toBe(input.length)
           }
-          if (step.pivot !== null) {
+          for (const idx of [...step.comparing, ...step.swapping, ...step.sorted]) {
+            if (idx < 0 || idx >= input.length) {
+              expect(idx).toBeGreaterThanOrEqual(0)
+              expect(idx).toBeLessThan(input.length)
+            }
+          }
+          if (step.pivot !== null && (step.pivot < 0 || step.pivot >= input.length)) {
             expect(step.pivot).toBeGreaterThanOrEqual(0)
             expect(step.pivot).toBeLessThan(input.length)
           }

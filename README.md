@@ -14,12 +14,13 @@ Every algorithm runs as a **pure JavaScript function** in the frontend that retu
 
 ---
 
-## Implemented Visualizers (20 Priority 1 Topics)
-- **Sorting:** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort
-- **Searching:** Linear Search, Binary Search (with ascending sort check)
-- **Data Structures:** Array Operations (`update`, `insert`, `delete`, `traverse`), Stack (`push`, `pop`, `peek`), Queue (`enqueue`, `dequeue`, `front`), Circular Queue (modulo ring buffer, `O(1)` dequeue), Linked List (`insertHead`, `insertTail`, `delete`, `search`), Hash Table (Separate Chaining & Linear Probing)
-- **Trees & Graphs:** Binary Search Tree (`insert`, `search`, `inorder`, `preorder`, `postorder`), Binary Heap (Min/Max Heap + bottom-up `O(n)` build), Graph (`BFS` with Queue & `DFS` with Stack), Dijkstra's Shortest Path (weighted graph + priority queue relaxation)
-- **Dynamic Programming:** Fibonacci (1D DP table), 0/1 Knapsack (2D DP matrix + item traceback)
+## Implemented Visualizers (42 Topics — Priority 1 & Priority 2)
+- **Sorting:** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort, Shell Sort, Counting Sort, Radix Sort, Bucket Sort
+- **Searching:** Linear Search, Binary Search, Jump Search, Interpolation Search
+- **Data Structures:** Array Operations, Stack, Queue, Circular Queue (`O(1)` ring buffer), Deque (`O(1)` both ends), Priority Queue (Min/Max priority heap), Linked List, Doubly Linked List, Circular Linked List, Hash Table (Separate Chaining & Linear Probing)
+- **Trees & Graphs:** Binary Search Tree, Tree Traversals (Pre/In/Post/Level-Order), Binary Heap, Graph (BFS & DFS), Dijkstra's Shortest Path, Bellman-Ford Shortest Path, Floyd-Warshall All-Pairs, Prim's MST, Kruskal's MST, Disjoint Set (Union-Find), Topological Sort, Cycle Detection
+- **Dynamic Programming:** Fibonacci (1D DP table), 0/1 Knapsack (2D DP matrix + traceback)
+- **Recursion & Backtracking:** Tower of Hanoi, N-Queens, Sudoku Solver, Rat in a Maze
 
 ---
 

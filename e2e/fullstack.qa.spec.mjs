@@ -119,6 +119,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
   })
 
   test('E2E-01 & UI-04: All visualizers work in Guest Mode with zero console/page errors', async ({ page }) => {
+    test.setTimeout(150000)
     const consoleErrors = []
     const pageErrors = []
     page.on('console', (msg) => {
@@ -311,6 +312,32 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/Considering paths via intermediate vertex k = A/i)).toBeVisible()
     await expect(page.getByText('Active line: 3')).toBeVisible()
+
+    // Priority 2 Final 5: Disjoint Set, Prim, Kruskal, Topological Sort, Cycle Detection
+    await page.getByRole('button', { name: 'Disjoint Set (Union-Find)' }).first().click()
+    await page.getByRole('button', { name: 'Union (A, B)' }).click()
+    await expect(page.getByText(/Union by rank: attached root 1 under root 0/i)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('Active line: 12')).toBeVisible()
+
+    await page.getByRole('button', { name: "Prim's MST" }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Added start vertex A to MST/i)).toBeVisible()
+    await expect(page.getByText('Active line: 8')).toBeVisible()
+
+    await page.getByRole('button', { name: "Kruskal's MST" }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Accepted B-C/i)).toBeVisible()
+    await expect(page.getByText('Active line: 8')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Topological Sort' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Seeded queue with zero in-degree vertices/i)).toBeVisible()
+    await expect(page.getByText('Active line: 4')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Cycle Detection' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Entered A -> marked Visiting/i)).toBeVisible()
+    await expect(page.getByText('Active line: 2')).toBeVisible()
 
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])

@@ -911,4 +911,59 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Floyd-Warshall complete! All-pairs shortest path matrix/i)).toBeInTheDocument()
     expect(fwCode.getByText('Active line: 12')).toBeInTheDocument()
   })
+
+  it('Priority 2 Complete (Prim, Kruskal, Disjoint Set, Topological Sort, Cycle Detection): full UI & CodeTabs sync', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Disjoint Set (Union-Find)
+    fireEvent.click(sidebar.getByRole('button', { name: 'Disjoint Set (Union-Find)' }))
+    expect(screen.getByRole('heading', { name: 'Disjoint Set (Union-Find)' })).toBeInTheDocument()
+    const dsuCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(dsuCode.getByRole('tabpanel')).toHaveTextContent('struct DSU')
+    fireEvent.click(screen.getByRole('button', { name: 'Union (A, B)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(screen.getByText(/Union by rank: attached root 1 under root 0/i)).toBeInTheDocument()
+    expect(dsuCode.getByText('Active line: 12')).toBeInTheDocument()
+
+    // Prim's MST
+    fireEvent.click(sidebar.getByRole('button', { name: "Prim's MST" }))
+    expect(screen.getByRole('heading', { name: "Prim's MST" })).toBeInTheDocument()
+    const primCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(primCode.getByRole('tabpanel')).toHaveTextContent('int primMST')
+    const primNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 30 && !primNext.disabled; i += 1) fireEvent.click(primNext)
+    expect(screen.getByText(/Prim's MST complete! 5 edges, total weight = 13/i)).toBeInTheDocument()
+    expect(primCode.getByText('Active line: 12')).toBeInTheDocument()
+
+    // Kruskal's MST
+    fireEvent.click(sidebar.getByRole('button', { name: "Kruskal's MST" }))
+    expect(screen.getByRole('heading', { name: "Kruskal's MST" })).toBeInTheDocument()
+    const kruskalCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(kruskalCode.getByRole('tabpanel')).toHaveTextContent('int kruskalMST')
+    const kruskalNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 20 && !kruskalNext.disabled; i += 1) fireEvent.click(kruskalNext)
+    expect(screen.getByText(/Kruskal's MST complete! Selected 5 edges, total weight = 13/i)).toBeInTheDocument()
+    expect(kruskalCode.getByText('Active line: 10')).toBeInTheDocument()
+
+    // Topological Sort
+    fireEvent.click(sidebar.getByRole('button', { name: 'Topological Sort' }))
+    expect(screen.getByRole('heading', { name: 'Topological Sort' })).toBeInTheDocument()
+    const topoCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(topoCode.getByRole('tabpanel')).toHaveTextContent('topoSort')
+    const topoNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 25 && !topoNext.disabled; i += 1) fireEvent.click(topoNext)
+    expect(screen.getByText(/Topological Sort complete! Valid DAG order:/i)).toBeInTheDocument()
+    expect(topoCode.getByText('Active line: 9')).toBeInTheDocument()
+
+    // Cycle Detection
+    fireEvent.click(sidebar.getByRole('button', { name: 'Cycle Detection' }))
+    expect(screen.getByRole('heading', { name: 'Cycle Detection' })).toBeInTheDocument()
+    const cycCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(cycCode.getByRole('tabpanel')).toHaveTextContent('bool dfsCycle')
+    const cycNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 20 && !cycNext.disabled; i += 1) fireEvent.click(cycNext)
+    expect(screen.getByText(/Cycle detected! Back-edge E -> B/i)).toBeInTheDocument()
+    expect(cycCode.getByText('Active line: 4')).toBeInTheDocument()
+  })
 })

@@ -433,6 +433,76 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'All-Pairs Shortest Paths',
         },
       },
+      {
+        id: 'prim-mst',
+        name: "Prim's MST",
+        description:
+          'Grows a Minimum Spanning Tree greedily from a start vertex by always attaching the lightest edge connecting the tree to an unvisited node.',
+        complexity: {
+          best: 'O((V + E) log V)',
+          average: 'O((V + E) log V)',
+          worst: 'O((V + E) log V)',
+          space: 'O(V + E)',
+          requirementLabel: 'Graph',
+          requirement: 'Connected Weighted Undirected',
+        },
+      },
+      {
+        id: 'kruskal-mst',
+        name: "Kruskal's MST",
+        description:
+          'Sorts all edges by ascending weight and greedily adds edges that join two distinct Disjoint Set components until V - 1 edges form the MST.',
+        complexity: {
+          best: 'O(E log E)',
+          average: 'O(E log E)',
+          worst: 'O(E log E)',
+          space: 'O(V + E)',
+          requirementLabel: 'Cycle Guard',
+          requirement: 'Disjoint Set (Union-Find)',
+        },
+      },
+      {
+        id: 'disjoint-set',
+        name: 'Disjoint Set (Union-Find)',
+        description:
+          'Tracks dynamic connected components using parent pointers with Path Compression and Union by Rank for nearly O(1) amortized find and union.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(alpha(n))',
+          worst: 'O(alpha(n))',
+          space: 'O(n)',
+          requirementLabel: 'Optimizations',
+          requirement: 'Path Compression + Union by Rank',
+        },
+      },
+      {
+        id: 'topological-sort',
+        name: 'Topological Sort',
+        description:
+          "Orders Directed Acyclic Graph (DAG) vertices linearly so every directed edge u -> v comes before v using Kahn's in-degree queue algorithm.",
+        complexity: {
+          best: 'O(V + E)',
+          average: 'O(V + E)',
+          worst: 'O(V + E)',
+          space: 'O(V + E)',
+          requirementLabel: 'Requirement',
+          requirement: 'Directed Acyclic Graph (DAG)',
+        },
+      },
+      {
+        id: 'cycle-detection',
+        name: 'Cycle Detection',
+        description:
+          'Detects cycles in directed graphs via 3-color DFS (back-edge to Visiting node) or in undirected graphs via DFS parent tracking / Union-Find.',
+        complexity: {
+          best: 'O(V + E)',
+          average: 'O(V + E)',
+          worst: 'O(V + E)',
+          space: 'O(V)',
+          requirementLabel: 'Modes',
+          requirement: 'Directed 3-Color / Undirected DFS',
+        },
+      },
     ],
   },
   {

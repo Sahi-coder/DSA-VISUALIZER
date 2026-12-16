@@ -10,8 +10,10 @@ import CircularLinkedListVisualizer from './CircularLinkedListVisualizer'
 import CircularQueueVisualizer from './CircularQueueVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
+import CycleDetectionVisualizer from './CycleDetectionVisualizer'
 import DequeVisualizer from './DequeVisualizer'
 import DijkstraVisualizer from './DijkstraVisualizer'
+import DisjointSetVisualizer from './DisjointSetVisualizer'
 import DoublyLinkedListVisualizer from './DoublyLinkedListVisualizer'
 import FibonacciVisualizer from './FibonacciVisualizer'
 import FloydWarshallVisualizer from './FloydWarshallVisualizer'
@@ -20,6 +22,7 @@ import HashTableVisualizer from './HashTableVisualizer'
 import HeapVisualizer from './HeapVisualizer'
 import KnapsackVisualizer from './KnapsackVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
+import MstVisualizer from './MstVisualizer'
 import NQueensVisualizer from './NQueensVisualizer'
 import PriorityQueueVisualizer from './PriorityQueueVisualizer'
 import RatInMazeVisualizer from './RatInMazeVisualizer'
@@ -27,6 +30,7 @@ import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
 import SudokuVisualizer from './SudokuVisualizer'
+import TopologicalSortVisualizer from './TopologicalSortVisualizer'
 import TowerOfHanoiVisualizer from './TowerOfHanoiVisualizer'
 import TreeTraversalsVisualizer from './TreeTraversalsVisualizer'
 
@@ -78,6 +82,11 @@ function MainStage({
   const isDijkstra = algorithm.id === 'dijkstra'
   const isBellmanFord = algorithm.id === 'bellman-ford'
   const isFloydWarshall = algorithm.id === 'floyd-warshall'
+  const isPrimMst = algorithm.id === 'prim-mst'
+  const isKruskalMst = algorithm.id === 'kruskal-mst'
+  const isDisjointSet = algorithm.id === 'disjoint-set'
+  const isTopologicalSort = algorithm.id === 'topological-sort'
+  const isCycleDetection = algorithm.id === 'cycle-detection'
   const isFibonacci = algorithm.id === 'fibonacci'
   const isKnapsack = algorithm.id === 'knapsack-01'
   const isTowerOfHanoi = algorithm.id === 'tower-of-hanoi'
@@ -492,6 +501,69 @@ function MainStage({
         {isFloydWarshall && (
           <>
             <FloydWarshallVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {(isPrimMst || isKruskalMst) && (
+          <>
+            <MstVisualizer
+              key={algorithm.id}
+              algorithmId={algorithm.id}
+              mode={isKruskalMst ? 'kruskal' : 'prim'}
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isDisjointSet && (
+          <>
+            <DisjointSetVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isTopologicalSort && (
+          <>
+            <TopologicalSortVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isCycleDetection && (
+          <>
+            <CycleDetectionVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

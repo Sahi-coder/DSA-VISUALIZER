@@ -486,3 +486,193 @@ export const FLOYD_WARSHALL_SNIPPETS = {
                     dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
     return dist`,
 }
+
+
+export const DISJOINT_SET_SNIPPETS = {
+  cpp: `struct DSU {
+    vector<int> p, rnk;
+    DSU(int n) : p(n), rnk(n, 0) { iota(p.begin(), p.end(), 0); }
+    int find(int x) {
+        if (p[x] != x) p[x] = find(p[x]);
+        return p[x];
+    }
+    bool unite(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (rnk[ra] < rnk[rb]) swap(ra, rb);
+        p[rb] = ra; if (rnk[ra] == rnk[rb]) rnk[ra]++;
+        return true;
+    }
+    bool connected(int a, int b) { return find(a) == find(b); }
+};`,
+  java: `static class DSU {
+    int[] p, rnk;
+    DSU(int n) { p = new int[n]; rnk = new int[n]; for (int i = 0; i < n; i++) p[i] = i; }
+    int find(int x) {
+        if (p[x] != x) p[x] = find(p[x]);
+        return p[x];
+    }
+    boolean unite(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (rnk[ra] < rnk[rb]) { int t = ra; ra = rb; rb = t; }
+        p[rb] = ra; if (rnk[ra] == rnk[rb]) rnk[ra]++;
+        return true;
+    }
+    boolean connected(int a, int b) { return find(a) == find(b); }
+}`,
+  python: `class DSU:
+    def __init__(self, n):
+        self.p, self.rnk = list(range(n)), [0] * n
+    def find(self, x):
+        if self.p[x] != x: self.p[x] = self.find(self.p[x])
+        return self.p[x]
+    def unite(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb: return False
+        if self.rnk[ra] < self.rnk[rb]: ra, rb = rb, ra
+        self.p[rb] = ra
+        if self.rnk[ra] == self.rnk[rb]: self.rnk[ra] += 1
+        return True
+    def connected(self, a, b): return self.find(a) == self.find(b)`,
+}
+
+export const PRIM_MST_SNIPPETS = {
+  cpp: `int primMST(int n, const vector<vector<pair<int, int>>>& adj) {
+    vector<bool> vis(n, false);
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
+    pq.push({0, 0}); int cost = 0;
+    while (!pq.empty()) {
+        auto [w, u] = pq.top(); pq.pop();
+        if (vis[u]) continue;
+        vis[u] = true; cost += w;
+        for (auto [v, ew] : adj[u])
+            if (!vis[v]) pq.push({ew, v});
+    }
+    return cost;
+}`,
+  java: `static int primMST(int n, List<List<int[]>> adj) {
+    boolean[] vis = new boolean[n];
+    PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+    pq.add(new int[]{0, 0}); int cost = 0;
+    while (!pq.isEmpty()) {
+        int[] cur = pq.poll(); int w = cur[0], u = cur[1];
+        if (vis[u]) continue;
+        vis[u] = true; cost += w;
+        for (int[] e : adj.get(u))
+            if (!vis[e[0]]) pq.add(new int[]{e[1], e[0]});
+    }
+    return cost;
+}`,
+  python: `import heapq
+
+def prim_mst(n, adj):
+    vis, pq, cost = [False] * n, [(0, 0)], 0
+    while pq:
+        w, u = heapq.heappop(pq)
+        if vis[u]: continue
+        vis[u] = True; cost += w
+        for v, ew in adj[u]:
+            if not vis[v]: heapq.heappush(pq, (ew, v))
+    return cost`,
+}
+
+export const KRUSKAL_MST_SNIPPETS = {
+  cpp: `int kruskalMST(int n, vector<array<int, 3>> edges) {
+    sort(edges.begin(), edges.end());
+    vector<int> p(n); iota(p.begin(), p.end(), 0);
+    function<int(int)> find = [&](int x) { return p[x] == x ? x : p[x] = find(p[x]); };
+    int cost = 0;
+    for (auto [w, u, v] : edges) {
+        int ru = find(u), rv = find(v);
+        if (ru != rv) { p[ru] = rv; cost += w; }
+    }
+    return cost;
+}`,
+  java: `static int findRoot(int[] p, int x) { return p[x] == x ? x : (p[x] = findRoot(p, p[x])); }
+static int kruskalMST(int n, int[][] edges) {
+    Arrays.sort(edges, Comparator.comparingInt(e -> e[0]));
+    int[] p = new int[n]; for (int i = 0; i < n; i++) p[i] = i;
+    int cost = 0;
+    for (int[] e : edges) {
+        int ru = findRoot(p, e[1]), rv = findRoot(p, e[2]);
+        if (ru != rv) { p[ru] = rv; cost += e[0]; }
+    }
+    return cost;
+}`,
+  python: `def kruskal_mst(n, edges):
+    edges = sorted(edges)
+    p = list(range(n))
+    def find(x):
+        while p[x] != x: p[x] = p[p[x]]; x = p[x]
+        return x
+    cost = 0
+    for w, u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv: p[ru] = rv; cost += w
+    return cost`,
+}
+
+export const TOPOLOGICAL_SORT_SNIPPETS = {
+  cpp: `vector<int> topoSort(int n, const vector<vector<int>>& adj) {
+    vector<int> indeg(n, 0), order;
+    for (int u = 0; u < n; u++) for (int v : adj[u]) indeg[v]++;
+    queue<int> q; for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);
+    while (!q.empty()) {
+        int u = q.front(); q.pop(); order.push_back(u);
+        for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+    }
+    return (int)order.size() == n ? order : vector<int>{};
+}`,
+  java: `static List<Integer> topoSort(int n, List<List<Integer>> adj) {
+    int[] indeg = new int[n]; List<Integer> order = new ArrayList<>();
+    for (int u = 0; u < n; u++) for (int v : adj.get(u)) indeg[v]++;
+    Queue<Integer> q = new ArrayDeque<>(); for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);
+    while (!q.isEmpty()) {
+        int u = q.poll(); order.add(u);
+        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);
+    }
+    return order.size() == n ? order : List.of();
+}`,
+  python: `from collections import deque
+
+def topo_sort(n, adj):
+    indeg, order = [0] * n, []
+    for u in range(n):
+        for v in adj[u]: indeg[v] += 1
+    q = deque([i for i in range(n) if indeg[i] == 0])
+    while q:
+        u = q.popleft(); order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0: q.append(v)
+    return order if len(order) == n else []`,
+}
+
+export const CYCLE_DETECTION_SNIPPETS = {
+  cpp: `bool dfsCycle(int u, const vector<vector<int>>& adj, vector<int>& state) {
+    state[u] = 1;
+    for (int v : adj[u]) {
+        if (state[v] == 1) return true;
+        if (state[v] == 0 && dfsCycle(v, adj, state)) return true;
+    }
+    state[u] = 2;
+    return false;
+}`,
+  java: `static boolean dfsCycle(int u, List<List<Integer>> adj, int[] state) {
+    state[u] = 1;
+    for (int v : adj.get(u)) {
+        if (state[v] == 1) return true;
+        if (state[v] == 0 && dfsCycle(v, adj, state)) return true;
+    }
+    state[u] = 2;
+    return false;
+}`,
+  python: `def dfs_cycle(u, adj, state):
+    state[u] = 1
+    for v in adj[u]:
+        if state[v] == 1: return True
+        if state[v] == 0 and dfs_cycle(v, adj, state): return True
+    state[u] = 2
+    return False`,
+}
