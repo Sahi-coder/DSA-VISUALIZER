@@ -505,3 +505,23 @@
 
 ### Next Step
 - **Day 25:** Fix `BUG-07` (Queue `dequeue` `O(1)` vs `O(n)` alignment & explanation) and `BUG-06` (`npm audit` dev-dependency advisories in `/server`) + regression tests.
+
+---
+
+## Day 25: Fix `BUG-07` — Queue Complexity Accuracy (`O(n)` Array-Shift Dequeue)
+
+### Work Done
+- Kept `client/src/algorithms/linear/queue.js` as a clean linear array visualizer (adding a JSDoc note that `items.slice(1)` makes `dequeue` `O(n)` while `enqueue`/`front` stay `O(1)`, leaving true `O(1)` ring-pointer dequeue for Day 30's Circular Queue).
+- Updated Queue metadata in `client/src/data/algorithms.js` (`average: 'O(n)'`, `worst: 'O(n)'`, `requirementLabel: 'Dequeue (Array)'`, `requirement: 'O(n) shift'`, plus an explicit `description`).
+- Added an on-page implementation note in `client/src/components/StackQueueView.jsx` (Queue mode only) stating that shifting elements on `dequeue` is `O(n)` while `Enqueue` and `Front` stay `O(1)`.
+- Added `BUG-07` regression checks in `client/qa-tests/algorithms.qa.test.js`, `client/qa-tests/ui-and-playback.qa.test.jsx`, and `e2e/fullstack.qa.spec.mjs` (`E2E-01`).
+
+### Concepts Learned
+- **ADT vs. Concrete Implementation Complexity:** While a Queue ADT can achieve `O(1)` dequeue using linked nodes or a circular buffer with head/tail indices, shifting elements in a plain JS array (`slice(1)` / `shift()`) takes `O(n)` time.
+- **Why pure visual array snapshots clarify the trade-off:** Showing `O(n)` honestly here motivates why Circular Queue (Day 30) and Linked List exist.
+
+### Problems & Solutions
+- None; all unit, QA, lint, build, and Playwright tests passed cleanly.
+
+### Next Step
+- Fix `BUG-06` (`server` `npm audit` moderate advisories in `nodemon`/`minimatch`) + verification, then re-run the full QA suite and update `TEST_REPORT.md`.

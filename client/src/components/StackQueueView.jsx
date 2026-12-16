@@ -158,6 +158,13 @@ function StackQueueView({ mode, step, stepIndex, totalSteps }) {
                 })
               )}
             </div>
+
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Implementation note: This array-backed visualizer shifts remaining items on dequeue (
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">O(n)</span>
+              ), while Enqueue and Front stay{' '}
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">O(1)</span>.
+            </p>
           </div>
         )}
       </div>

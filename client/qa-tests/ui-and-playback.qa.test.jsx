@@ -330,4 +330,12 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     new Function(prePaintScript)()
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
+
+  it('BUG-07 regression: Queue page explicitly shows O(n) dequeue complexity and note', () => {
+    renderApp()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Queue' })[0])
+    expect(screen.getByText('Dequeue (Array)')).toBeInTheDocument()
+    expect(screen.getByText('O(n) shift')).toBeInTheDocument()
+    expect(screen.getByText(/shifts remaining items on dequeue/i)).toBeInTheDocument()
+  })
 })

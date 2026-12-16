@@ -195,6 +195,15 @@ describe('Approved Addition 1: Complexity summaries match actual code behavior',
     expect(small.length).toBe(2)
     expect(large.length).toBe(2)
   })
+
+  it('BUG-07 regression: Queue complexity accurately documents O(n) array-shift dequeue', () => {
+    const queueMeta = findAlgorithmById('queue')
+    expect(queueMeta.complexity.best).toBe('O(1)')
+    expect(queueMeta.complexity.average).toBe('O(n)')
+    expect(queueMeta.complexity.worst).toBe('O(n)')
+    expect(queueMeta.complexity.requirement).toBe('O(n) shift')
+    expect(queueMeta.description).toMatch(/O\(n\)/)
+  })
 })
 
 describe('Area 2 & Approved Addition 2: Data structures and exact Graph BFS/DFS visit orders', () => {

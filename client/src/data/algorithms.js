@@ -117,14 +117,15 @@ export const ALGORITHM_CATEGORIES = [
       {
         id: 'queue',
         name: 'Queue',
-        description: 'First-In, First-Out (FIFO) collection supporting enqueue, dequeue, and front operations.',
+        description:
+          'First-In, First-Out (FIFO) collection supporting enqueue, dequeue, and front operations. This array-backed visualizer shifts elements on dequeue (O(n)); a circular buffer or linked list achieves O(1) dequeue.',
         complexity: {
           best: 'O(1)',
-          average: 'O(1)',
-          worst: 'O(1)',
+          average: 'O(n)',
+          worst: 'O(n)',
           space: 'O(n)',
-          requirementLabel: 'Order',
-          requirement: 'FIFO',
+          requirementLabel: 'Dequeue (Array)',
+          requirement: 'O(n) shift',
         },
       },
       {

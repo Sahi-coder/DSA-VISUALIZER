@@ -2,6 +2,8 @@ import { createLinearStep } from './stepHelpers.js'
 
 /**
  * Generates step-by-step snapshots for one Queue operation (enqueue, dequeue, or front).
+ * Note: This visualizer uses an array-backed representation (`items.slice(1)` on dequeue),
+ * so enqueue/front are O(1) while dequeue is O(n). Circular Queue covers O(1) dequeue.
  */
 export function queueOperationSteps(initialItems = [], operation) {
   const items = [...initialItems]

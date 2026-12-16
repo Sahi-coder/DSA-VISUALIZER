@@ -146,6 +146,13 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Push' }).click()
     await expect(page.getByText(/Pushed 64/i)).toBeVisible()
 
+    // Queue (BUG-07 O(n) note + Dequeue)
+    await page.getByRole('button', { name: 'Queue' }).first().click()
+    await expect(page.getByText('O(n) shift')).toBeVisible()
+    await expect(page.getByText(/shifts remaining items on dequeue/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Dequeue' }).click()
+    await expect(page.getByText(/Dequeued 12/i)).toBeVisible()
+
     // Linked List
     await page.getByRole('button', { name: 'Linked List' }).first().click()
     await page.getByRole('button', { name: 'Insert Head' }).click()
