@@ -20,9 +20,11 @@ import KnapsackVisualizer from './KnapsackVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
 import NQueensVisualizer from './NQueensVisualizer'
 import PriorityQueueVisualizer from './PriorityQueueVisualizer'
+import RatInMazeVisualizer from './RatInMazeVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
+import SudokuVisualizer from './SudokuVisualizer'
 import TowerOfHanoiVisualizer from './TowerOfHanoiVisualizer'
 import TreeTraversalsVisualizer from './TreeTraversalsVisualizer'
 
@@ -76,6 +78,8 @@ function MainStage({
   const isKnapsack = algorithm.id === 'knapsack-01'
   const isTowerOfHanoi = algorithm.id === 'tower-of-hanoi'
   const isNQueens = algorithm.id === 'n-queens'
+  const isSudoku = algorithm.id === 'sudoku-solver'
+  const isRatInMaze = algorithm.id === 'rat-in-maze'
 
   return (
     <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
@@ -424,6 +428,36 @@ function MainStage({
         {isNQueens && (
           <>
             <NQueensVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isSudoku && (
+          <>
+            <SudokuVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={`code-${algorithm.id}`}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
+          </>
+        )}
+
+        {isRatInMaze && (
+          <>
+            <RatInMazeVisualizer
               onOpenAuth={onOpenAuth}
               onCodeLineChange={handleCodeLineChange}
             />

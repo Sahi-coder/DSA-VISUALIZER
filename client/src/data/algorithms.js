@@ -473,6 +473,34 @@ export const ALGORITHM_CATEGORIES = [
           requirement: 'Column + 2 Diagonals',
         },
       },
+      {
+        id: 'sudoku-solver',
+        name: 'Sudoku Solver',
+        description:
+          'Fills empty Sudoku cells with valid digits (1..N) by backtracking whenever a row, column, or sub-box constraint fails.',
+        complexity: {
+          best: 'O(1) filled',
+          average: 'O(d^k)',
+          worst: 'O(d^k)',
+          space: 'O(k) call stack',
+          requirementLabel: 'Constraints',
+          requirement: 'Row + Col + Sub-box',
+        },
+      },
+      {
+        id: 'rat-in-maze',
+        name: 'Rat in a Maze',
+        description:
+          'Explores open cells (D, R, U, L) from (0, 0) to (n - 1, n - 1), marking visited cells and backtracking away from dead ends.',
+        complexity: {
+          best: 'O(N^2)',
+          average: 'O(4^(N^2))',
+          worst: 'O(4^(N^2))',
+          space: 'O(N^2)',
+          requirementLabel: 'Moves',
+          requirement: 'D / R / U / L + Visited',
+        },
+      },
     ],
   },
 ]

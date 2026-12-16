@@ -839,4 +839,41 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(screen.getByText(/Solved 4-Queens! Placed 4 non-attacking queens/i)).toBeInTheDocument()
     expect(nqCode.getByText('Active line: 8')).toBeInTheDocument()
   })
+
+  it('Priority 2 (Sudoku Solver & Rat in a Maze): validates grids, backtracks to solutions, and syncs CodeTabs', () => {
+    renderApp()
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+
+    // Sudoku Solver
+    fireEvent.click(sidebar.getByRole('button', { name: 'Sudoku Solver' }))
+    expect(screen.getByRole('heading', { name: 'Sudoku Solver' })).toBeInTheDocument()
+    const sdkCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(sdkCode.getByRole('tabpanel')).toHaveTextContent('bool solveSudoku')
+
+    const gridInput = screen.getByLabelText('Sudoku grid input')
+    fireEvent.change(gridInput, { target: { value: '1 1 0 4; 0 0 0 0; 0 0 0 0; 0 0 0 0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Load Grid' }))
+    expect(screen.getByText(/Initial conflict with digit 1/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Puzzle' }))
+    const sdkNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 40 && !sdkNext.disabled; i += 1) {
+      fireEvent.click(sdkNext)
+    }
+    expect(screen.getByText(/Sudoku solved!/i)).toBeInTheDocument()
+    expect(sdkCode.getByText('Active line: 22')).toBeInTheDocument()
+
+    // Rat in a Maze
+    fireEvent.click(sidebar.getByRole('button', { name: 'Rat in a Maze' }))
+    expect(screen.getByRole('heading', { name: 'Rat in a Maze' })).toBeInTheDocument()
+    const mazeCode = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(mazeCode.getByRole('tabpanel')).toHaveTextContent('bool solveMaze')
+
+    const mazeNext = screen.getByRole('button', { name: 'Step Forward' })
+    for (let i = 0; i < 30 && !mazeNext.disabled; i += 1) {
+      fireEvent.click(mazeNext)
+    }
+    expect(screen.getByText(/Reached goal \(3, 3\)!/i)).toBeInTheDocument()
+    expect(mazeCode.getByText('Active line: 6')).toBeInTheDocument()
+  })
 })

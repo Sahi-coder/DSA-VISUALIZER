@@ -290,6 +290,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByText(/Placed queen at \(0, 0\)/i)).toBeVisible()
     await expect(page.getByText('Active line: 11')).toBeVisible()
 
+    // Priority 2 Day 7: Sudoku Solver & Rat in a Maze
+    await page.getByRole('button', { name: 'Sudoku Solver' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Placed 2 at \(1, 2\)/i)).toBeVisible()
+    await expect(page.getByText('Active line: 14')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Rat in a Maze' }).first().click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await expect(page.getByText(/Entered start cell \(0, 0\)/i)).toBeVisible()
+    await expect(page.getByText('Active line: 5')).toBeVisible()
+
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })
