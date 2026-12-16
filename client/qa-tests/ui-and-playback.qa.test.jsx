@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
@@ -304,5 +306,28 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     expect(toggleBtn).toHaveTextContent('Close')
     expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
     expect(toggleBtn.getAttribute('aria-label').toLowerCase()).toContain('close')
+  })
+
+  it('BUG-05 regression: index.html pre-paint script applies .dark before React mounts', () => {
+    const html = fs.readFileSync(path.resolve(import.meta.dirname, '../index.html'), 'utf8')
+    const headHtml = html.split('</head>')[0]
+    const inlineScripts = Array.from(headHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
+      .map((match) => match[1].trim())
+      .filter(Boolean)
+
+    expect(inlineScripts.length).toBeGreaterThanOrEqual(1)
+    const prePaintScript = inlineScripts.find((src) => src.includes('dsa-visualizer-theme'))
+    expect(prePaintScript).toBeDefined()
+
+    // Execute pre-paint script directly without rendering React
+    document.documentElement.classList.remove('dark')
+    localStorage.setItem('dsa-visualizer-theme', 'dark')
+    new Function(prePaintScript)()
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    document.documentElement.classList.remove('dark')
+    localStorage.setItem('dsa-visualizer-theme', 'light')
+    new Function(prePaintScript)()
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 })

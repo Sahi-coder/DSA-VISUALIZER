@@ -485,3 +485,23 @@
 
 ### Next Step
 - **Day 24:** Fix `BUG-05` (Light-to-Dark reload flash via a pre-paint inline script in `client/index.html`) + regression test.
+
+---
+
+## Day 24: Fix `BUG-05` — Pre-Paint Dark Theme Initialization
+
+### Work Done
+- Added a small synchronous inline `<script>` inside `<head>` in `client/index.html` to read `localStorage.getItem('dsa-visualizer-theme')` (wrapped in `try/catch`) and add `'dark'` to `document.documentElement.classList` before `<body>` parses or React mounts.
+- Added a `BUG-05` unit regression test in `client/qa-tests/ui-and-playback.qa.test.jsx` verifying the `<head>` inline script applies/removes `.dark` synchronously before React renders.
+- Expanded `UI-01` in `e2e/fullstack.qa.spec.mjs` to intercept `**/src/main.jsx*` on reload and confirm `document.documentElement.classList.contains('dark')` is already `true` in the real browser before React loads.
+- Verified Vitest RTL (`11/11` passed), `npm --prefix client test` (`84/84` passed), `npm --prefix client run lint` (`0` warnings/errors on `66` files), `npm --prefix client run build` (`645ms`), and Playwright `UI-01` (`1/1` passed with `0` `@axe-core/playwright` violations).
+
+### Concepts Learned
+- **Blocking `<head>` script vs. `type="module"` defer timing:** ES module scripts (`<script type="module" src="/src/main.jsx">`) and React `useEffect` run *after* initial HTML parsing/painting, causing a flash of unstyled/wrong theme (FOUC). A synchronous inline `<script>` in `<head>` runs before the browser paints `<body>`.
+- **Safe storage access:** Wrapping `localStorage.getItem(...)` in `try/catch` prevents strict privacy settings or sandboxed environments from throwing before the app boots.
+
+### Problems & Solutions
+- None; Vite HMR/serving picks up `client/index.html` automatically, and all automated and live browser checks passed cleanly.
+
+### Next Step
+- **Day 25:** Fix `BUG-07` (Queue `dequeue` `O(1)` vs `O(n)` alignment & explanation) and `BUG-06` (`npm audit` dev-dependency advisories in `/server`) + regression tests.

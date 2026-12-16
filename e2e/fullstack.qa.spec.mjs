@@ -241,8 +241,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     const axeLightDesktop = await new AxeBuilder({ page }).analyze()
     expect(axeLightDesktop.violations, JSON.stringify(axeLightDesktop.violations, null, 2)).toEqual([])
 
-    // Toggle Dark Theme & verify persistence across reload
+    // Toggle Dark Theme & verify pre-paint .dark (BUG-05) before React mounts
     await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await page.route('**/src/main.jsx*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+    )
+    await page.reload()
+    const hasDarkBeforeReact = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    expect(hasDarkBeforeReact).toBe(true)
+    await page.unroute('**/src/main.jsx*')
+
+    // Reload normally with React mounted & verify persistence + contrast
     await page.reload()
     const hasDarkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'))
     expect(hasDarkAfterReload).toBe(true)

@@ -9,6 +9,15 @@
       content="Interactive Data Structures and Algorithms Visualizer with step-by-step playback."
     />
     <title>DSA Visualizer</title>
+    <script>
+      try {
+        if (localStorage.getItem('dsa-visualizer-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Ignore storage errors (e.g., private browsing restrictions)
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
