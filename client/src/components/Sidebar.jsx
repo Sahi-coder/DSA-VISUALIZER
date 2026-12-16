@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ALGORITHM_CATEGORIES, TOTAL_ALGORITHM_COUNT } from '../data/algorithms'
 import { useAuth } from '../hooks/useAuth'
 
@@ -14,6 +15,17 @@ function Sidebar({
     TOTAL_ALGORITHM_COUNT > 0
       ? Math.round((completedCount / TOTAL_ALGORITHM_COUNT) * 100)
       : 0
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
   function handlePick(id) {
     onSelect(id)
@@ -32,8 +44,8 @@ function Sidebar({
 
       <aside
         aria-label="Algorithms and Data Structures"
-        className={`fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-transform duration-150 md:static md:top-0 md:block md:translate-x-0 dark:border-slate-800 dark:bg-slate-900 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-transform duration-150 md:visible md:static md:top-0 md:block md:translate-x-0 dark:border-slate-800 dark:bg-slate-900 ${
+          isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         {isAuthenticated && (

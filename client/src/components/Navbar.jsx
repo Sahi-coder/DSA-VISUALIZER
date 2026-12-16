@@ -24,11 +24,11 @@ function Navbar({
             {isSidebarOpen ? 'Close' : 'Topics'}
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-700 text-xs font-semibold text-white dark:bg-teal-600">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-semibold text-white dark:bg-teal-600">
               DV
             </span>
-            <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            <span className="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
               DSA Visualizer
             </span>
           </div>
@@ -41,7 +41,8 @@ function Navbar({
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            {isDark ? 'Light Theme' : 'Dark Theme'}
+            <span className="sm:hidden">{isDark ? 'Light' : 'Dark'}</span>
+            <span className="hidden sm:inline">{isDark ? 'Light Theme' : 'Dark Theme'}</span>
           </button>
 
           {isAuthenticated ? (

@@ -32,7 +32,7 @@ function MainStage({
   const isGraph = algorithm.id === 'graph-traversal'
 
   return (
-    <main className="flex-1 p-4 sm:p-6 lg:p-8">
+    <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-start justify-between gap-4">

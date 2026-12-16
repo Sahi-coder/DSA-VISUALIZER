@@ -386,3 +386,25 @@
 
 ### Next Step
 - **Day 19:** Perform a UI polish, responsiveness, keyboard-focus, and accessibility pass across Light and Dark themes.
+
+---
+
+## Day 19: UI Polish, Responsiveness & Accessibility
+
+### Work Done
+- Added consistent `:focus-visible` keyboard outlines across buttons, links, inputs, and selects in `client/src/index.css`.
+- Added a `"Skip to visualizer"` accessibility link in `client/src/App.jsx` targeting `id="main-content"` in `client/src/components/MainStage.jsx`.
+- Polished narrow-screen header spacing in `client/src/components/Navbar.jsx` and added a page `<meta name="description">` in `client/index.html`.
+- Added `Escape` close support and `invisible` offscreen hiding (`invisible md:visible`) on the mobile drawer in `client/src/components/Sidebar.jsx` so closed links stay out of Tab order.
+- Added keyboard playback shortcuts (`Space` for Play/Pause, `ArrowLeft`/`ArrowRight` for Step Back/Forward, ignored inside inputs/selects/dialogs) to `client/src/components/PlaybackControls.jsx`.
+
+### Concepts Learned
+- **`:focus-visible` vs `:focus`:** Shows crisp keyboard focus rings for Tab users without leaving distracting outlines after mouse clicks.
+- **`invisible` on offscreen drawers:** Applying `invisible` (CSS `visibility: hidden`) alongside `-translate-x-full` prevents keyboard users from tabbing into hidden mobile menu links.
+- **Guarded global shortcuts:** Checking `event.target.tagName` and open `[role="dialog"]` modals ensures `Space` and arrow keys never interfere with typing in forms.
+
+### Problems & Solutions
+- None; all 84 client tests, 14 server tests, `oxlint` (62 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 20 (Final Day):** Add root documentation (`README.md`) with setup, environment, test, and deployment instructions, plus production build/preview verification.
