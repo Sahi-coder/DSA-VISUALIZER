@@ -1,7 +1,6 @@
 # QA Test Report — DSA Visualizer
 
-**Test Date:** 2026-12-16  
-**Codebase State:** Unmodified application code (`client/src/**` and `server/src/**` untouched during QA)  
+**Last Verified:** 2026-12-16 (Day 26 Full QA Re-Run after fixing `BUG-01`, `BUG-02`, `BUG-03`, `BUG-05`, `BUG-06`, `BUG-07`; `BUG-04` skipped by request)  
 **Test Database Isolation:** Verified `mongodb-memory-server` ephemeral URI (`mongodb://127.0.0.1:<ephemeral>/`) was used for all backend and Playwright tests, never `server/.env`.
 
 ---
@@ -10,62 +9,59 @@
 
 | Suite | Tooling | Passed | Failed | Skipped | Total |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Client Algorithms, Playback, Validation, Security (XSS), Resilience** | Vitest 5.1.2 + React Testing Library + jsdom | 30 | 1 | 0 | 31 |
-| **Server API, Security & DB Failure Modes** | Vitest 5.1.2 + Supertest + `mongodb-memory-server` | 6 | 0 | 0 | 6 |
-| **Full-Stack E2E, Accessibility & Network Failures** | Playwright 1.66.0 + `@axe-core/playwright` | 3 | 2 | 0 | 5 |
-| **Totals** | | **39** | **3** | **0** | **42** |
+| **Client Core Unit & Edge-Case Suite** | `node --test` (`npm --prefix client test`) | 84 | 0 | 0 | 84 |
+| **Server Core API Unit Suite** | `node --test` (`npm --prefix server test`) | 14 | 0 | 0 | 14 |
+| **Client Algorithms, Playback, Validation, XSS, Theme & Regression** | Vitest 5.1.2 + React Testing Library + jsdom | 36 | 0 | 0 | 36 |
+| **Server API, Security, DB Failure Modes & Audit Regression** | Vitest 5.1.2 + Supertest + `mongodb-memory-server` | 7 | 0 | 0 | 7 |
+| **Full-Stack E2E, `@axe-core/playwright` (Light/Dark Desktop/Mobile/Modal) & Failures** | Playwright 1.66.0 + `@axe-core/playwright` | 5 | 0 | 0 | 5 |
+| **Totals** | | **146** | **0** | **0** | **146** |
 
-### Untested / Blocked Items
-- **`axeModalDark` (AuthModal contrast scan in Dark Mode):** Not run separately because `UI-01` halted on `axeDarkDesktop`; shares the same `dark:bg-teal-600 text-white` submit button flagged in `BUG-02`.
-- **`axeDarkMobile` (Mobile 375x812 contrast scan in Dark Mode):** Not run separately because `UI-02` failed on `label-content-name-mismatch` (`BUG-03`) in Light Mobile mode.
-- **Individual visualizers' RTL unit mounts for `GraphVisualizer`, `BstVisualizer`, `LinkedListVisualizer`:** Covered by Playwright `E2E-01` (live browser clicks) and pure-function Vitest suites, not separate RTL component tests (reflected in component coverage below).
+### Remaining Untested / Scope Notes
+- **Previously untested accessibility scans now verified (`0` violations):**
+  - `axeModalDark` (`AuthModal` in Dark Mode, `1280x800`): **PASSED** inside `UI-02, UI-03`.
+  - `axeDarkMobile` (Mobile `375x812` in Dark Mode): **PASSED** inside `UI-02, UI-03`.
+- **Component RTL mount coverage scope:** `GraphVisualizer`, `BstVisualizer`, and `LinkedListVisualizer` are exercised end-to-end in live Chromium via Playwright `E2E-01` (`PASS`) and in pure-function Vitest suites, rather than separate RTL component unit mounts (reflected in component coverage below).
 
 ---
 
 ## 2. Actual Command Outputs
 
-### 2.1 Client Vitest + Coverage
+### 2.1 Core Unit Tests, Lint & Build
+Commands:
+```powershell
+npm --prefix client test
+npm --prefix server test
+npm --prefix client run lint
+npm --prefix client run build
+```
+Observed results:
+- `npm --prefix client test`: `84` passed, `0` failed across `14` suites (`399.94ms`).
+- `npm --prefix server test`: `14` passed, `0` failed across `5` suites (`1762.11ms`).
+- `npm --prefix client run lint`: `0` warnings, `0` errors (`66` files, `104` rules).
+- `npm --prefix client run build`: Clean Vite production bundle (`dist/assets/index-dDGRbsMz.js`, `220ms`).
+
+### 2.2 Client Vitest QA + Coverage
 Command:
 ```powershell
-npx --prefix client vitest run --root client --config qa.vitest.config.js --coverage --coverage.reportOnFailure
+Set-Location client; npx vitest run --config qa.vitest.config.js --coverage
 ```
 Observed output (excerpt):
 ```text
  RUN  v5.1.2 C:/Sahithya/Projects/DSA-VISUALIZER/client
       Coverage enabled with v8
 
- ❯ qa-tests/ui-and-playback.qa.test.jsx (8 tests | 1 failed) 1533ms
-   ✓ Area 3: Playback controls, rapid clicks, mid-animation switches & timer cleanup (2)
-     ✓ supports Play, Pause, Step Forward, Step Back, Reset, Speed, and rapid clicks 451ms
-     ✓ stops playback and resets step when switching algorithm or input mid-animation, and cleans timers on unmount 287ms
-   ❯ Area 4 & Area 6 (XSS): Input validation across visualizers & auth (4)
-     ✓ rejects letters, blanks, huge Infinity values, and too many items in Sorting 93ms
-     ✓ validates Searching target & unsorted Binary Search guard 123ms
-     × validates Stack/Queue/LinkedList/BST value inputs and AuthModal fields 230ms
-     ✓ safely escapes XSS strings in user name and saved input labels 47ms
-   ✓ Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slow network resilience (2)
-     ✓ defaults to light theme, toggles dark mode, persists in localStorage, and keeps Guest Mode working when server is down 194ms
-     ✓ disables submit during slow network and ignores Space shortcut when typing in input 107ms
- ✓ qa-tests/algorithms.qa.test.js (23 tests) 46090ms
-   ✓ Area 1: Sorting algorithms correctness, differential & replay invariants (10)
-     ✓ Bubble Sort (bubble-sort) handles edge cases, large input (n=200), and replay invariants 11617ms
-     ✓ Selection Sort (selection-sort) handles edge cases, large input (n=200), and replay invariants 9864ms
-     ✓ Insertion Sort (insertion-sort) handles edge cases, large input (n=200), and replay invariants 22833ms
-     ✓ Merge Sort (merge-sort) handles edge cases, large input (n=200), and replay invariants 414ms
-     ✓ Quick Sort (quick-sort) handles edge cases, large input (n=200), and replay invariants 1303ms
+ ✓ qa-tests/ui-and-playback.qa.test.jsx (12 tests) 1630ms
+ ✓ qa-tests/algorithms.qa.test.js (24 tests) 42241ms
 
- FAIL  qa-tests/ui-and-playback.qa.test.jsx > Area 4 & Area 6 (XSS): Input validation across visualizers & auth > validates Stack/Queue/LinkedList/BST value inputs and AuthModal fields
-TestingLibraryElementError: Unable to find an element with the text: /Please enter a valid email address/i.
-
- Test Files  1 failed | 1 passed (2)
-      Tests  1 failed | 30 passed (31)
-   Duration  52.41s
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Duration  44.42s
 ```
 
-### 2.2 Server Vitest + Supertest + `mongodb-memory-server` + Coverage
+### 2.3 Server Vitest + Supertest + `mongodb-memory-server` + Coverage
 Command:
 ```powershell
-npx --prefix server vitest run --root server --config qa.vitest.config.js --coverage
+Set-Location server; npx vitest run --config qa.vitest.config.js --coverage
 ```
 Observed output:
 ```text
@@ -75,14 +71,14 @@ Observed output:
 stdout | qa-tests/api-and-security.qa.test.js > Areas 5, 6 & 9: Express + Real Mongoose (mongodb-memory-server) API, Security & DB Failures
 MongoDB connected: 127.0.0.1/test
 
- ✓ qa-tests/api-and-security.qa.test.js (6 tests) 4427ms
+ ✓ qa-tests/api-and-security.qa.test.js (7 tests) 1225ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Duration  6.37s
+      Tests  7 passed (7)
+   Duration  2.42s
 ```
 
-### 2.3 Playwright + `@axe-core/playwright` E2E
+### 2.4 Playwright + `@axe-core/playwright` E2E
 Command:
 ```powershell
 npx playwright test --config e2e/playwright.config.mjs --reporter=line
@@ -93,15 +89,14 @@ Running 5 tests using 1 worker
 
 [1/5] ... E2E-01 & UI-04: All visualizers work in Guest Mode with zero console/page errors -> PASSED
 [2/5] ... E2E-02: Full Sign Up -> Save Input -> Load & Run -> Progress -> Reload -> Log Out -> Log In -> PASSED
-[3/5] ... UI-01 & Addition 4: Light default, Dark persistence & @axe-core/playwright desktop contrast audit -> FAILED (color-contrast on 4 dark:bg-teal-600 text-white nodes, ratio 3.66 < 4.5:1)
-[4/5] ... UI-02, UI-03 & Addition 4: Desktop/Mobile overflow, Drawer Escape, Keyboard & AuthModal axe audit -> FAILED (label-content-name-mismatch on mobile toggle button)
+[3/5] ... UI-01 & Addition 4: Light default, Dark persistence & @axe-core/playwright desktop contrast audit -> PASSED
+[4/5] ... UI-02, UI-03 & Addition 4: Desktop/Mobile overflow, Drawer Escape, Keyboard & AuthModal axe audit -> PASSED
 [5/5] ... FAIL-01 & FAIL-03: Server down and slow network behavior in browser -> PASSED
 
-  2 failed
-  3 passed (28.4s)
+  5 passed (23.9s)
 ```
 
-### 2.4 Secrets Scan & `npm audit`
+### 2.5 Secrets Scan & `npm audit`
 Commands:
 ```powershell
 git ls-files "*env*"
@@ -109,9 +104,9 @@ npm --prefix client audit
 npm --prefix server audit
 ```
 Observed output:
-- Tracked `*env*` files: only `client/.env.example` and `server/.env.example` (`server/.env` is ignored by `.gitignore`). No hardcoded secrets found in tracked source files via `git grep`.
+- Tracked `*env*` files: only `client/.env.example` and `server/.env.example` (`server/.env` is ignored by `.gitignore`).
 - `/client` `npm audit`: `found 0 vulnerabilities`
-- `/server` `npm audit`: `2 moderate severity vulnerabilities` in dev dependency `nodemon -> minimatch` (`GHSA-g3hv-75wg-m249`, `GHSA-c859-jr93-m5j4`).
+- `/server` `npm audit`: `found 0 vulnerabilities`
 
 ---
 
@@ -132,14 +127,14 @@ All files          |   91.71 |    83.33 |     100 |   91.71 |
  src/utils/jwt.js  |   83.33 |       50 |     100 |   83.33 | 6
 ```
 
-### Client Coverage (`63.29%` Statements, `64.79%` Lines)
+### Client Coverage (`64.08%` Statements, `65.49%` Lines)
 - **Sorting algorithms (`bubbleSort.js`, `selectionSort.js`, `insertionSort.js`, `mergeSort.js`, `quickSort.js`):** `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines
 - **Searching algorithms (`linearSearch.js`, `binarySearch.js`):** `100%` Stmts / `97.22%` Branch / `100%` Lines
 - **Graphs (`graphData.js`, `traversal.js`):** `93.54%` Stmts / `94.91%` Lines
 - **Trees (`bst.js`):** `81.35%` Stmts / `82.88%` Lines
-- **Linear (`stack.js`, `queue.js`, `linkedList.js`):** `72.22%` Stmts / `72.72%` Lines
+- **Linear (`stack.js`, `queue.js`, `linkedList.js`, `stepHelpers.js`):** `73.01%` Stmts / `73.55%` Lines
 - **Hooks (`useStepPlayer.js`, `useTheme.js`, `useAuth.js`, `useProgress.js`):** `77.57%` Stmts / `79%` Lines
-- **Components:** `37.74%` Stmts (Sorting/Searching/AuthModal/Navbar/Sidebar/PlaybackControls covered; BST/Graph/LinkedList component JSX mostly exercised in Playwright E2E rather than Vitest RTL).
+- **Components:** `39.03%` Stmts (`Navbar.jsx` `100%`, `StackQueueView.jsx` `94.11%`, `SortingBars.jsx` `92.59%`, `Sidebar.jsx` `88.88%`, `ComplexityCard.jsx` `83.33%`, `MainStage.jsx` `81.81%`, `AuthModal.jsx` `80%`)
 
 ---
 
@@ -152,73 +147,26 @@ All files          |   91.71 |    83.33 |     100 |   91.71 |
 - **Quick Sort (Lomuto):** Confirmed `O(n^2)` worst case (`190` comparisons on sorted `n = 20`). **Matches.**
 - **Linear & Binary Search:** Confirmed `O(1)` best / `O(n)` worst and `O(1)` best / `O(log n)` worst respectively. **Matches.**
 - **Linked List:** Confirmed `insertHead` always emits 2 steps (`O(1)`) regardless of list length (`n = 2` vs `n = 50`). **Matches.**
-- **Queue (`BUG-07` / Accuracy Note):** `ComplexityCard` displays `O(1)` dequeue (standard circular-buffer/linked-list ADT complexity), whereas `queue.js` uses `items.slice(1)` which is `O(n)` in JS arrays.
+- **Queue (`BUG-07` Fixed):** `ComplexityCard` now accurately states `Best Time: O(1)`, `Average Time: O(n)`, `Worst Time: O(n)`, and `Dequeue (Array): O(n) shift`, matching `queue.js` (`items.slice(1)`), with an explicit note on the Queue page (true `O(1)` array dequeue will be covered by Circular Queue on Day 30). **Matches.**
 
 ---
 
-## 5. Bugs & Issues Found (Prioritized)
+## 5. Bugs Status Ledger
 
-### `BUG-01` (Medium) — `AuthModal` native `<input type="email">` validation blocks custom inline validation
-- **Location:** `client/src/components/AuthModal.jsx` (lines 125 & 155)
-- **Steps to Reproduce:**
-  1. Click `Sign up` in the navbar.
-  2. Enter Name `"A"`, Email `"bad-email"`, Password `"123"`.
-  3. Click the `Sign up` submit button.
-- **Actual Result:** Native HTML5 validation on `<input type="email">` intercepts and silently cancels `onSubmit`; our custom rose error banner (`"Name must be at least 2 characters."` / `"Please enter a valid email address."`) never renders. Additionally, `!trimmedEmail.includes('@')` accepts invalid emails like `"user@"` that fail the server's `/^\S+@\S+\.\S+$/` check.
-- **Expected Result:** Clicking submit runs React validation consistently and displays the calm inline error banner inside the modal.
-- **Suggested Fix:** Add `noValidate` to `<form onSubmit={handleSubmit}>` and align the email regex with `/^\S+@\S+\.\S+$/`.
-
-### `BUG-02` (High / Serious Accessibility) — Insufficient WCAG 2 AA color contrast in Dark Mode (`3.66:1 < 4.5:1`)
-- **Location:** `dark:bg-teal-600` paired with `text-white` in `Navbar.jsx`, `PlaybackControls.jsx`, `SortingVisualizer.jsx`, `SearchingVisualizer.jsx`, `StackQueueVisualizer.jsx`, `LinkedListVisualizer.jsx`, `BstVisualizer.jsx`, `GraphVisualizer.jsx`, `SavedInputsPanel.jsx`, `AuthModal.jsx`, and `MainStage.jsx`.
-- **Steps to Reproduce:**
-  1. Switch to **Dark Theme** on desktop (`1280x800`).
-  2. Run `@axe-core/playwright` (`new AxeBuilder({ page }).analyze()`).
-- **Actual Result:** `@axe-core/playwright` reports serious `color-contrast` violations (`#ffffff` on `#009689` = `3.66:1`, failing the `4.5:1` threshold) on the `DV` badge, `Sign up` button, active `Bubble Sort` pill, and `Play` button.
-- **Expected Result:** Zero WCAG 2 AA `color-contrast` violations (`>= 4.5:1`).
-- **Suggested Fix:** Use `dark:bg-teal-700 dark:hover:bg-teal-600` (teal-700 `#00786f` on white is `>= 5.3:1`, passing `4.5:1`) or `dark:bg-teal-500 dark:text-slate-950` consistently for primary teal buttons/badges in Dark Mode.
-
-### `BUG-03` (Medium / Serious Accessibility) — Mobile menu toggle violates WCAG 2.5.3 Label in Name
-- **Location:** `client/src/components/Navbar.jsx` (lines 17–25)
-- **Steps to Reproduce:**
-  1. Resize viewport to mobile (`375x812`).
-  2. Run `@axe-core/playwright` (`new AxeBuilder({ page }).analyze()`).
-- **Actual Result:** `@axe-core/playwright` flags `label-content-name-mismatch`: visible text is `"Topics"` (or `"Close"`), while `aria-label="Toggle algorithm navigation"` replaces the accessible name without containing `"Topics"` or `"Close"`.
-- **Expected Result:** Accessible name includes or matches the visible label (e.g., `"Topics — toggle algorithm navigation"` / `"Close algorithm navigation"` or removing redundant `aria-label` / using clear text).
-- **Suggested Fix:** Update `aria-label={isSidebarOpen ? 'Close algorithm navigation' : 'Topics — open algorithm navigation'}` (or use clear visible text without overriding it).
-
-### `BUG-04` (Low / Performance) — Quadratic sorting step generators allocate full array clones on every step
-- **Location:** `client/src/algorithms/sorting/bubbleSort.js`, `selectionSort.js`, `insertionSort.js`, `stepHelpers.js`
-- **Steps to Reproduce:**
-  1. Call `bubbleSortSteps`, `selectionSortSteps`, or `insertionSortSteps` with `n = 200` elements.
-- **Actual Result:** Generates tens of thousands of step snapshots with full `[...array]` and `[...sorted]` copies (`11.6s`, `9.8s`, `22.8s` under Vitest+v8, exceeding Vitest's 5s default timeout).
-- **Expected Result:** Fast execution (or documented/enforced maximum input guard if intended only for visualization sizes).
-- **Suggested Fix:** Keep UI capped at 25 items and optionally guard/cap or optimize step array allocation (`sorted` snapshot reuse when unchanged) if larger arrays are tested.
-
-### `BUG-05` (Low / UX) — Brief Light-to-Dark theme flash on page reload
-- **Location:** `client/src/hooks/useTheme.js` & `client/index.html`
-- **Steps to Reproduce:**
-  1. Enable Dark Theme (`localStorage` stores `'dark'`).
-  2. Reload the page (`page.reload()`).
-- **Actual Result:** `.dark` is applied inside `useEffect` after React's first paint, causing a brief flash of Light Theme before transitioning to Dark Theme.
-- **Expected Result:** Dark Theme class is present before first paint with zero flash.
-- **Suggested Fix:** Add a tiny synchronous inline script in `client/index.html` `<head>` to apply `document.documentElement.classList.add('dark')` if `localStorage.getItem('dsa-visualizer-theme') === 'dark'` before React mounts.
-
-### `BUG-06` (Low / Security) — 2 moderate dev-dependency vulnerabilities in `/server`
-- **Location:** `server/package.json` (`nodemon` -> `minimatch`)
-- **Steps to Reproduce:** Run `npm --prefix server audit`.
-- **Actual Result:** Reports 2 moderate severity ReDoS/glob advisories (`GHSA-g3hv-75wg-m249`, `GHSA-c859-jr93-m5j4`) inside devDependency `nodemon`.
-- **Expected Result:** Clean `npm audit` or updated `nodemon` / Node `--watch` alternative.
-- **Suggested Fix:** Run `npm --prefix server audit fix` or replace `nodemon` with Node's built-in `node --watch src/index.js`.
+| ID | Severity | Summary | Status | Regression Coverage |
+| :--- | :--- | :--- | :--- | :--- |
+| `BUG-02` | High / A11y | Dark Mode `dark:bg-teal-600` (`3.66:1`) failed WCAG 2 AA contrast | **Fixed & Verified** (`3343fff` / `fc14123`: `dark:bg-teal-700 dark:hover:bg-teal-800` across 11 components) | `ui-and-playback.qa.test.jsx`, Playwright `UI-01` + `UI-02` (desktop, hover, modal, mobile dark `@axe-core/playwright`) |
+| `BUG-01` | Medium | `AuthModal` native `<input type="email">` blocked custom React validation | **Fixed & Verified** (`3343fff`: `noValidate` + `/^\S+@\S+\.\S+$/`) | `ui-and-playback.qa.test.jsx`, Playwright `E2E-02` |
+| `BUG-03` | Medium / A11y | Mobile toggle `aria-label` mismatched visible `Topics` / `Close` text | **Fixed & Verified** (`56fd8c6`: `{isSidebarOpen ? 'Close topics' : 'Topics menu'}`) | `ui-and-playback.qa.test.jsx`, Playwright `UI-02` (`label-content-name-mismatch` resolved) |
+| `BUG-05` | Low / UX | Brief Light-to-Dark flash on page reload before `useEffect` ran | **Fixed & Verified** (`18f17ec`: synchronous `<head>` script in `client/index.html`) | `ui-and-playback.qa.test.jsx`, Playwright `UI-01` (pre-React reload check) |
+| `BUG-07` | Accuracy | Queue displayed `O(1)` dequeue while `queue.js` used `O(n)` `slice(1)` | **Fixed & Verified** (`7d5a56b`: aligned `algorithms.js`, JSDoc, and on-page Queue note) | `algorithms.qa.test.js`, `ui-and-playback.qa.test.jsx`, Playwright `E2E-01` |
+| `BUG-06` | Low / Security | 2 moderate `nodemon` -> `minimatch` advisories in `/server` | **Fixed & Verified** (`aee4114`: replaced with `node --watch src/index.js`, removed `nodemon`) | `api-and-security.qa.test.js`, `npm --prefix server audit` (`0` vulnerabilities) |
+| `BUG-04` | Low / Perf | Full array clones in quadratic `n = 200` step generators | **Skipped / Deferred** (per user instruction; UI caps sorting input at `25` items) | Tracked in `algorithms.qa.test.js` |
 
 ---
 
-## 6. Missing / Out-of-Scope Features (Reported Separately)
-- BST node deletion
-- Directed / weighted graphs and custom graph node creation
-- Doubly / Circular Linked Lists, Heaps, Tries, Shortest Path algorithms
-- Dedicated `/progress` or `/profile` route
-- Refresh tokens, password reset, and API rate limiting
-
----
-
-**Next Step:** Review this report and let me know which bug you'd like to fix first—we will fix them one at a time and add a regression test for each!
+## 6. Missing / Roadmap Features (Tracked for Priorities 1–3)
+The baseline visualizers cover 12 core algorithms cleanly (`146/146` checks passing). Upcoming roadmap items tracked in `PLAN.md`:
+- **Phase 11 (Days 27–28):** Searchable, collapsible sidebar categories + reusable C++ / Java / Python `CodeTabs` with active line highlighting.
+- **Priority 1 (Days 29–39):** Array Operations, Circular Queue (`O(1)`), Binary Heap & Heap Sort, Hash Table, Dijkstra's Shortest Path, Fibonacci & 0/1 Knapsack, plus verified C++/Java/Python snippets on all Priority 1 topics, full QA, and deployment.
+- **Priority 2 (Days 40–55) & Priority 3 (Days 56–70):** Advanced structures, sorting/searching extensions, backtracking, advanced graph/greedy/DP/string algorithms, and final full-stack QA.

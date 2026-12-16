@@ -26,3 +26,7 @@ coverage/
 test-results/
 playwright-report/
 debug.log
+LEARNING_LOG.md
+PLAN.md
+TEST_PLAN.md
+TEST_REPORT.md

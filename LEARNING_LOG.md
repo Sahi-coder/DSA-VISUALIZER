@@ -544,3 +544,27 @@
 
 ### Next Step
 - **Day 26:** Re-run the full QA suite (Vitest client + server, `node --test` suites, Playwright E2E + `@axe-core/playwright` including Dark Mobile and Dark `AuthModal` scans) and update `TEST_REPORT.md`.
+
+---
+
+## Day 26: Full QA Re-Run & Updated `TEST_REPORT.md`
+
+### Work Done
+- Added the two previously untested accessibility checks (`axeDarkMobile` at `375x812` and `axeModalDark` on `AuthModal`) to `e2e/fullstack.qa.spec.mjs` (`UI-02, UI-03`).
+- Executed every automated suite after fixing `BUG-01`, `BUG-02`, `BUG-03`, `BUG-05`, `BUG-06`, and `BUG-07`:
+  - `npm --prefix client test` (`84/84` passed) & `npm --prefix server test` (`14/14` passed)
+  - `npm --prefix client run lint` (`0` warnings/errors on `66` files) & `npm --prefix client run build` (`220ms`)
+  - Client Vitest QA + V8 coverage (`36/36` passed; `64.08%` Stmts / `65.49%` Lines)
+  - Server Vitest QA + V8 coverage (`7/7` passed against `mongodb-memory-server`; `91.71%` Stmts / `100%` Funcs)
+  - Full Playwright + `@axe-core/playwright` (`5/5` passed in `23.9s` with `0` violations across Light/Dark Desktop, Hover, Mobile, and `AuthModal`)
+  - Secrets check (`git ls-files "*env*"` shows only `.env.example` files) and `npm audit` (`0` vulnerabilities in both `/client` and `/server`)
+- Updated `TEST_REPORT.md` with fresh metrics, coverage tables, complexity verification, and bug statuses (`146/146` passing).
+
+### Concepts Learned
+- **Transition-settling during automated contrast checks:** Waiting `250ms` after toggling themes lets CSS `transition-colors` (`150ms`) finish interpolating before `@axe-core/playwright` samples computed colors, avoiding false-positive mid-fade contrast readings.
+
+### Problems & Solutions
+- Initially, `axeDarkMobile` caught an intermediate `#4d5c71` on `#cdd1d7` (`4.44:1`) right as Tailwind's `150ms` `transition-colors` was fading between Light and Dark classes; adding `await page.waitForTimeout(250)` after toggling theme resolved the timing artifact and confirmed `0` real WCAG 2 AA violations.
+
+### Next Step
+- **Day 27 (Phase 11):** Upgrade `Sidebar.jsx` with a searchable, collapsible category menu while preserving progress indicators and keyboard accessibility.

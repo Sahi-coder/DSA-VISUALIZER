@@ -310,6 +310,21 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
 
     const axeLightMobile = await new AxeBuilder({ page }).analyze()
     expect(axeLightMobile.violations, JSON.stringify(axeLightMobile.violations, null, 2)).toEqual([])
+
+    // Dark Mobile (375x812) axe-core scan
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+    await page.waitForTimeout(250)
+    const axeDarkMobile = await new AxeBuilder({ page }).analyze()
+    expect(axeDarkMobile.violations, JSON.stringify(axeDarkMobile.violations, null, 2)).toEqual([])
+
+    // Dark AuthModal axe-core scan (Desktop)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.locator('header').getByRole('button', { name: 'Log in' }).click()
+    const axeModalDark = await new AxeBuilder({ page }).analyze()
+    expect(axeModalDark.violations, JSON.stringify(axeModalDark.violations, null, 2)).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
   })
 
   test('FAIL-01 & FAIL-03: Server down and slow network behavior in browser', async ({ page }) => {
