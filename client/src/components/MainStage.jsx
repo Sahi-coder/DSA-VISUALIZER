@@ -3,6 +3,7 @@ import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import ComplexityCard from './ComplexityCard'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
+import StackQueueVisualizer from './StackQueueVisualizer'
 
 function MainStage({ algorithm, onSelectAlgorithm }) {
   if (!algorithm) {
@@ -11,6 +12,8 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
 
   const isSortingReady = Object.hasOwn(SORTING_ALGORITHMS, algorithm.id)
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
+  const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
+  const isReady = isSortingReady || isSearchingReady || isStackOrQueue
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -47,7 +50,14 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
           </>
         )}
 
-        {!isSortingReady && !isSearchingReady && (
+        {isStackOrQueue && (
+          <>
+            <StackQueueVisualizer key={algorithm.id} mode={algorithm.id} />
+            <ComplexityCard complexity={algorithm.complexity} />
+          </>
+        )}
+
+        {!isReady && (
           <section className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12 dark:border-slate-700 dark:bg-slate-900">
             <div className="mx-auto max-w-md space-y-3">
               <span className="inline-block rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -57,7 +67,7 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
                 Ready for {algorithm.name}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                This visualizer is coming up next in our roadmap. Try Sorting or Searching in the meantime!
+                This visualizer is coming up next in our roadmap. Try Sorting, Searching, Stack, or Queue in the meantime!
               </p>
             </div>
           </section>

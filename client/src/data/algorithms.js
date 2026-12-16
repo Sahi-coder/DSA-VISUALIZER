@@ -105,11 +105,27 @@ export const ALGORITHM_CATEGORIES = [
         id: 'stack',
         name: 'Stack',
         description: 'Last-In, First-Out (LIFO) collection supporting push, pop, and peek operations.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(1)',
+          worst: 'O(1)',
+          space: 'O(n)',
+          requirementLabel: 'Order',
+          requirement: 'LIFO',
+        },
       },
       {
         id: 'queue',
         name: 'Queue',
         description: 'First-In, First-Out (FIFO) collection supporting enqueue, dequeue, and front operations.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(1)',
+          worst: 'O(1)',
+          space: 'O(n)',
+          requirementLabel: 'Order',
+          requirement: 'FIFO',
+        },
       },
       {
         id: 'linked-list',

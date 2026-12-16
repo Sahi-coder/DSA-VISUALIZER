@@ -5,7 +5,8 @@ const BASE_INTERVAL_MS = 600
 /**
  * Plays through a precomputed list of algorithm step objects.
  */
-export function useStepPlayer(steps) {
+export function useStepPlayer(steps, options = {}) {
+  const { autoPlay = false } = options
   const [prevSteps, setPrevSteps] = useState(steps)
   const [stepIndex, setStepIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -15,7 +16,7 @@ export function useStepPlayer(steps) {
   if (steps !== prevSteps) {
     setPrevSteps(steps)
     setStepIndex(0)
-    setIsPlaying(false)
+    setIsPlaying(autoPlay && steps.length > 1)
   }
 
   const totalSteps = steps.length

@@ -150,3 +150,25 @@
 
 ### Next Step
 - **Day 8 (Phase 4):** Implement pure step generators for Stack (`push`, `pop`, `peek`) and Queue (`enqueue`, `dequeue`, `front`) and build their visualizers.
+
+---
+
+## Day 8: Stack & Queue Visualizers
+
+### Work Done
+- Created `client/src/algorithms/linear/stepHelpers.js`, `stack.js` (`stackOperationSteps`, `stackSequenceSteps`), and `queue.js` (`queueOperationSteps`, `queueSequenceSteps`).
+- Added unit tests in `client/src/algorithms/linear/stack.test.js` and `client/src/algorithms/linear/queue.test.js` (37/37 total tests passing across 9 suites).
+- Added an optional `{ autoPlay }` setting to `client/src/hooks/useStepPlayer.js` so single operations and demo sequences animate immediately when triggered.
+- Built `client/src/components/StackQueueView.jsx` (vertical Stack with `TOP`/`Bottom` labels, horizontal Queue with `Front`/`Rear` labels) and `client/src/components/StackQueueVisualizer.jsx` (Push/Pop/Peek, Enqueue/Dequeue/Front, Run Demo, Clear, Reset, and Recent Operations log).
+- Added complexity metadata for Stack and Queue in `client/src/data/algorithms.js` and wired both into `client/src/components/MainStage.jsx`.
+
+### Concepts Learned
+- **LIFO vs. FIFO:** A Stack always inserts and removes from the same end (`Top`), while a Queue inserts at `Rear` and removes from `Front`.
+- **Underflow handling:** Explicitly returning an `'error'` step state keeps empty `pop()`/`peek()`/`dequeue()`/`front()` attempts informative instead of failing silently.
+- **Resetting component state with `key`:** Passing `key={algorithm.id}` to `StackQueueVisualizer` cleanly resets local Stack/Queue state when switching between the two modes without extra `useEffect` logic.
+
+### Problems & Solutions
+- None; all 37 unit tests, `oxlint` (40 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 9:** Implement pure step generators for a Singly Linked List (`insertHead`, `insertTail`, `deleteValue`, `search`) and render nodes connected by pointer arrows.
