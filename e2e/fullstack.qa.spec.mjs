@@ -8,6 +8,7 @@ import { MongoMemoryServer } from '../server/node_modules/mongodb-memory-server/
 import mongoose from '../server/node_modules/mongoose/index.js'
 import { createApp } from '../server/src/app.js'
 import { connectDatabase } from '../server/src/config/db.js'
+import { TOTAL_ALGORITHM_COUNT } from '../client/src/data/algorithms.js'
 import { Progress } from '../server/src/models/Progress.js'
 import { SavedInput } from '../server/src/models/SavedInput.js'
 import { User } from '../server/src/models/User.js'
@@ -145,6 +146,14 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
 
+    // Array Operations
+    await page.getByRole('button', { name: 'Array Operations' }).first().click()
+    await page.getByRole('button', { name: 'Insert', exact: true }).click()
+    await expect(page.getByText(/Inserted 99 at index 1/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Traverse', exact: true }).click()
+    await expect(page.getByText(/Traversal complete/i)).toBeVisible()
+    await expect(page.getByText(/Active line:/i)).toBeVisible()
+
     // Stack
     await page.getByRole('button', { name: 'Stack' }).first().click()
     await page.getByRole('button', { name: 'Push' }).click()
@@ -197,7 +206,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.locator('[role="dialog"] button[type="submit"]').click()
 
     await expect(page.getByText('Sahithya QA')).toBeVisible()
-    await expect(page.getByText('0/12')).toBeVisible()
+    await expect(page.getByText(`0/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
 
     // 2. Enter custom array and save it
     const arrayInput = page.getByLabel(/Custom Array/i)
@@ -217,19 +226,19 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     // 4. Mark as Learned and check progress
     await page.getByRole('button', { name: 'Mark as Learned' }).click()
     await expect(page.getByRole('button', { name: 'Learned' })).toBeVisible()
-    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
     await expect(page.getByText('Done')).toBeVisible()
 
     // 5. Reload page -> session, saved input, and progress persist
     await page.reload()
     await expect(page.getByText('Sahithya QA')).toBeVisible()
-    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
     await expect(page.getByText('My QA Array')).toBeVisible()
 
     // 6. Log out -> guest mode restored, progress hidden
     await page.getByRole('button', { name: 'Log out' }).click()
     await expect(page.getByText('Guest Mode')).toBeVisible()
-    await expect(page.getByText('1/12')).toBeHidden()
+    await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeHidden()
 
     // 7. Log back in -> saved input & progress restored
     await page.locator('header').getByRole('button', { name: 'Log in' }).click()
@@ -237,7 +246,7 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.getByLabel('Password').fill('password123')
     await page.locator('[role="dialog"] button[type="submit"]').click()
 
-    await expect(page.getByText('1/12')).toBeVisible()
+    await expect(page.getByText(`1/${TOTAL_ALGORITHM_COUNT}`)).toBeVisible()
     await expect(page.getByText('My QA Array')).toBeVisible()
     expect(consoleErrors).toEqual([])
   })

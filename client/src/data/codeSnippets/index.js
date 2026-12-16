@@ -1,3 +1,7 @@
+import { ARRAY_OPS_SNIPPETS } from './arrayOps.js'
+
+export { ARRAY_OPS_SNIPPETS }
+
 export const BUBBLE_SORT_SNIPPETS = {
   cpp: `void bubbleSort(vector<int>& arr) {
     int n = arr.size();
@@ -42,6 +46,7 @@ export const BUBBLE_SORT_SNIPPETS = {
 
 const SNIPPETS_BY_ALGORITHM = {
   'bubble-sort': BUBBLE_SORT_SNIPPETS,
+  'array-operations': ARRAY_OPS_SNIPPETS,
 }
 
 export function getCodeSnippets(algorithmId) {

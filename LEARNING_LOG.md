@@ -611,3 +611,25 @@
 
 ### Next Step
 - **Day 29 (Phase 12 — Priority 1):** Implement **Array Operations** (`insert`, `delete`, `update`, `traverse`) pure step generator + UI + C++/Java/Python snippets + tests.
+
+---
+
+## Day 29: Priority 1 — Array Operations Visualizer
+
+### Work Done
+- Added `array-operations` (`Array Operations`) to `client/src/data/algorithms.js` with accurate `O(1)` access/update and `O(n)` insert/delete/traverse complexity metadata.
+- Built `client/src/algorithms/linear/arrayOps.js` (`arrayOperationSteps`, `arraySequenceSteps`) emitting pure immutable snapshots for `insert` (element-by-element right shift), `delete` (element-by-element left shift), `update` (`O(1)` direct overwrite), and `traverse`, each mapped to `codeLine` across C++, Java, and Python.
+- Created `client/src/algorithms/linear/arrayOps.test.js` covering shifts, `O(1)` 2-step update invariance (`n = 2` vs `n = 50`), traversal order, bounds/empty guards, and sequence chaining.
+- Created `client/src/data/codeSnippets/arrayOps.js`, registered it in `client/src/data/codeSnippets/index.js`, and verified both Java (`javac`/`java` 21.0.11 -> `99 33 45 64 | JAVA_PASS`) and Python (`C:\Users\annam\anaconda3\python.exe` -> `99 33 45 64 | PYTHON_PASS`).
+- Built `client/src/components/ArrayView.jsx` and `client/src/components/ArrayVisualizer.jsx` (custom array editor, bounds/number validation, playback controls, `SavedInputsPanel`, recent operations, and `CodeTabs` sync) and wired them into `client/src/components/MainStage.jsx`.
+- Updated `e2e/fullstack.qa.spec.mjs` to import `TOTAL_ALGORITHM_COUNT` dynamically (so progress bar checks scale automatically from `0/12` to `0/13+`) and added Day 29 tests in `ui-and-playback.qa.test.jsx` and `E2E-01`.
+
+### Concepts Learned
+- **Why array insertion/deletion is `O(n)` while update is `O(1)`:** Contiguous index layout gives instant offset lookup for `update(idx, val)` (`2` steps at any array length), whereas inserting or deleting at an index shifts neighboring slots one by one.
+- **Data-driven E2E assertions (`TOTAL_ALGORITHM_COUNT`):** Deriving expected counts from source metadata prevents progress-bar E2E tests from breaking every time a new topic joins the curriculum.
+
+### Problems & Solutions
+- Fixed ESM import extension (`./arrayOps.js`) in `client/src/data/codeSnippets/index.js` for Node compatibility and used `{ name: 'Insert', exact: true }` in Playwright so `Insert` doesn't match `Insertion Sort`; all `90/90` unit tests, `15/15` Vitest RTL tests, `0` lint issues, Vite build, and `5/5` Playwright suites passed.
+
+### Next Step
+- **Day 30 (Phase 12 — Priority 1):** Implement **Circular Queue** (`front`, `rear`, wrap-around indexing, full/empty guards, `O(1)` enqueue & dequeue) + UI + C++/Java/Python snippets + tests.

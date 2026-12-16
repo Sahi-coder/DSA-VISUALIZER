@@ -3,6 +3,7 @@ import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import { getCodeSnippets } from '../data/codeSnippets'
 import { useAuth } from '../hooks/useAuth'
+import ArrayVisualizer from './ArrayVisualizer'
 import BstVisualizer from './BstVisualizer'
 import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
@@ -44,6 +45,7 @@ function MainStage({
 
   const isSortingReady = Object.hasOwn(SORTING_ALGORITHMS, algorithm.id)
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
+  const isArrayOps = algorithm.id === 'array-operations'
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
   const isLinkedList = algorithm.id === 'linked-list'
   const isBst = algorithm.id === 'bst'
@@ -127,6 +129,21 @@ function MainStage({
               onOpenAuth={onOpenAuth}
             />
             <ComplexityCard complexity={algorithm.complexity} />
+          </>
+        )}
+
+        {isArrayOps && (
+          <>
+            <ArrayVisualizer
+              onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
+            />
+            <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={algorithm.id}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 

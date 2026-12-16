@@ -410,4 +410,25 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
       'if arr[j] > arr[j + 1]:'
     )
   })
+
+  it('Day 29: Array Operations validates input, executes update/insert/delete, and syncs CodeTabs', () => {
+    renderApp()
+
+    const sidebar = within(screen.getByRole('complementary', { name: 'Algorithms and Data Structures' }))
+    fireEvent.click(sidebar.getByRole('button', { name: 'Array Operations' }))
+
+    expect(screen.getByRole('heading', { name: 'Array Operations' })).toBeInTheDocument()
+    expect(screen.getByText('Access / Update')).toBeInTheDocument()
+
+    // Invalid custom array shows inline error
+    fireEvent.change(screen.getByLabelText(/Custom Array/i), { target: { value: '10, bad' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply Array' }))
+    expect(screen.getByText(/All array entries must be valid numbers/i)).toBeInTheDocument()
+
+    // Update index 1 -> value 99 & verify CodeTabs active line updates
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }))
+    expect(screen.getByText(/Accessing index 1 directly in O\(1\)/i)).toBeInTheDocument()
+    const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(codeSection.getByText('Active line: 16')).toBeInTheDocument()
+  })
 })

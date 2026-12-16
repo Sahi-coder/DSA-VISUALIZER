@@ -102,6 +102,20 @@ export const ALGORITHM_CATEGORIES = [
     label: 'Data Structures',
     items: [
       {
+        id: 'array-operations',
+        name: 'Array Operations',
+        description:
+          'Contiguous indexed collection supporting O(1) direct update/access, O(n) middle insertion or deletion via shifting, and O(n) traversal.',
+        complexity: {
+          best: 'O(1)',
+          average: 'O(n)',
+          worst: 'O(n)',
+          space: 'O(n)',
+          requirementLabel: 'Access / Update',
+          requirement: 'O(1)',
+        },
+      },
+      {
         id: 'stack',
         name: 'Stack',
         description: 'Last-In, First-Out (LIFO) collection supporting push, pop, and peek operations.',
