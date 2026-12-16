@@ -1,7 +1,10 @@
+import { useCallback, useState } from 'react'
 import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
+import { getCodeSnippets } from '../data/codeSnippets'
 import { useAuth } from '../hooks/useAuth'
 import BstVisualizer from './BstVisualizer'
+import CodeTabs from './CodeTabs'
 import ComplexityCard from './ComplexityCard'
 import GraphVisualizer from './GraphVisualizer'
 import LinkedListVisualizer from './LinkedListVisualizer'
@@ -19,10 +22,25 @@ function MainStage({
   onToggleLearned,
 }) {
   const { isAuthenticated } = useAuth()
+  const [codeLineState, setCodeLineState] = useState({
+    algorithmId: null,
+    codeLine: null,
+  })
+
+  const handleCodeLineChange = useCallback(
+    (codeLine) => {
+      setCodeLineState({ algorithmId: algorithm?.id ?? null, codeLine })
+    },
+    [algorithm?.id]
+  )
 
   if (!algorithm) {
     return null
   }
+
+  const activeCodeLine =
+    codeLineState.algorithmId === algorithm.id ? codeLineState.codeLine : null
+  const codeSnippets = getCodeSnippets(algorithm.id)
 
   const isSortingReady = Object.hasOwn(SORTING_ALGORITHMS, algorithm.id)
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
@@ -32,7 +50,7 @@ function MainStage({
   const isGraph = algorithm.id === 'graph-traversal'
 
   return (
-    <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8">
+    <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -90,8 +108,14 @@ function MainStage({
               algorithmId={algorithm.id}
               onSelectAlgorithm={onSelectAlgorithm}
               onOpenAuth={onOpenAuth}
+              onCodeLineChange={handleCodeLineChange}
             />
             <ComplexityCard complexity={algorithm.complexity} />
+            <CodeTabs
+              key={algorithm.id}
+              snippets={codeSnippets}
+              activeCodeLine={activeCodeLine}
+            />
           </>
         )}
 

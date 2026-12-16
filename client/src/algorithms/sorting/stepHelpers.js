@@ -11,6 +11,7 @@ export function createSortStep({
   description = '',
   comparisons = 0,
   swaps = 0,
+  codeLine = null,
 }) {
   return {
     array: [...array],
@@ -20,6 +21,7 @@ export function createSortStep({
     pivot,
     range: range ? [...range] : null,
     description,
+    codeLine,
     stats: {
       comparisons,
       swaps,

@@ -1,5 +1,14 @@
 import { allIndices, createSortStep } from './stepHelpers.js'
 
+const BUBBLE_LINES = {
+  start: { cpp: 1, java: 1, python: 1 },
+  compare: { cpp: 6, java: 6, python: 6 },
+  swap: { cpp: 7, java: [7, 8, 9], python: 7 },
+  passDone: { cpp: 3, java: 3, python: 3 },
+  earlyExit: { cpp: 11, java: 13, python: [9, 10] },
+  done: { cpp: 13, java: 15, python: 11 },
+}
+
 /**
  * Generates step-by-step snapshots for Bubble Sort without mutating inputArray.
  */
@@ -14,6 +23,7 @@ export function bubbleSortSteps(inputArray = []) {
     steps.push(
       createSortStep({
         array: arr,
+        codeLine: BUBBLE_LINES.done,
         description: 'Array is empty — nothing to sort.',
       })
     )
@@ -25,6 +35,7 @@ export function bubbleSortSteps(inputArray = []) {
       createSortStep({
         array: arr,
         sorted: [0],
+        codeLine: BUBBLE_LINES.done,
         description: `Single element (${arr[0]}) is already sorted.`,
       })
     )
@@ -34,6 +45,7 @@ export function bubbleSortSteps(inputArray = []) {
   steps.push(
     createSortStep({
       array: arr,
+      codeLine: BUBBLE_LINES.start,
       description: `Starting Bubble Sort on ${n} elements.`,
     })
   )
@@ -52,6 +64,7 @@ export function bubbleSortSteps(inputArray = []) {
           sorted: sortedSet,
           comparisons,
           swaps,
+          codeLine: BUBBLE_LINES.compare,
           description: `Comparing index ${j} (${arr[j]}) and index ${j + 1} (${arr[j + 1]}).`,
         })
       )
@@ -70,6 +83,7 @@ export function bubbleSortSteps(inputArray = []) {
             sorted: sortedSet,
             comparisons,
             swaps,
+            codeLine: BUBBLE_LINES.swap,
             description: `Swapped ${arr[j + 1]} and ${arr[j]} because ${arr[j + 1]} > ${arr[j]}.`,
           })
         )
@@ -87,6 +101,7 @@ export function bubbleSortSteps(inputArray = []) {
           sorted: remainingSorted,
           comparisons,
           swaps,
+          codeLine: BUBBLE_LINES.earlyExit,
           description: 'No swaps in this pass — array is already sorted!',
         })
       )
@@ -99,6 +114,7 @@ export function bubbleSortSteps(inputArray = []) {
         sorted: sortedSet,
         comparisons,
         swaps,
+        codeLine: BUBBLE_LINES.passDone,
         description: `Pass ${i + 1} complete — ${arr[newlySortedIndex]} is in its final position.`,
       })
     )
@@ -110,6 +126,7 @@ export function bubbleSortSteps(inputArray = []) {
       sorted: allIndices(n),
       comparisons,
       swaps,
+      codeLine: BUBBLE_LINES.done,
       description: 'Bubble Sort complete!',
     })
   )

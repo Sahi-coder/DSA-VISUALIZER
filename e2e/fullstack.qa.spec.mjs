@@ -131,6 +131,10 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
     await page.getByRole('button', { name: 'Step Forward' }).click()
     await expect(page.getByText(/^Step 2 \//)).toBeVisible()
+    await expect(page.getByText('Active line: 6')).toBeVisible()
+    await page.getByRole('tab', { name: 'Python' }).click()
+    await expect(page.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: 'C++' }).click()
 
     // Quick Sort
     await page.getByRole('button', { name: 'Quick Sort' }).first().click()

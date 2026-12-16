@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 import { AuthProvider } from '../src/context/AuthProvider'
+import { tokenizeCodeLine } from '../src/utils/codeHighlight'
 
 function renderApp() {
   return render(
@@ -365,5 +366,48 @@ describe('Area 7 & Area 9: Theme persistence, keyboard guards, server-down & slo
     fireEvent.click(sidebar.getByRole('button', { name: 'Reset filter' }))
     expect(searchInput).toHaveValue('')
     expect(sidebar.getByRole('button', { name: 'Stack' })).toBeInTheDocument()
+  })
+
+  it('Day 28: CodeTabs switches C++/Java/Python tabs, copies code, highlights syntax, and syncs active line with playback', async () => {
+    const tokensCpp = tokenizeCodeLine('if (arr[j] > arr[j + 1]) { // compare', 'cpp')
+    expect(tokensCpp.some((t) => t.type === 'keyword' && t.text === 'if')).toBe(true)
+    expect(tokensCpp.some((t) => t.type === 'comment' && t.text.includes('// compare'))).toBe(true)
+
+    const tokensPy = tokenizeCodeLine('for i in range(n): # loop "ok"', 'python')
+    expect(tokensPy.some((t) => t.type === 'keyword' && t.text === 'range')).toBe(true)
+    expect(tokensPy.some((t) => t.type === 'comment' && t.text.includes('# loop'))).toBe(true)
+
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    renderApp()
+
+    const codeSection = within(screen.getByRole('region', { name: 'Implementation code viewer' }))
+    expect(codeSection.getByText('Active line: 1')).toBeInTheDocument()
+
+    // Step Forward in Bubble Sort -> moves highlight from line 1 to line 6 (compare)
+    fireEvent.click(screen.getByRole('button', { name: 'Step Forward' }))
+    expect(codeSection.getByText('Active line: 6')).toBeInTheDocument()
+    const cppPanel = codeSection.getByRole('tabpanel')
+    expect(cppPanel.querySelector('[data-active-line="true"]')).toHaveTextContent('if (arr[j] > arr[j + 1])')
+
+    // Switch to Java tab & verify Copy button
+    const javaTab = codeSection.getByRole('tab', { name: 'Java' })
+    fireEvent.click(javaTab)
+    expect(javaTab).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(codeSection.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    expect(writeText.mock.calls[0][0]).toContain('static void bubbleSort(int[] arr)')
+    expect(codeSection.getByRole('button', { name: 'Copied!' })).toBeInTheDocument()
+
+    // ArrowRight keyboard navigation moves from Java tab -> Python tab
+    fireEvent.keyDown(javaTab, { key: 'ArrowRight' })
+    expect(codeSection.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true')
+    expect(codeSection.getByRole('tabpanel').querySelector('[data-active-line="true"]')).toHaveTextContent(
+      'if arr[j] > arr[j + 1]:'
+    )
   })
 })

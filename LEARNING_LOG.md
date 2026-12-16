@@ -589,3 +589,25 @@
 
 ### Next Step
 - **Day 28 (Phase 11):** Build the reusable `CodeTabs` component (C++, Java, Python tabs, calm solid-color syntax highlighting, Copy button, and active `codeLine` highlighting).
+
+---
+
+## Day 28: Reusable `CodeTabs` Component (C++, Java, Python)
+
+### Work Done
+- Created `client/src/utils/codeHighlight.js` — a pure, zero-dependency syntax tokenizer for C++, Java, and Python using calm solid-color Tailwind classes (`comment`, `string`, `number`, `keyword`, `type`, `plain`) meeting WCAG 2 AA contrast in both Light and Dark themes.
+- Created `client/src/components/CodeTabs.jsx` — accessible `tablist`/`tabpanel` code viewer with `C++`, `Java`, and `Python` tabs, `ArrowLeft`/`ArrowRight` tab keyboard navigation, a `Copy` -> `Copied!` button, and per-language active line highlighting synced via `activeCodeLine`.
+- Created `client/src/data/codeSnippets/index.js` with Bubble Sort C++/Java/Python snippets, added `codeLine` metadata to `client/src/algorithms/sorting/stepHelpers.js` and `bubbleSort.js`, and wired playback sync through `SortingVisualizer.jsx` and `MainStage.jsx` (`min-w-0` added on `<main>` so wide lines scroll cleanly inside `CodeTabs` on mobile).
+- Verified `BUBBLE_SORT_SNIPPETS.java` (`javac` + `java` 21.0.11 -> `JAVA_PASS`) and `BUBBLE_SORT_SNIPPETS.python` (`C:\Users\annam\anaconda3\python.exe` -> `PYTHON_PASS`); noted `g++`/`clang++` is not installed locally in this Windows environment.
+- Added RTL tests in `client/qa-tests/ui-and-playback.qa.test.jsx` and E2E + `@axe-core/playwright` checks in `e2e/fullstack.qa.spec.mjs`.
+
+### Concepts Learned
+- **CSS Flexbox `min-w-0` for horizontal code scrolling:** Flex items default to `min-width: auto`, which lets a wide `<pre>`/`overflow-x-auto` panel stretch `<main>` past mobile viewport width unless `<main>` sets `min-w-0`.
+- **Keyboard event isolation (`stopPropagation`) on nested controls:** Preventing `ArrowLeft`/`ArrowRight` on `<CodeTabs>` tabs and the `tabIndex={0}` scrollable `tabpanel` from bubbling up to `window` stops global playback shortcuts from advancing steps while switching tabs or scrolling code.
+- **Per-language `codeLine` maps:** Storing `{ cpp, java, python }` line numbers on algorithm steps lets one visual step highlight the exact corresponding line(s) across languages with different boilerplate/syntax lengths.
+
+### Problems & Solutions
+- Playwright caught two real UI/accessibility details right away: (1) `dark:text-slate-500` line numbers measured `4.23:1` in Dark Mode -> fixed to `text-slate-600 dark:text-slate-400`; (2) missing `min-w-0` on `<main>` + missing `tabIndex={0}` on the scrollable `tabpanel` triggered mobile overflow and `scrollable-region-focusable` -> fixed in `MainStage.jsx` and `CodeTabs.jsx`, and all suites (`84/84` unit, `14/14` Vitest RTL, `0` lint issues, Vite build, `3/3` Playwright + `@axe-core/playwright`) passed cleanly.
+
+### Next Step
+- **Day 29 (Phase 12 — Priority 1):** Implement **Array Operations** (`insert`, `delete`, `update`, `traverse`) pure step generator + UI + C++/Java/Python snippets + tests.

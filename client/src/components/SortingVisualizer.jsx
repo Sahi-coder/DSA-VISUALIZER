@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import { useStepPlayer } from '../hooks/useStepPlayer'
 import PlaybackControls from './PlaybackControls'
@@ -32,7 +32,12 @@ function parseArrayInput(rawText) {
   return { values: parsed, error: '' }
 }
 
-function SortingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
+function SortingVisualizer({
+  algorithmId,
+  onSelectAlgorithm,
+  onOpenAuth,
+  onCodeLineChange,
+}) {
   const [array, setArray] = useState(DEFAULT_ARRAY)
   const [arraySize, setArraySize] = useState(8)
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '))
@@ -44,6 +49,10 @@ function SortingVisualizer({ algorithmId, onSelectAlgorithm, onOpenAuth }) {
     [activeAlgorithm, array]
   )
   const player = useStepPlayer(steps)
+
+  useEffect(() => {
+    onCodeLineChange?.(player.currentStep?.codeLine ?? null)
+  }, [onCodeLineChange, player.currentStep])
 
   function handleRandomize() {
     const next = generateRandomArray(arraySize)
