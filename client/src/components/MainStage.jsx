@@ -1,6 +1,7 @@
 import { SEARCHING_ALGORITHMS } from '../algorithms/searching'
 import { SORTING_ALGORITHMS } from '../algorithms/sorting'
 import ComplexityCard from './ComplexityCard'
+import LinkedListVisualizer from './LinkedListVisualizer'
 import SearchingVisualizer from './SearchingVisualizer'
 import SortingVisualizer from './SortingVisualizer'
 import StackQueueVisualizer from './StackQueueVisualizer'
@@ -13,7 +14,8 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
   const isSortingReady = Object.hasOwn(SORTING_ALGORITHMS, algorithm.id)
   const isSearchingReady = Object.hasOwn(SEARCHING_ALGORITHMS, algorithm.id)
   const isStackOrQueue = algorithm.id === 'stack' || algorithm.id === 'queue'
-  const isReady = isSortingReady || isSearchingReady || isStackOrQueue
+  const isLinkedList = algorithm.id === 'linked-list'
+  const isReady = isSortingReady || isSearchingReady || isStackOrQueue || isLinkedList
 
   return (
     <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -57,6 +59,13 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
           </>
         )}
 
+        {isLinkedList && (
+          <>
+            <LinkedListVisualizer />
+            <ComplexityCard complexity={algorithm.complexity} />
+          </>
+        )}
+
         {!isReady && (
           <section className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12 dark:border-slate-700 dark:bg-slate-900">
             <div className="mx-auto max-w-md space-y-3">
@@ -67,7 +76,7 @@ function MainStage({ algorithm, onSelectAlgorithm }) {
                 Ready for {algorithm.name}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                This visualizer is coming up next in our roadmap. Try Sorting, Searching, Stack, or Queue in the meantime!
+                Trees and Graphs are coming up next in Phase 5!
               </p>
             </div>
           </section>

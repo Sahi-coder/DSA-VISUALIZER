@@ -172,3 +172,24 @@
 
 ### Next Step
 - **Day 9:** Implement pure step generators for a Singly Linked List (`insertHead`, `insertTail`, `deleteValue`, `search`) and render nodes connected by pointer arrows.
+
+---
+
+## Day 9: Singly Linked List Visualizer
+
+### Work Done
+- Created `client/src/algorithms/linear/linkedList.js` with pure step generators `linkedListOperationSteps` (`insertHead`, `insertTail`, `deleteValue`, `search`) and `linkedListSequenceSteps`.
+- Added 5 unit tests in `client/src/algorithms/linear/linkedList.test.js` covering head insertion, tail traversal, head/middle/missing deletions, sequential search, and sequence playback (42/42 total tests passing across 10 suites).
+- Built `client/src/components/LinkedListView.jsx` (rendering `[ value | next ] -> ... -> null`, `Head`/`Tail` labels, and active pointer tags `curr`, `new`, `found`, `delete`) and `client/src/components/LinkedListVisualizer.jsx`.
+- Added Linked List complexity metadata in `client/src/data/algorithms.js` and wired `LinkedListVisualizer` into `client/src/components/MainStage.jsx`.
+
+### Concepts Learned
+- **Pointer traversal vs. index access:** Unlike arrays, reaching the tail or middle of a Singly Linked List requires following `next` pointers one node at a time (`O(n)`).
+- **`O(1)` head insertion:** Prepending a new node only creates the node and points its `next` at the old `head`—no shifting or traversal needed.
+- **Re-linking on deletion:** Deleting a node updates `head = head.next` (for head) or `prev.next = curr.next` (for middle/tail) while preserving the rest of the chain.
+
+### Problems & Solutions
+- None; all 42 unit tests, `oxlint` (44 files, 0 warnings/errors), production build, and dev server check passed cleanly.
+
+### Next Step
+- **Day 10 (Phase 5):** Implement pure step generators for Binary Search Tree (`insert`, `search`, `inorder`, `preorder`, `postorder`) and build a clean SVG tree visualizer.
