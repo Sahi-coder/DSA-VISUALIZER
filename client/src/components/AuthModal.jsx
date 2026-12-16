@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 
+const EMAIL_REGEX = /^\S+@\S+\.\S+$/
+
 function AuthModal({ initialMode = 'login', onClose }) {
   const { login, register } = useAuth()
   const [mode, setMode] = useState(initialMode)
@@ -36,7 +38,7 @@ function AuthModal({ initialMode = 'login', onClose }) {
       setError('Name must be at least 2 characters.')
       return
     }
-    if (!trimmedEmail.includes('@')) {
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
       setError('Please enter a valid email address.')
       return
     }
@@ -122,7 +124,7 @@ function AuthModal({ initialMode = 'login', onClose }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
           {isRegister && (
             <div>
               <label

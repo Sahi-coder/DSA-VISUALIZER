@@ -152,14 +152,18 @@ describe('Area 4 & Area 6 (XSS): Input validation across visualizers & auth', ()
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }))
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'A' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'valid@example.com' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bad-email' } })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: '123' } })
     fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
     expect(screen.getByText(/Name must be at least 2 characters/i)).toBeInTheDocument()
 
-    // Also verify invalid email triggers our custom validation (or is blocked by native email input without noValidate)
+    // Also verify invalid email formats trigger custom inline validation instead of native popup
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Alice' } })
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bad-email' } })
+    fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
+    expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'user@' } })
     fireEvent.click(screen.getByRole('dialog').querySelector('button[type="submit"]'))
     expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument()
   })

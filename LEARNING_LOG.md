@@ -447,3 +447,23 @@
 
 ### Next Step
 - **Day 22:** Fix `BUG-01` (`AuthModal` form `noValidate` + `/^\S+@\S+\.\S+$/` email validation) + regression test.
+
+---
+
+## Day 22: Fix `BUG-01` — `AuthModal` Inline Validation
+
+### Work Done
+- Added `noValidate` to `<form>` in `client/src/components/AuthModal.jsx` so native HTML5 `<input type="email">` validation no longer blocks React's `handleSubmit`.
+- Replaced `!trimmedEmail.includes('@')` with `EMAIL_REGEX = /^\S+@\S+\.\S+$/` in `AuthModal.jsx` to match `server/src/routes/authRoutes.js`.
+- Expanded regression tests in `client/qa-tests/ui-and-playback.qa.test.jsx` (`bad-email`, `user@`, and simultaneous invalid Name + Email) and added a browser check in `e2e/fullstack.qa.spec.mjs` (`E2E-02`).
+- Verified Vitest RTL (`9/9` passed), `npm --prefix client test` (`84/84` passed), `npm --prefix client run lint`, `npm --prefix client run build`, and Playwright `E2E-02` (`1/1` passed).
+
+### Concepts Learned
+- **Native HTML5 validation vs. `noValidate`:** Keeping `type="email"` gives mobile users an `@` keyboard, while adding `noValidate` on `<form>` lets our custom React validation display consistent, accessible inline errors across all browsers.
+- **Matching client & server validation rules:** Aligning the client email regex with the backend regex avoids unnecessary round-trips for malformed inputs like `"user@"`.
+
+### Problems & Solutions
+- None; all tests and live HMR on `http://localhost:5174/` passed cleanly.
+
+### Next Step
+- **Day 23:** Fix `BUG-03` (Mobile toggle WCAG 2.5.3 `label-content-name-mismatch` in `Navbar.jsx`) + regression test.

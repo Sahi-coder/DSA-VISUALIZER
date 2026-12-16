@@ -174,11 +174,15 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
 
-    // 1. Sign up
+    // 1. Verify BUG-01 inline validation works in real browser, then sign up
     await page.locator('header').getByRole('button', { name: 'Sign up' }).click()
     await page.getByLabel('Name').fill('Sahithya QA')
-    await page.getByLabel('Email').fill('sahithya@qa.dev')
+    await page.getByLabel('Email').fill('bad-email')
     await page.getByLabel('Password').fill('password123')
+    await page.locator('[role="dialog"] button[type="submit"]').click()
+    await expect(page.getByText('Please enter a valid email address.')).toBeVisible()
+
+    await page.getByLabel('Email').fill('sahithya@qa.dev')
     await page.locator('[role="dialog"] button[type="submit"]').click()
 
     await expect(page.getByText('Sahithya QA')).toBeVisible()
