@@ -1,104 +1,179 @@
 # DSA Visualizer
 
-A full-stack Data Structures & Algorithms (DSA) Visualizer built in JavaScript as a structured learning project.
+A full-stack Data Structures & Algorithms (DSA) Visualizer built with React, Vite, Tailwind CSS, Express, MongoDB, and JWT authentication.
 
-Every algorithm runs as a **pure JavaScript function** in the frontend that returns an immutable list of step snapshots, and the React UI acts as a deterministic playback engine (`Play`, `Pause`, `Step Back`, `Step Forward`, `Reset`, `Speed`, and keyboard shortcuts) with synchronized C++, Java, and Python code tabs (`CodeTabs`). All visualizers work in **Guest Mode** without logging in; signing in unlocks saved custom inputs and learning progress tracking.
+Every algorithm runs as a **pure JavaScript step function** returning immutable snapshots, paired with a deterministic playback engine (`Play`, `Pause`, `Step Back`, `Step Forward`, `Reset`, `Speed`, and keyboard shortcuts) and synchronized **C++**, **Java**, and **Python** code tabs (`CodeTabs`) with live line highlighting.
+
+All 42 visualizers work in **Guest Mode** with no account required; signing up lets users save custom inputs and track completed topics.
+
+---
+
+## Key Features
+
+- **Landing Page (`/`) & Visualizer App (`/visualizer`):** Interactive Bubble Sort hero preview on `/`, History API navigation with SPA fallback (`client/vercel.json`, `client/public/_redirects`), and a quick logo link back home.
+- **Fit-to-Screen 60/40 Workspace & Movable Divider:** Side-by-side visualization and code viewer that fits laptop and desktop viewports (`1366x768`, `1536x730`, `1920x1080`) with a draggable/keyboard-accessible split bar (plus double-click reset) and mobile `Visual` / `Code` tabs.
+- **Searchable Overlay Sidebar & Popups:** Collapsible topic menu grouped by category with live filtering, plus dedicated `Info & Complexity` and `Saved Inputs` dialogs.
+- **Synchronized Code Tabs:** C++, Java, and Python implementations with syntax highlighting, active line tracking, and one-click copy.
+- **Auth, Saved Inputs & Progress:** Split-panel Login / Register modal (`Confirm Password` validation, JWT + `bcryptjs`), per-user saved inputs, and topic completion tracking.
+- **Light & Dark Themes:** Calm solid color palette (Light default, Dark toggle persisted in `localStorage`) built for WCAG AA contrast.
 
 ---
 
 ## Tech Stack
-- **Frontend (`/client`):** React, Vite, Tailwind CSS (Light theme default + Dark theme toggle, calm solid colors)
-- **Backend (`/server`):** Node.js, Express
+
+- **Frontend (`/client`):** React 19, Vite 8, Tailwind CSS 4
+- **Backend (`/server`):** Node.js, Express 5
 - **Database:** MongoDB with Mongoose
-- **Auth:** JWT (`jsonwebtoken`) + password hashing (`bcryptjs`)
+- **Authentication:** JWT (`jsonwebtoken`) + `bcryptjs`
+- **Testing & Quality:** Node built-in test runner, Vitest, React Testing Library, Supertest, `mongodb-memory-server`, Playwright, `@axe-core/playwright`, `oxlint`
 
 ---
 
-## Implemented Visualizers (42 Topics — Priority 1 & Priority 2)
-- **Sorting:** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort, Shell Sort, Counting Sort, Radix Sort, Bucket Sort
-- **Searching:** Linear Search, Binary Search, Jump Search, Interpolation Search
-- **Data Structures:** Array Operations, Stack, Queue, Circular Queue (`O(1)` ring buffer), Deque (`O(1)` both ends), Priority Queue (Min/Max priority heap), Linked List, Doubly Linked List, Circular Linked List, Hash Table (Separate Chaining & Linear Probing)
-- **Trees & Graphs:** Binary Search Tree, Tree Traversals (Pre/In/Post/Level-Order), Binary Heap, Graph (BFS & DFS), Dijkstra's Shortest Path, Bellman-Ford Shortest Path, Floyd-Warshall All-Pairs, Prim's MST, Kruskal's MST, Disjoint Set (Union-Find), Topological Sort, Cycle Detection
-- **Dynamic Programming:** Fibonacci (1D DP table), 0/1 Knapsack (2D DP matrix + traceback)
-- **Recursion & Backtracking:** Tower of Hanoi, N-Queens, Sudoku Solver, Rat in a Maze
+## Implemented Visualizers (42 Topics)
+
+- **Sorting (10):** Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort, Shell Sort, Counting Sort, Radix Sort, Bucket Sort
+- **Searching (4):** Linear Search, Binary Search, Jump Search, Interpolation Search
+- **Data Structures (10):** Array Operations, Stack, Queue (`O(n)` array-shift note), Circular Queue (`O(1)` ring buffer), Deque (`O(1)` both ends), Priority Queue (Min/Max), Linked List, Doubly Linked List, Circular Linked List, Hash Table (Separate Chaining & Linear Probing)
+- **Trees & Graphs (12):** Binary Search Tree, Tree Traversals (Pre/In/Post/Level-Order), Binary Heap (Min/Max), Graph (BFS & DFS), Dijkstra's Shortest Path, Bellman-Ford Shortest Path, Floyd-Warshall All-Pairs, Prim's MST, Kruskal's MST, Disjoint Set (Union-Find), Topological Sort, Cycle Detection
+- **Dynamic Programming (2):** Fibonacci (1D DP table), 0/1 Knapsack (2D DP matrix + traceback)
+- **Recursion & Backtracking (4):** Tower of Hanoi, N-Queens, Sudoku Solver, Rat in a Maze
 
 ---
 
 ## Repository Structure
+
 ```text
 DSA-VISUALIZER/
-├── client/                 # React + Vite + Tailwind CSS frontend
-│   ├── src/algorithms/     # Pure step-generating functions + unit tests
-│   ├── src/components/     # Visualizers, SVG views, AuthModal, SavedInputsPanel
-│   ├── src/context/        # AuthProvider
-│   └── src/hooks/          # useStepPlayer, useTheme, useAuth, useProgress
-├── server/                 # Node.js + Express + Mongoose API
-│   ├── src/config/         # MongoDB connection helper
-│   ├── src/middleware/     # JWT requireAuth middleware
-│   ├── src/models/         # User, SavedInput, Progress schemas
-│   └── src/routes/         # /api/auth, /api/inputs, /api/progress + tests
-├── PLAN.md                 # 20-day learning roadmap
-├── LEARNING_LOG.md         # Daily log of work, concepts, and problems solved
-└── package.json            # Root convenience scripts
+├── client/                  # React + Vite + Tailwind CSS frontend
+│   ├── public/              # Static assets + Netlify/Cloudflare _redirects
+│   ├── qa-tests/            # Vitest + React Testing Library QA suites
+│   ├── src/
+│   │   ├── algorithms/      # Pure step-generating functions + unit tests
+│   │   ├── api/             # Fetch wrapper reading VITE_API_URL
+│   │   ├── components/      # LandingPage, MainStage, Visualizers, CodeTabs, AuthModal, etc.
+│   │   ├── context/         # AuthProvider
+│   │   ├── data/            # Topic metadata & C++/Java/Python code snippets
+│   │   ├── hooks/           # useAppRoute, useAuth, useProgress, useStepPlayer, useTheme
+│   │   └── utils/           # Code tokenizer & sorting bar color helpers
+│   ├── .env.example
+│   └── vercel.json          # SPA rewrite rule for /visualizer refresh
+├── server/                  # Node.js + Express + Mongoose API
+│   ├── qa-tests/            # Supertest + mongodb-memory-server API & security suite
+│   ├── src/
+│   │   ├── config/          # MongoDB connection helper
+│   │   ├── middleware/      # JWT requireAuth middleware
+│   │   ├── models/          # User, SavedInput, Progress schemas + tests
+│   │   └── routes/          # /api/auth, /api/inputs, /api/progress + tests
+│   └── .env.example
+├── e2e/                     # Playwright full-stack E2E + axe-core accessibility suite
+└── package.json             # Root helper scripts
 ```
 
 ---
 
-## Local Setup
+## Local Setup (Windows / macOS / Linux)
 
-### 1. Install Dependencies
+### 1. Prerequisites
+- **Node.js (v20+ LTS recommended)** and npm
+- **Git**
+- **MongoDB** — either **MongoDB Community Server** installed locally (or running via Docker) OR a free **MongoDB Atlas** cluster
+
+On Windows with MongoDB Community Server installed as a service, start it from PowerShell if needed:
 ```powershell
+net start MongoDB
+```
+
+### 2. Install Dependencies
+Run in the repository root:
+```powershell
+npm install
 npm --prefix client install
 npm --prefix server install
 ```
 
-### 2. Configure Environment Variables
-Copy the example templates to `.env` files (both `.env` files are git-ignored):
-- `server/.env` (from [`server/.env.example`](server/.env.example)):
+### 3. Configure Environment Variables
+Copy the example templates to `.env` files (all `.env` files are git-ignored):
+
+- **`server/.env`** (from [`server/.env.example`](server/.env.example)):
   ```env
   PORT=5000
   CLIENT_ORIGIN=http://localhost:5173
   MONGODB_URI=mongodb://127.0.0.1:27017/dsa-visualizer
   JWT_SECRET=replace-with-a-long-random-secret
   ```
-- `client/.env` (optional locally; defaults to `http://localhost:5000/api`, template in [`client/.env.example`](client/.env.example)):
+  *(If using MongoDB Atlas, replace `MONGODB_URI` with your `mongodb+srv://<username>:<password>@<cluster-url>/dsa-visualizer?retryWrites=true&w=majority` connection string.)*
+
+- **`client/.env`** (from [`client/.env.example`](client/.env.example)):
   ```env
   VITE_API_URL=http://localhost:5000/api
   ```
 
-### 3. Run Locally
-Start the frontend (works standalone in Guest Mode):
+### 4. Start Backend & Frontend (Two Terminals)
+
+**Terminal 1 — Backend API:**
+```powershell
+npm run dev:server
+```
+Expected output:
+```text
+MongoDB connected: ...
+Server listening on http://localhost:5000
+```
+
+**Terminal 2 — Frontend:**
 ```powershell
 npm run dev:client
 ```
 
-Start the backend API (requires a running local MongoDB or MongoDB Atlas URI in `server/.env`):
-```powershell
-npm run dev:server
-```
+### 5. Open & Verify
+- **Landing Page:** `http://localhost:5173/`
+- **Visualizer Workspace:** `http://localhost:5173/visualizer`
+- **API & DB Health Check:** `http://localhost:5000/api/health` (returns `"status": "ok"` and `"database": "connected"`)
+
+Press `Ctrl + C` in each terminal to stop the servers.
+
+### Common Troubleshooting
+- **`MONGODB_URI is not set`:** Ensure `server/.env` exists (not `.env.txt`) and defines `MONGODB_URI`.
+- **`connect ECONNREFUSED 127.0.0.1:27017`:** Start the local `MongoDB` service (`net start MongoDB` on Windows) or switch to a MongoDB Atlas URI.
+- **`EADDRINUSE` on port `5000`:** Another backend process is running; stop it or update `PORT` in `server/.env` and `VITE_API_URL` in `client/.env`.
+- **CORS error in browser:** If Vite starts on another port (such as `5174`), update `CLIENT_ORIGIN` in `server/.env` to match and restart the backend.
 
 ---
 
 ## Testing, Linting & Build
+
 ```powershell
-npm test        # Runs all client algorithm tests + server model/API tests
-npm run lint    # Runs oxlint across /client
-npm run build   # Builds production frontend bundle into client/dist/
+# Core unit & API tests
+npm test
+
+# Lint & production build
+npm run lint
+npm run build
+
+# Extended Vitest QA suites (algorithms, UI/playback, API/security with mongodb-memory-server)
+cd client; npx vitest run --config qa.vitest.config.js
+cd server; npx vitest run --config qa.vitest.config.js
+
+# End-to-end Playwright + @axe-core/playwright accessibility suite
+npx playwright test --config e2e/playwright.config.mjs --reporter=line
 ```
+
+*(Note: When Playwright is run on a machine where root Playwright packages are not installed yet, run `npx playwright install chromium` once.)*
 
 ---
 
 ## Deployment Guide
 
 1. **Database (MongoDB Atlas):**
-   - Create a free cluster in MongoDB Atlas and copy your connection string into `MONGODB_URI`.
+   - Create a free M0 cluster, add a database user, whitelist network access, and copy your `MONGODB_URI`.
 2. **Backend (`/server` on Render / Railway):**
-   - Root Directory: `server`
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Environment Variables: `MONGODB_URI`, `JWT_SECRET` (strong random string), `CLIENT_ORIGIN` (your deployed frontend URL), `PORT` (provided automatically by host or `5000`).
+   - **Root Directory:** `server`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Environment Variables:** `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (your deployed frontend URL), `PORT`
 3. **Frontend (`/client` on Vercel / Netlify):**
-   - Root Directory: `client`
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-   - Environment Variable: `VITE_API_URL=https://<your-backend-domain>/api`
+   - **Root Directory:** `client`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - **Environment Variable:** `VITE_API_URL=https://<your-backend-domain>/api`
+   - Both [`client/vercel.json`](client/vercel.json) and [`client/public/_redirects`](client/public/_redirects) are included so direct refreshes on `/visualizer` resolve cleanly.

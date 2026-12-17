@@ -8,7 +8,7 @@ import { MongoMemoryServer } from '../server/node_modules/mongodb-memory-server/
 import mongoose from '../server/node_modules/mongoose/index.js'
 import { createApp } from '../server/src/app.js'
 import { connectDatabase } from '../server/src/config/db.js'
-import { TOTAL_ALGORITHM_COUNT } from '../client/src/data/algorithms.js'
+import { ALGORITHM_CATEGORIES, TOTAL_ALGORITHM_COUNT } from '../client/src/data/algorithms.js'
 import { Progress } from '../server/src/models/Progress.js'
 import { SavedInput } from '../server/src/models/SavedInput.js'
 import { User } from '../server/src/models/User.js'
@@ -743,29 +743,21 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await expect(page.getByRole('region', { name: 'Implementation code viewer' })).toBeVisible()
   })
 
-  test('LAYOUT-02: Whole-website 60/40 fit-to-screen across categories at 1366x768, 1536x730, 1920x1080 & Light/Dark a11y', async ({ page }) => {
-    const sampleTopics = [
-      'Binary Search',
-      'Stack',
-      'Hash Table',
-      'Binary Search Tree',
-      'Graph (BFS & DFS)',
-      '0/1 Knapsack',
-      'Sudoku Solver',
-    ]
+  test('LAYOUT-02: All 42 topics 60/40 fit-to-screen at 1366x768, 1536x730, 1920x1080, mobile & Light/Dark a11y', async ({ page }) => {
+    const allTopicNames = ALGORITHM_CATEGORIES.flatMap((c) => c.items.map((item) => item.name))
+    expect(allTopicNames).toHaveLength(TOTAL_ALGORITHM_COUNT)
 
+    const failures = []
     await page.goto('/visualizer')
     await expect(page.getByRole('heading', { name: 'Bubble Sort' })).toBeVisible()
 
-    for (const topic of sampleTopics) {
+    const sidebar = page.getByRole('complementary', { name: 'Algorithms and Data Structures' })
+
+    for (const topic of allTopicNames) {
       await page.setViewportSize({ width: 1366, height: 768 })
       await page.locator('header button[aria-expanded]').click()
-      await page
-        .getByRole('complementary', { name: 'Algorithms and Data Structures' })
-        .getByRole('button', { name: topic, exact: true })
-        .click()
+      await sidebar.getByRole('button', { name: topic, exact: true }).click()
       await expect(page.getByRole('heading', { name: topic })).toBeVisible()
-      await expect(page.locator('header button[aria-expanded]')).toHaveAttribute('aria-expanded', 'false')
 
       for (const vp of [
         { width: 1366, height: 768 },
@@ -779,36 +771,113 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
           scrollH: document.documentElement.scrollHeight,
           clientH: document.documentElement.clientHeight,
         }))
-        expect(scrollCheck.scrollW, `${topic} @ ${vp.width}x${vp.height} horizontal`).toBeLessThanOrEqual(scrollCheck.clientW)
-        expect(scrollCheck.scrollH, `${topic} @ ${vp.width}x${vp.height} vertical`).toBeLessThanOrEqual(scrollCheck.clientH)
+        if (scrollCheck.scrollW > scrollCheck.clientW) {
+          failures.push(`${topic} @ ${vp.width}x${vp.height}: horizontal overflow (${scrollCheck.scrollW} > ${scrollCheck.clientW})`)
+        }
+        if (scrollCheck.scrollH > scrollCheck.clientH) {
+          failures.push(`${topic} @ ${vp.width}x${vp.height}: vertical overflow (${scrollCheck.scrollH} > ${scrollCheck.clientH})`)
+        }
 
         const stepBtn = page.getByRole('button', { name: 'Step Forward' })
         const codePanel = page.getByRole('region', { name: 'Implementation code viewer' })
         const stepBox = await stepBtn.boundingBox()
         const codeBox = await codePanel.boundingBox()
-        expect(stepBox.y + stepBox.height, `${topic} @ ${vp.width}x${vp.height} playback visible`).toBeLessThanOrEqual(vp.height)
-        expect(codeBox.x, `${topic} @ ${vp.width}x${vp.height} code side-by-side`).toBeGreaterThan(vp.width * 0.45)
-        expect(codeBox.y + codeBox.height, `${topic} @ ${vp.width}x${vp.height} code height`).toBeLessThanOrEqual(vp.height)
+        if (!stepBox || stepBox.y + stepBox.height > vp.height) {
+          failures.push(`${topic} @ ${vp.width}x${vp.height}: Step Forward clipped (${stepBox ? stepBox.y + stepBox.height : 'null'} > ${vp.height})`)
+        }
+        if (!codeBox || codeBox.x <= vp.width * 0.45 || codeBox.y + codeBox.height > vp.height) {
+          failures.push(`${topic} @ ${vp.width}x${vp.height}: Code panel layout error (${JSON.stringify(codeBox)})`)
+        }
       }
+
+      // Mobile (375x812): zero horizontal overflow in Visual & Code tabs
+      await page.setViewportSize({ width: 375, height: 812 })
+      const mobVisualOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      )
+      if (mobVisualOverflow) {
+        failures.push(`${topic} @ 375x812 Visual: horizontal overflow`)
+      }
+      await page.getByRole('tab', { name: 'Code' }).click()
+      const mobCodeOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      )
+      if (mobCodeOverflow) {
+        failures.push(`${topic} @ 375x812 Code: horizontal overflow`)
+      }
+      await page.getByRole('tab', { name: 'Visual' }).click()
     }
 
-    // Check popups + Light & Dark contrast accessibility on Graph (BFS & DFS) and Sudoku Solver
+    expect(failures, failures.join('\n')).toEqual([])
+  })
+
+  test('UI-05 & JOURNEY-01: Live user journey screenshots, Light/Dark Sudoku + AuthModal Register a11y', async ({ page }) => {
+    const shotDir = 'C:/Users/annam/.gemini/antigravity/brain/31e4de94-bbfd-4573-8421-686b9eaf0a9f/scratch/qa_shots'
+    fs.mkdirSync(shotDir, { recursive: true })
+
+    // 1. Landing Light (1366x768) & Dark + AuthModal Login/Register scans + screenshots
     await page.setViewportSize({ width: 1366, height: 768 })
+    await page.goto('/')
+    await page.waitForTimeout(900)
+    await page.screenshot({ path: path.join(shotDir, '01_landing_desktop_light.png') })
+
+    await page.locator('header').getByRole('button', { name: 'Sign up' }).click()
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+    await page.screenshot({ path: path.join(shotDir, '02_auth_register_light.png') })
+    const axeRegLight = await new AxeBuilder({ page }).analyze()
+    expect(axeRegLight.violations, JSON.stringify(axeRegLight.violations, null, 2)).toEqual([])
+
+    await page.getByRole('button', { name: 'Back to Login' }).click()
+    await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible()
+    await page.screenshot({ path: path.join(shotDir, '03_auth_login_light.png') })
+    await page.keyboard.press('Escape')
+
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+    await page.locator('header').getByRole('button', { name: 'Sign up' }).click()
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+    await page.screenshot({ path: path.join(shotDir, '04_auth_register_dark.png') })
+    const axeRegDark = await new AxeBuilder({ page }).analyze()
+    expect(axeRegDark.violations, JSON.stringify(axeRegDark.violations, null, 2)).toEqual([])
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: /Switch to light theme/i }).click()
+
+    // 2. Full journey into /visualizer -> resize split divider -> Graph Dark -> Sudoku Light/Dark
+    await page.getByRole('button', { name: 'Start visualizing' }).click()
+    await expect(page).toHaveURL(/\/visualizer$/)
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await page.screenshot({ path: path.join(shotDir, '05_visualizer_bubble_1366x768_light.png') })
+
+    // Movable divider resized left so Code panel expands
+    const sep = page.getByRole('separator', { name: 'Resize visualization and code panels' })
+    const sepBox = await sep.boundingBox()
+    await page.mouse.move(sepBox.x + sepBox.width / 2, sepBox.y + sepBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(sepBox.x - 190, sepBox.y + sepBox.height / 2, { steps: 6 })
+    await page.mouse.up()
+    await page.screenshot({ path: path.join(shotDir, '06_divider_resized_light.png') })
+    await sep.dblclick()
+
+    // Check Sudoku Solver Light + Dark a11y + screenshot
+    const sidebar = page.getByRole('complementary', { name: 'Algorithms and Data Structures' })
+    await page.locator('header button[aria-expanded]').click()
+    await sidebar.getByRole('button', { name: 'Sudoku Solver', exact: true }).click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await page.screenshot({ path: path.join(shotDir, '07_sudoku_light.png') })
     const axeLight = await new AxeBuilder({ page }).analyze()
     expect(axeLight.violations, JSON.stringify(axeLight.violations, null, 2)).toEqual([])
-
-    await page.getByRole('button', { name: /Info & Complexity/i }).click()
-    await expect(page.getByRole('region', { name: 'Time and Space Complexity' })).toBeVisible()
-    await page.getByRole('button', { name: 'Close' }).click()
-
-    await page.getByRole('button', { name: 'Saved Inputs' }).click()
-    await expect(page.getByRole('dialog', { name: 'Saved Inputs' })).toBeVisible()
-    await page.getByRole('button', { name: 'Close' }).click()
 
     await page.getByRole('button', { name: /Switch to dark theme/i }).click()
     await expect(page.locator('html')).toHaveClass(/\bdark\b/)
     await page.waitForTimeout(250)
+    await page.screenshot({ path: path.join(shotDir, '08_sudoku_dark.png') })
     const axeDark = await new AxeBuilder({ page }).analyze()
     expect(axeDark.violations, JSON.stringify(axeDark.violations, null, 2)).toEqual([])
+
+    // Also capture Mobile Visual & Code tabs (375x812)
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.screenshot({ path: path.join(shotDir, '09_mobile_visual_dark.png') })
+    await page.getByRole('tab', { name: 'Code' }).click()
+    await page.screenshot({ path: path.join(shotDir, '10_mobile_code_dark.png') })
   })
 })

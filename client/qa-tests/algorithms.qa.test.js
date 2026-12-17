@@ -13,10 +13,36 @@ import {
 import { queueOperationSteps, queueSequenceSteps } from '../src/algorithms/linear/queue.js'
 import { stackOperationSteps, stackSequenceSteps } from '../src/algorithms/linear/stack.js'
 import { binarySearchSteps } from '../src/algorithms/searching/binarySearch.js'
+import { SEARCHING_ALGORITHMS } from '../src/algorithms/searching/index.js'
+import { interpolationSearchSteps } from '../src/algorithms/searching/interpolationSearch.js'
+import { jumpSearchSteps } from '../src/algorithms/searching/jumpSearch.js'
 import { linearSearchSteps } from '../src/algorithms/searching/linearSearch.js'
 import { SORTING_ALGORITHMS } from '../src/algorithms/sorting/index.js'
 import { bstOperationSteps, buildBstFromValues, computeTreeLayout } from '../src/algorithms/trees/bst.js'
+import { heapOperationSteps } from '../src/algorithms/trees/heap.js'
+import { buildBinaryTreeFromLevelOrder, treeTraversalSteps } from '../src/algorithms/trees/treeTraversals.js'
+import { arrayOperationSteps } from '../src/algorithms/linear/arrayOps.js'
+import { circularQueueOperationSteps, createCircularQueueState } from '../src/algorithms/linear/circularQueue.js'
+import { circularLinkedListOperationSteps } from '../src/algorithms/linear/circularLinkedList.js'
+import { dequeOperationSteps, createDequeState } from '../src/algorithms/linear/deque.js'
+import { doublyLinkedListOperationSteps } from '../src/algorithms/linear/doublyLinkedList.js'
+import { priorityQueueOperationSteps } from '../src/algorithms/linear/priorityQueue.js'
+import { createHashTableState, hashTableOperationSteps } from '../src/algorithms/hashing/hashTable.js'
+import { bellmanFordSteps, BELLMAN_PRESETS } from '../src/algorithms/graphs/bellmanFord.js'
+import { cycleDetectionSteps, CYCLE_PRESETS } from '../src/algorithms/graphs/cycleDetection.js'
+import { dijkstraSteps, WEIGHTED_GRAPH_PRESETS } from '../src/algorithms/graphs/dijkstra.js'
+import { createDsuState, disjointSetOperationSteps } from '../src/algorithms/graphs/disjointSet.js'
+import { floydWarshallSteps, FLOYD_PRESETS } from '../src/algorithms/graphs/floydWarshall.js'
+import { kruskalMstSteps, MST_PRESETS, primMstSteps } from '../src/algorithms/graphs/primKruskalMst.js'
+import { DAG_PRESETS, topologicalSortSteps } from '../src/algorithms/graphs/topologicalSort.js'
+import { fibonacciSteps } from '../src/algorithms/dp/fibonacci.js'
+import { knapsackSteps } from '../src/algorithms/dp/knapsack.js'
+import { nQueensSteps } from '../src/algorithms/backtracking/nQueens.js'
+import { MAZE_PRESETS, ratInMazeSteps } from '../src/algorithms/backtracking/ratInMaze.js'
+import { SUDOKU_PRESETS, sudokuSolverSteps } from '../src/algorithms/backtracking/sudoku.js'
+import { towerOfHanoiSteps } from '../src/algorithms/backtracking/towerOfHanoi.js'
 import { findAlgorithmById } from '../src/data/algorithms.js'
+import { getCodeSnippets } from '../src/data/codeSnippets/index.js'
 
 function mulberry32(seed) {
   let a = seed
@@ -277,4 +303,114 @@ describe('Area 2 & Approved Addition 2: Data structures and exact Graph BFS/DFS 
     expect(cleaned.A).toEqual(['B'])
     expect(removeUndirectedEdge([['A', 'B']], 'A', 'B')).toEqual([])
   })
+
+  it('Jump and Interpolation Search handle empty, single, negative, duplicates, and unsorted arrays', () => {
+    for (const searchFn of [jumpSearchSteps, interpolationSearchSteps]) {
+      expect(searchFn([], 5).at(-1).foundIndex).toBeNull()
+      expect(searchFn([7], 7).at(-1).foundIndex).toBe(0)
+      expect(searchFn([7], 3).at(-1).foundIndex).toBeNull()
+      expect(searchFn([5, 5, 5, 5], 5).at(-1).foundIndex).not.toBeNull()
+      expect(searchFn([5, 5, 5, 5], 6).at(-1).foundIndex).toBeNull()
+      expect(searchFn([-20, -10, -5, 0, 12], -10).at(-1).foundIndex).toBe(1)
+      expect(searchFn([10, 2, 30], 2)).toHaveLength(1)
+      expect(searchFn([10, 2, 30], 2)[0].foundIndex).toBeNull()
+    }
+  })
+
+  it('Array, CircularQueue, Deque, PriorityQueue, Doubly/Circular LinkedLists, HashTable, Heap & TreeTraversals edge cases', () => {
+    expect(arrayOperationSteps([], { type: 'delete', index: 0 })[0].highlightRole).toBe('error')
+    expect(arrayOperationSteps([1], { type: 'insert', index: 5, value: 9 })[0].highlightRole).toBe('error')
+
+    expect(circularQueueOperationSteps(createCircularQueueState(3, []), { type: 'dequeue' })[0].highlightRole).toBe('error')
+    expect(dequeOperationSteps(createDequeState(3, []), { type: 'popBack' })[0].highlightRole).toBe('error')
+    expect(priorityQueueOperationSteps([], { type: 'dequeue' }, 'min')[0].highlightRole).toBe('error')
+
+    expect(doublyLinkedListOperationSteps([], { type: 'deleteValue', value: 1 }).at(-1).highlightRole).toBe('error')
+    expect(circularLinkedListOperationSteps([], { type: 'deleteValue', value: 1 }).at(-1).highlightRole).toBe('error')
+
+    const hashDup = hashTableOperationSteps(createHashTableState(5, 'chaining', [-7]), { type: 'insert', key: -7 })
+    expect(hashDup.at(-1).highlightRole).toBe('error')
+
+    expect(heapOperationSteps([], { type: 'extract' }, 'min')[0].highlightRole).toBe('error')
+    expect(treeTraversalSteps(buildBinaryTreeFromLevelOrder([]).root, 'inorder')[0].highlightRole).toBe('error')
+    expect(treeTraversalSteps(buildBinaryTreeFromLevelOrder([]).root, 'inorder')[0].output).toEqual([])
+  })
+
+  it('Dijkstra, Bellman-Ford, Floyd-Warshall, Prim, Kruskal, DSU, TopoSort, Cycle, DP & Backtracking edge cases', () => {
+    expect(dijkstraSteps(WEIGHTED_GRAPH_PRESETS.city.nodes, [['A', 'B', -2]], 'A', 'B')[0].highlightRole).toBe('error')
+    expect(bellmanFordSteps(BELLMAN_PRESETS.negativeCycle.nodes, BELLMAN_PRESETS.negativeCycle.edges, 'A').at(-1).negativeCycleDetected).toBe(true)
+    expect(floydWarshallSteps(FLOYD_PRESETS.negEdge4.nodes, [['A', 'B', 1], ['B', 'A', -5]]).at(-1).negativeCycle).toBe(true)
+    expect(primMstSteps([], [], 'A')[0].highlightRole).toBe('error')
+    expect(kruskalMstSteps([], [])[0].highlightRole).toBe('error')
+    expect(disjointSetOperationSteps(createDsuState(3), { type: 'union', a: 99, b: 0 })[0].highlightRole).toBe('error')
+    expect(topologicalSortSteps(DAG_PRESETS.cyclicGraph.nodes, DAG_PRESETS.cyclicGraph.edges).at(-1).hasCycle).toBe(true)
+    expect(cycleDetectionSteps(CYCLE_PRESETS.directedAcyclic.nodes, CYCLE_PRESETS.directedAcyclic.edges, true).at(-1).hasCycle).toBe(false)
+
+    expect(fibonacciSteps(-1)[0].highlightRole).toBe('error')
+    expect(knapsackSteps([], 5)[0].highlightRole).toBe('error')
+    expect(towerOfHanoiSteps(0)[0].highlightRole).toBe('error')
+    expect(nQueensSteps(3).at(-1).solved).toBe(false)
+    expect(sudokuSolverSteps([[1, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])[0].highlightRole).toBe('error')
+    expect(ratInMazeSteps([[0, 1], [1, 1]])[0].highlightRole).toBe('error')
+  })
+})
+
+describe('Area 3b: CodeTabs activeCodeLine bounds & non-blank target verification', () => {
+  const sampleRuns = [
+    ...Object.entries(SORTING_ALGORITHMS).map(([id, { generateSteps }]) => [id, generateSteps([5, 1, 4, 2, 8])]),
+    ...Object.entries(SEARCHING_ALGORITHMS).map(([id, { generateSteps }]) => [id, generateSteps([1, 3, 5, 7, 9, 11], 7)]),
+    ['array-operations', arrayOperationSteps([10, 20, 30], { type: 'insert', index: 1, value: 99 })],
+    ['stack', stackOperationSteps([10, 20], { type: 'push', value: 30 })],
+    ['queue', queueOperationSteps([10, 20], { type: 'dequeue' })],
+    ['linked-list', linkedListOperationSteps([10, 20, 30], { type: 'insertTail', value: 40 })],
+    ['circular-queue', circularQueueOperationSteps(createCircularQueueState(5, [10, 20]), { type: 'enqueue', value: 30 })],
+    ['deque', dequeOperationSteps(createDequeState(5, [10, 20]), { type: 'pushFront', value: 5 })],
+    ['priority-queue', priorityQueueOperationSteps([{ label: 'A', priority: 2 }], { type: 'enqueue', label: 'B', priority: 1 }, 'min')],
+    ['doubly-linked-list', doublyLinkedListOperationSteps([10, 20, 30], { type: 'insertTail', value: 40 })],
+    ['circular-linked-list', circularLinkedListOperationSteps([10, 20, 30], { type: 'insertTail', value: 40 })],
+    ['hash-table', hashTableOperationSteps(createHashTableState(7, 'probing', [10, 17]), { type: 'search', key: 17 })],
+    ['bst', bstOperationSteps(buildBstFromValues([40, 20, 60]), { type: 'insert', value: 25 })],
+    ['tree-traversals', treeTraversalSteps(buildBinaryTreeFromLevelOrder([10, 20, 30, 40, 50]).root, 'inorder')],
+    ['binary-heap', heapOperationSteps([10, 20, 30], { type: 'insert', value: 5 }, 'min')],
+    ['graph-traversal', bfsSteps(buildAdjacencyList(GRAPH_PRESETS.network.nodes, GRAPH_PRESETS.network.edges), 'A')],
+    ['dijkstra', dijkstraSteps(WEIGHTED_GRAPH_PRESETS.city.nodes, WEIGHTED_GRAPH_PRESETS.city.edges, 'A', 'F')],
+    ['bellman-ford', bellmanFordSteps(BELLMAN_PRESETS.negativeValid.nodes, BELLMAN_PRESETS.negativeValid.edges, 'A')],
+    ['floyd-warshall', floydWarshallSteps(FLOYD_PRESETS.city4.nodes, FLOYD_PRESETS.city4.edges)],
+    ['prim-mst', primMstSteps(MST_PRESETS.network.nodes, MST_PRESETS.network.edges, 'A')],
+    ['kruskal-mst', kruskalMstSteps(MST_PRESETS.network.nodes, MST_PRESETS.network.edges)],
+    ['disjoint-set', disjointSetOperationSteps(createDsuState(5), { type: 'union', a: 0, b: 1 })],
+    ['topological-sort', topologicalSortSteps(DAG_PRESETS.buildPipeline.nodes, DAG_PRESETS.buildPipeline.edges)],
+    ['cycle-detection', cycleDetectionSteps(CYCLE_PRESETS.directedCycle.nodes, CYCLE_PRESETS.directedCycle.edges, true)],
+    ['fibonacci', fibonacciSteps(6)],
+    ['knapsack-01', knapsackSteps([{ name: 'A', weight: 2, value: 3 }, { name: 'B', weight: 3, value: 4 }], 5)],
+    ['tower-of-hanoi', towerOfHanoiSteps(3)],
+    ['n-queens', nQueensSteps(4)],
+    ['sudoku-solver', sudokuSolverSteps(SUDOKU_PRESETS.mini4.board)],
+    ['rat-in-maze', ratInMazeSteps(MAZE_PRESETS.classic4.grid)],
+  ]
+
+  for (const [id, steps] of sampleRuns) {
+    it(`${id} emits valid non-blank codeLine numbers for C++, Java, and Python`, () => {
+      const snippets = getCodeSnippets(id)
+      expect(snippets).toBeTruthy()
+      const issues = []
+      steps.forEach((step, idx) => {
+        if (!step.codeLine) return
+        for (const lang of ['cpp', 'java', 'python']) {
+          const val = step.codeLine[lang]
+          if (val == null) continue
+          const lines = snippets[lang].trimEnd().split('\n')
+          const list = Array.isArray(val) ? val : [val]
+          for (const ln of list) {
+            if (!Number.isInteger(ln) || ln < 1 || ln > lines.length) {
+              issues.push(`step ${idx} ${lang} line ${ln} out of range 1..${lines.length}`)
+            } else if (lines[ln - 1].trim() === '') {
+              issues.push(`step ${idx} ${lang} line ${ln} points to blank line`)
+            }
+          }
+        }
+      })
+      expect(issues).toEqual([])
+    })
+  }
 })
