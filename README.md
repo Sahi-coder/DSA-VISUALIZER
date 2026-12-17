@@ -19,6 +19,35 @@ All 42 visualizers work in **Guest Mode** with no account required; signing up l
 
 ---
 
+## Demo Video & Screenshots
+
+### Full-Flow Screen Recording (Quick Sort)
+Walks through Landing Page (`/`), Sign Up, Quick Sort custom input & Saved Inputs, synchronized C++/Python code highlighting, movable split divider, Info & Complexity popup, Mark as Learned progress tracking, Dark Theme toggle, Log Out, and Log In:
+
+> **[Watch Full-Flow Demo Recording (`docs/media/full-flow-demo.webm`)](docs/media/full-flow-demo.webm)**  
+> *(Click the preview below or the link above to view/download the `.webm` recording.)*
+
+[![Watch Full-Flow Walkthrough Video — Quick Sort](docs/screenshots/quick-sort-light.png)](docs/media/full-flow-demo.webm)
+
+### Screenshots
+
+**Landing Page & Live Bubble Sort Preview (Light)**
+![Landing Page Light](docs/screenshots/landing-light.png)
+
+**Split-Panel Sign Up / Login Modal**
+![Split-Panel Auth Modal](docs/screenshots/auth-split-modal.png)
+
+**60/40 Workspace & Synchronized Code Highlighting — Sudoku Solver (Light)**
+![Sudoku Solver Light](docs/screenshots/sudoku-light.png)
+
+**Graph & Compact Distance Table — Bellman-Ford Shortest Path (Dark)**
+![Bellman-Ford Shortest Path Dark](docs/screenshots/bellman-ford-dark.png)
+
+**Mobile Layout with Visual / Code Tabs (`375x812` Dark)**
+![Mobile Layout Dark](docs/screenshots/mobile-visual-dark.png)
+
+---
+
 ## Tech Stack
 
 - **Frontend (`/client`):** React 19, Vite 8, Tailwind CSS 4
@@ -65,6 +94,7 @@ DSA-VISUALIZER/
 │   │   ├── models/          # User, SavedInput, Progress schemas + tests
 │   │   └── routes/          # /api/auth, /api/inputs, /api/progress + tests
 │   └── .env.example
+├── docs/                    # Screenshots & full-flow demo recording for README
 ├── e2e/                     # Playwright full-stack E2E + axe-core accessibility suite
 └── package.json             # Root helper scripts
 ```

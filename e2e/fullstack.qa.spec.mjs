@@ -858,8 +858,17 @@ test.describe('Full-Stack E2E, Accessibility (@axe-core/playwright) & Failure Mo
     await page.screenshot({ path: path.join(shotDir, '06_divider_resized_light.png') })
     await sep.dblclick()
 
-    // Check Sudoku Solver Light + Dark a11y + screenshot
+    // Check Bellman-Ford graph sizing & visibility at 1366x768
     const sidebar = page.getByRole('complementary', { name: 'Algorithms and Data Structures' })
+    await page.locator('header button[aria-expanded]').click()
+    await sidebar.getByRole('button', { name: 'Bellman-Ford Shortest Path', exact: true }).click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    await page.getByRole('button', { name: 'Step Forward' }).click()
+    const bfSvgBox = await page.getByRole('img', { name: /Directed weighted graph for Bellman-Ford/i }).boundingBox()
+    expect(bfSvgBox.height).toBeGreaterThanOrEqual(220)
+    await page.screenshot({ path: path.join(shotDir, '11_bellman_ford_1366x768_light.png') })
+
+    // Check Sudoku Solver Light + Dark a11y + screenshot
     await page.locator('header button[aria-expanded]').click()
     await sidebar.getByRole('button', { name: 'Sudoku Solver', exact: true }).click()
     await page.getByRole('button', { name: 'Step Forward' }).click()

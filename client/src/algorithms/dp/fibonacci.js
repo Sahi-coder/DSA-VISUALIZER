@@ -5,7 +5,7 @@ const FIB_LINES = {
   base0: { cpp: 4, java: 4, python: 4 },
   base1: { cpp: 5, java: 5, python: 5 },
   transition: { cpp: 7, java: 7, python: 7 },
-  done: { cpp: 9, java: 9, python: 9 },
+  done: { cpp: 9, java: 9, python: 8 },
 }
 
 function createFibStep({
